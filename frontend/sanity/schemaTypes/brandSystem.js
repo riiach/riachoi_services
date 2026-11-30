@@ -12,13 +12,22 @@ const number = (name, title, max = 2000) => ({
 const image = (name, title) => ({
   name, title, type: "image", options: { hotspot: true }, fields: [string("alt", "Alt text")],
 });
+const codeFields = (prefix = "") => {
+  const key = (name) => prefix ? prefix + name[0].toUpperCase() + name.slice(1) : name;
+  const isCode = ({ parent }) => parent?.[key("visualMode")] === "code";
+  return [
+    string(key("visualMode"), "Visual source", { initialValue: "image", options: { list: [{ title: "Image", value: "image" }, { title: "HTML & CSS", value: "code" }], layout: "radio", direction: "horizontal" } }),
+    { ...text(key("html"), "HTML"), rows: 12, hidden: (ctx) => !isCode(ctx) },
+    { ...text(key("css"), "CSS"), rows: 12, hidden: (ctx) => !isCode(ctx) },
+  ];
+};
 const rowFields = {
-  images: [image("image", "Example image"), text("sample", "Example text")],
+  images: [...codeFields(), { ...image("image", "Example image"), hidden: ({ parent }) => parent?.visualMode === "code" }, text("sample", "Example text")],
   colors: [hex("hex", "Color / HEX"), string("group", "Group (e.g. Primary, Surface, Text)")],
   typography: [string("fontFamily", "Font family"), number("size", "Font size (px)", 160),
     number("weight", "Font weight", 1000), number("lineHeight", "Line height (unitless)", 5),
     { name: "letterSpacing", title: "Letter spacing (px)", type: "number" }, text("sample", "Sample text")],
-  buttons: [string("sample", "Button label"), string("previewTheme", "Preview background", { initialValue: "light", options: { list: [{ title: "Light", value: "light" }, { title: "Dark", value: "dark" }], layout: "radio", direction: "horizontal" }, description: "Changes only the preview surface, not the button colors." }), hex("background", "Background"), hex("foreground", "Text color"),
+  buttons: [string("sample", "Button label"), { name: "darkPreview", title: "Dark preview background", type: "boolean", initialValue: false, description: "Enable for white or light buttons. Only the specimen background changes." }, hex("background", "Background"), hex("foreground", "Text color"),
     hex("border", "Border color"), number("radius", "Corner radius (px)"), number("paddingX", "Horizontal padding (px)", 100),
     number("paddingY", "Vertical padding (px)", 100)],
   spacing: [number("value", "Spacing (px)", 500)],
@@ -59,7 +68,8 @@ export default {
         return count === 0 || "This project already has a Brand System. Edit the existing document.";
       }),
     },
-    image("logo", "Company logo"),
+    ...codeFields("logo"),
+    { ...image("logo", "Company logo"), hidden: ({ parent }) => parent?.logoVisualMode === "code" },
     string("heading", "Overview heading", { description: "Defaults to the project name + Brand System." }),
     text("description", "Brand overview"),
     ...sectionFields,
