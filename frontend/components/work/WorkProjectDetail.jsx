@@ -6,8 +6,12 @@ import Link from "next/link";
 import { ArrowLeft, Expand, Minimize2, X } from "lucide-react";
 import { workFolderColor } from "../../lib/work";
 import Tag from "../ui/Tag";
+import BrandSystemPreview from "./BrandSystemPreview";
+import { isBrandSystem } from "../../lib/brandSystem";
 
-function WorkWindow({ entry, onClose }) {
+function WorkWindow({ entry, project, onClose }) {
+  const brand = isBrandSystem(entry.workType);
+  const dialogRef = useRef(null);
   const [maximized, setMaximized] = useState(false);
   const closeRef = useRef(null);
 
@@ -19,7 +23,7 @@ function WorkWindow({ entry, onClose }) {
     const onKey = (event) => {
       if (event.key === "Escape") onClose();
       if (event.key === "Tab") {
-        const buttons = Array.from(document.querySelectorAll(".work-window__toolbar button"));
+        const buttons = Array.from(dialogRef.current?.querySelectorAll("button:not([disabled]), a[href], select:not([disabled]), [tabindex='0']") || []).filter((node) => node.getClientRects().length > 0);
         const first = buttons[0];
         const last = buttons[buttons.length - 1];
         if (event.shiftKey && document.activeElement === first) {
@@ -46,10 +50,11 @@ function WorkWindow({ entry, onClose }) {
       onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={(entry.title || entry.workType || "Work") + " interactive workspace"}
-        className={"work-window" + (maximized ? " work-window--maximized" : "")}
+        className={"work-window" + (brand ? " work-window--brand" : "") + (maximized ? " work-window--maximized" : "")}
       >
         <div className="work-window__toolbar">
           <button ref={closeRef} type="button" title="Close" aria-label="Close workspace" onClick={onClose}>
@@ -64,7 +69,7 @@ function WorkWindow({ entry, onClose }) {
             {maximized ? <Minimize2 size={19} strokeWidth={1.8} /> : <Expand size={19} strokeWidth={1.8} />}
           </button>
         </div>
-        <div className="work-window__canvas" aria-label="Empty interactive workspace" />
+        <div className="work-window__canvas">{brand ? <BrandSystemPreview system={entry.brandSystem} projectTitle={project.title} /> : <div aria-label="Empty interactive workspace" />}</div>
       </div>
     </div>
   );
@@ -125,7 +130,7 @@ export default function WorkProjectDetail({ project }) {
           <span>Project work will appear here as soon as it is published.</span>
         </div>
       )}
-      {active && <WorkWindow entry={active} onClose={onClose} />}
+      {active && <WorkWindow entry={active} project={project} onClose={onClose} />}
     </section>
   );
 }

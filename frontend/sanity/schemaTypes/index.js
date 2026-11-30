@@ -7,5 +7,6 @@ import portfolioSubCategory from "./portfolioSubCategory";
 import author from "./author";
 import workProject from "./workProject";
 import workEntry from "./workEntry";
+import brandSystem from "./brandSystem";
 
-export const schemaTypes = [post, portfolio, portfolioCategory, portfolioSubCategory, category, subCategory, author, workProject, workEntry];
+export const schemaTypes = [post, portfolio, portfolioCategory, portfolioSubCategory, category, subCategory, author, workProject, workEntry, brandSystem];

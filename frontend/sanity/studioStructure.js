@@ -24,6 +24,7 @@ export const studioStructure = (S) =>
             .items([
               S.documentTypeListItem("workProject").title("Projects"),
               S.documentTypeListItem("workEntry").title("Project Detail"),
+              S.documentTypeListItem("brandSystem").title("Brand System"),
             ])
         ),
       S.divider(),
