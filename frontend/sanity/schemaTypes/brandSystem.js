@@ -68,6 +68,15 @@ export default {
         return count === 0 || "This project already has a Brand System. Edit the existing document.";
       }),
     },
+    { name: "fontAssets", title: "Font Assets", type: "array", of: [{
+      type: "object", name: "brandFont", fields: [
+        string("family", "Font family", { validation: Rule => Rule.required().regex(/^[\p{L}\p{N} _-]+$/u) }),
+        string("source", "Font source", { initialValue: "google", options: { list: [{title:"Google Fonts",value:"google"},{title:"Custom font file",value:"file"}], layout:"radio" }, validation: Rule => Rule.required() }),
+        { name: "weights", title: "Font weights", type: "array", of: [{type:"number"}], options: {list: [100,200,300,400,500,600,700,800,900].map(value => ({title:String(value),value}))}, initialValue:[400], hidden: ({parent}) => parent?.source === "file" },
+        { ...number("weight", "File font weight", 1000), initialValue:400, hidden: ({parent}) => parent?.source !== "file" },
+        { name:"file", title:"Custom font file", type:"file", options:{accept:".woff2,.woff,.ttf,.otf"}, hidden:({parent}) => parent?.source !== "file", validation: (Rule) => Rule.custom((value,ctx) => ctx.parent?.source !== "file" || value?.asset ? true : "Upload a font file.") },
+      ], preview:{select:{title:"family",subtitle:"source"}}
+    }] },
     ...codeFields("logo"),
     { ...image("logo", "Company logo"), hidden: ({ parent }) => parent?.logoVisualMode === "code" },
     string("heading", "Overview heading", { description: "Defaults to the project name + Brand System." }),

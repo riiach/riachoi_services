@@ -1,15 +1,31 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { createContext, useContext, useRef, useState } from "react";
 import Image from "next/image";
 import { enabledBrandSections } from "../../lib/brandSystem";
 import "./brand-system.css";
 
-function CodeAsset({ html, css, name, logo = false }) {
+const FontContext = createContext([]);
+function fontRules(fonts) {
+  const imports = [], faces = [];
+  for (const font of fonts || []) {
+    if (!/^[\p{L}\p{N} _-]+$/u.test(font.family || "")) continue;
+    if (font.source === "google") {
+      const weights = [...new Set((font.weights || []).filter(w => Number.isInteger(w) && w >= 100 && w <= 900))].sort((a,b)=>a-b);
+      imports.push('@import url("https://fonts.googleapis.com/css2?family='+encodeURIComponent(font.family)+':wght@'+(weights.length ? weights.join(";") : "400")+'&display=swap");');
+    } else if (font.source === "file" && /^https:\/\/cdn\.sanity\.io\/files\/[a-zA-Z0-9_./-]+\.(woff2|woff|ttf|otf)$/i.test(font.url || "")) {
+      const weight = Number.isInteger(font.weight) && font.weight >= 1 && font.weight <= 1000 ? font.weight : 400;
+      faces.push('@font-face{font-family:'+JSON.stringify(font.family)+';src:url("'+font.url+'");font-weight:'+weight+';font-display:swap;}');
+    }
+  }
+  return imports.join("\n")+ "\n"+faces.join("\n");
+}
+function CodeAsset({ html, css, name, logo = false, typography = false }) {
+  const fonts = useContext(FontContext);
   // Opaque-origin sandbox; no scripts, forms, navigation permissions or network resources.
   const safeCss = (css || "").replace(/<\/style/gi, "<\\/style");
-  const srcDoc = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; base-uri \'none\'; form-action \'none\'"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;width:100%;height:100%;}body{display:grid;place-items:center;overflow:hidden;}*{box-sizing:border-box;}'+safeCss+'</style></head><body>'+(html || "")+'</body></html>';
-  return <div className={logo ? "brand-system__logo" : "brand-system__asset"}><iframe className="brand-system__code-frame" title={name || "HTML and CSS specimen"} sandbox="" referrerPolicy="no-referrer" srcDoc={srcDoc} /></div>;
+  const srcDoc = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\' https://fonts.googleapis.com; img-src data:; font-src data: https://fonts.gstatic.com https://cdn.sanity.io; base-uri \'none\'; form-action \'none\'"><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+fontRules(fonts)+'\nhtml,body{margin:0;width:100%;height:100%;}body{display:grid;place-items:center;overflow:hidden;}*{box-sizing:border-box;}'+safeCss+'</style></head><body>'+(html || "")+'</body></html>';
+  return <div style={typography ? {height:"100%"} : undefined} className={typography ? undefined : logo ? "brand-system__logo" : "brand-system__asset"}><iframe className="brand-system__code-frame" title={name || "HTML and CSS specimen"} sandbox="" referrerPolicy="no-referrer" srcDoc={srcDoc} /></div>;
 }
 
 function Asset({ asset, name, logo = false }) {
@@ -19,15 +35,28 @@ function Asset({ asset, name, logo = false }) {
   </div>;
 }
 
-function Example({ item, kind }) {
-  const label = item.name || "";
-  const px = (value, fallback) => Number.isFinite(value) ? value : fallback;
-  if (kind === "typography") return <article className="brand-system__type">
+function TypographyExample({item,label,px}) {
+  const fonts = useContext(FontContext);
+  const registered = fonts.some(font => font.family === item.fontFamily);
+  if (registered) {
+    const escape = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const css = "body{display:block!important;}p{margin:0;font-family:"+JSON.stringify(item.fontFamily)+";font-size:"+px(item.size,28)+"px;font-weight:"+px(item.weight,400)+";line-height:"+px(item.lineHeight,1.2)+";letter-spacing:"+px(item.letterSpacing,0)+"px;white-space:pre-wrap;overflow-wrap:anywhere;}";
+    return <article className="brand-system__type"><div className="brand-system__token-meta"><strong>{label}</strong><span>{item.fontFamily} / {item.size || 28}px / {item.weight || 400}</span></div><div style={{margin:"18px 0 10px",height:Math.max(100,px(item.size,28)*px(item.lineHeight,1.2)*3)}}><CodeAsset html={"<p>"+escape(item.sample || label)+"</p>"} css={css} name={label} typography /></div>{item.description && <small>{item.description}</small>}</article>;
+  }
+  return <article className="brand-system__type">
     <div className="brand-system__token-meta"><strong>{label}</strong><span>{[item.fontFamily, item.size != null && item.size + "px", item.weight, item.lineHeight != null && "LH " + item.lineHeight, item.letterSpacing != null && item.letterSpacing + "px tracking"].filter(Boolean).join(" / ")}</span></div>
     <p style={{ fontFamily: item.fontFamily || undefined, fontSize: px(item.size, 28), fontWeight: item.weight ?? 400, lineHeight: item.lineHeight ?? 1.2, letterSpacing: item.letterSpacing ?? 0 }}>{item.sample || label}</p>
     {item.description && <small>{item.description}</small>}
   </article>;
+
+}
+
+function Example({ item, kind }) {
+  const label = item.name || "";
+  const px = (value, fallback) => Number.isFinite(value) ? value : fallback;
+  if (kind === "typography") return <TypographyExample item={item} label={label} px={px} />;
   let visual;
+
   if (kind === "colors") visual = <div className="brand-system__swatch" style={{ backgroundColor: item.hex || "transparent" }} />;
   if (kind === "buttons") visual = <div className={"brand-system__demo" + ((item.darkPreview ?? (item.previewTheme === "dark")) ? " brand-system__demo--dark" : "")}><span className="brand-system__button" style={{ backgroundColor: item.background || "#fff", color: item.foreground || "#181818", borderColor: item.border || "transparent", borderRadius: px(item.radius, 8), padding: px(item.paddingY, 12) + "px " + px(item.paddingX, 24) + "px" }}>{item.sample || label}</span></div>;
   if (kind === "spacing") visual = <div className="brand-system__demo brand-system__spacing"><span style={{ width: Math.min(px(item.value, 0), 500) }} /></div>;
@@ -83,7 +112,7 @@ export default function BrandSystemPreview({ system, projectTitle }) {
     const bottom = container.scrollHeight - container.clientHeight - container.scrollTop <= 2 && container.scrollTop > 0;
     setActive((bottom ? nodes.at(-1) : current)?.dataset.brandSection || "overview");
   };
-  return <div className="brand-system">
+  return <FontContext.Provider value={system?.fontAssets || []}><div className="brand-system">
     <header className="brand-system__header">
       {system?.logoVisualMode === "code" ? <CodeAsset html={system.logoHtml} css={system.logoCss} name={projectTitle} logo /> : system?.logo?.url ? <Asset asset={system.logo} name={projectTitle} logo /> : <span className="brand-system__wordmark">{projectTitle}</span>}
       <span className="brand-system__header-label">Brand guidelines</span>
@@ -115,5 +144,5 @@ export default function BrandSystemPreview({ system, projectTitle }) {
         })}
       </main>
     </div>
-  </div>;
+  </div></FontContext.Provider>;
 }

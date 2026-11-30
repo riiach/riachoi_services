@@ -143,7 +143,7 @@ export const PORTFOLIO_BY_SLUG_QUERY = `
 import { BRAND_SECTIONS } from "../lib/brandSystem.js";
 
 const BRAND_SYSTEM_FIELDS = `
-  _id, heading, description, logoVisualMode, logoHtml, logoCss, "logo": logo{alt, "url": asset->url},
+  _id, heading, description, fontAssets[]{family, source, weights, weight, "url": file.asset->url}, logoVisualMode, logoHtml, logoCss, "logo": logo{alt, "url": asset->url},
   ${BRAND_SECTIONS.map(({key}) => `${key}{
     enabled, heading, description, items[]{..., "image": image{alt, "url": asset->url}}
   }`).join(",")}
