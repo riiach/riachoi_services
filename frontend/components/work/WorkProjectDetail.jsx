@@ -46,11 +46,15 @@ function WorkWindow({ entry, project, onClose }) {
   const savePdf = async () => {
     const previousTitle = document.title;
     document.title = project.title + " Brand System";
+    const footer = document.createElement("style");
+    footer.textContent = `@media print { @page { @bottom-left { content: "© ${new Date().getFullYear()} Ria Choi Digital Solution Studio. All rights reserved."; font: 9pt Arial, sans-serif; color: #555; vertical-align: middle; } } }`;
+    document.head.appendChild(footer);
     document.body.classList.add("brand-system-printing");
     try {
       await document.fonts.ready;
       window.print();
     } finally {
+      footer.remove();
       document.body.classList.remove("brand-system-printing");
       document.title = previousTitle;
     }
@@ -82,7 +86,6 @@ function WorkWindow({ entry, project, onClose }) {
             {maximized ? <Minimize2 size={19} strokeWidth={1.8} /> : <Expand size={19} strokeWidth={1.8} />}
           </button>
         </div>
-        {brand && <div className="brand-system__print-copyright">© {new Date().getFullYear()} Ria Choi Digital Solution Studio. All rights reserved.</div>}
         <div className="work-window__canvas">{brand ? <BrandSystemPreview system={entry.brandSystem} projectTitle={project.title} /> : <div aria-label="Empty interactive workspace" />}</div>
       </div>
     </div>

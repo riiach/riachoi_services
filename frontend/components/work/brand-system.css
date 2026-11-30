@@ -63,10 +63,9 @@
 
 .brand-system__code-frame { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
 
-.brand-system__print-copyright { display: none; }
 @media print {
   @page { size: A4; margin: 15mm 12mm 22mm; }
-  @page { @bottom-right { content: "Page " counter(page); font-size: 9pt; color: #555; } }
+  @page { @bottom-right { content: "Page " counter(page); font: 9pt Arial, sans-serif; color: #555; vertical-align: middle; } }
   body.brand-system-printing { overflow: visible !important; background: white !important; }
   body.brand-system-printing * { visibility: hidden; }
   body.brand-system-printing .work-window--brand, body.brand-system-printing .work-window--brand * { visibility: visible; }
@@ -78,6 +77,5 @@
   body.brand-system-printing .brand-system__section { padding: 22px 0; min-height: 0; }
   body.brand-system-printing .brand-system__example, body.brand-system-printing .brand-system__type, body.brand-system-printing .brand-system__breakpoint { break-inside: avoid; }
   body.brand-system-printing .brand-system__section h2, body.brand-system-printing .brand-system__section h3 { break-after: avoid; }
-  body.brand-system-printing .brand-system__print-copyright { display: block; position: fixed; bottom: -12mm; left: 0; font-size: 9pt; color: #555; }
   body.brand-system-printing .brand-system { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
