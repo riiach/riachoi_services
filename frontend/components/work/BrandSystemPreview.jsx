@@ -61,7 +61,11 @@ function Example({ item, kind }) {
   if (kind === "buttons") visual = <div className={"brand-system__demo" + ((item.darkPreview ?? (item.previewTheme === "dark")) ? " brand-system__demo--dark" : "")}><span className="brand-system__button" style={{ backgroundColor: item.background || "#fff", color: item.foreground || "#181818", borderColor: item.border || "transparent", borderRadius: px(item.radius, 8), padding: px(item.paddingY, 12) + "px " + px(item.paddingX, 24) + "px" }}>{item.sample || label}</span></div>;
   if (kind === "spacing") visual = <div className="brand-system__demo brand-system__spacing"><span style={{ width: Math.min(px(item.value, 0), 500) }} /></div>;
   if (kind === "radius") visual = <div className="brand-system__demo"><span className="brand-system__shape" style={{ borderRadius: px(item.value, 0) }} /></div>;
-  if (kind === "shadows") visual = <div className="brand-system__demo"><span className="brand-system__shape" style={{ boxShadow: item.shadow || "none", background: "#fff" }} /></div>;
+  if (kind === "shadows") {
+    if (item.visualMode === "code") visual = <CodeAsset html={item.html} css={item.css} name={label} />;
+    else if (item.image?.url) visual = <Asset asset={item.image} name={label} />;
+    else visual = <div className="brand-system__demo"><span className="brand-system__shape" style={{ boxShadow: item.shadow || "none", background: "#fff" }} /></div>;
+  }
   if (kind === "images") visual = <>{item.visualMode === "code" ? <CodeAsset html={item.html} css={item.css} name={label} /> : <Asset asset={item.image} name={label} />}{item.sample && <p className="brand-system__sample">{item.sample}</p>}</>;
   if (kind === "breakpoints") return <article className="brand-system__breakpoint"><strong>{label}</strong><span>{item.range || (item.value != null ? item.value + "px+" : "")}</span><span>{item.description}</span></article>;
   return <article className="brand-system__example">
