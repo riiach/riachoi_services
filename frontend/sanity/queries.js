@@ -140,13 +140,23 @@ export const PORTFOLIO_BY_SLUG_QUERY = `
   }
 `;
 
+import { BRAND_SECTIONS } from "../lib/brandSystem.js";
+
+const BRAND_SYSTEM_FIELDS = `
+  _id, heading, description, "logo": logo{alt, "url": asset->url},
+  ${BRAND_SECTIONS.map(({key}) => `${key}{
+    enabled, heading, description, items[]{..., "image": image{alt, "url": asset->url}}
+  }`).join(",")}
+`;
+
 // Work is separate from Portfolio. Deliverables are fetched with their parent project.
 const WORK_FIELDS = `
   _id, title, "slug": slug.current, folderColor, workTypes, order,
   thumbnails[]{_key, alt, "url": asset->url},
   "entries": *[_type == "workEntry" && project._ref == ^._id] | order(order asc, _createdAt asc) {
     _id, title, workType, description, duration, price, currency, client, order,
-    "image": previewImage{alt, "url": asset->url}
+    "image": previewImage{alt, "url": asset->url},
+    "brandSystem": select(lower(workType) == "brand system" => *[_type == "brandSystem" && project._ref == ^.project._ref] | order(_updatedAt desc)[0]{${BRAND_SYSTEM_FIELDS}})
   }
 `;
 
