@@ -11,3 +11,16 @@ export function workFolderColor(project, index) {
     ? project.folderColor
     : "amber";
 }
+
+export function isWebsiteWork(entry) {
+  const normalize = value => typeof value === "string" ? value.trim().toLowerCase() : "";
+  return normalize(entry?.workType) !== "brand system" && (normalize(entry?.workType) === "website" || normalize(entry?.title) === "website");
+}
+
+export function websitePreviewUrl(value) {
+  if (typeof value !== "string") return null;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+  } catch { return null; }
+}

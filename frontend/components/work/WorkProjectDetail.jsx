@@ -4,13 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Download, Expand, Minimize2, X } from "lucide-react";
-import { workFolderColor } from "../../lib/work";
+import { workFolderColor, isWebsiteWork, websitePreviewUrl } from "../../lib/work";
 import Tag from "../ui/Tag";
 import BrandSystemPreview from "./BrandSystemPreview";
 import { isBrandSystem } from "../../lib/brandSystem";
 
 function WorkWindow({ entry, project, onClose }) {
   const brand = isBrandSystem(entry.workType);
+  const website = !brand && isWebsiteWork(entry);
+  const url = website ? websitePreviewUrl(entry.websiteUrl) : null;
   const dialogRef = useRef(null);
   const [maximized, setMaximized] = useState(false);
   const closeRef = useRef(null);
@@ -70,9 +72,10 @@ function WorkWindow({ entry, project, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label={(entry.title || entry.workType || "Work") + " interactive workspace"}
-        className={"work-window" + (brand ? " work-window--brand" : "") + (maximized ? " work-window--maximized" : "")}
+        className={"work-window" + (brand ? " work-window--brand" : website ? " work-window--website" : "") + (maximized ? " work-window--maximized" : "")}
       >
         <div className="work-window__toolbar">
+          {url && <a href={url} target="_blank" rel="noopener noreferrer" title="Open website in a new tab" aria-label="Open website in a new tab"><ArrowUpRight size={19} strokeWidth={1.8} /></a>}
           {brand && <button type="button" title="Save PDF" aria-label="Save brand system as PDF" onClick={savePdf}><Download size={19} strokeWidth={1.8} /></button>}
           <button ref={closeRef} type="button" title="Close" aria-label="Close workspace" onClick={onClose}>
             <X size={20} strokeWidth={1.8} />
@@ -86,7 +89,12 @@ function WorkWindow({ entry, project, onClose }) {
             {maximized ? <Minimize2 size={19} strokeWidth={1.8} /> : <Expand size={19} strokeWidth={1.8} />}
           </button>
         </div>
-        <div className="work-window__canvas">{brand ? <BrandSystemPreview system={entry.brandSystem} projectTitle={project.title} /> : <div aria-label="Empty interactive workspace" />}</div>
+        <div className="work-window__canvas">{brand ? <BrandSystemPreview system={entry.brandSystem} projectTitle={project.title} /> : website ? <div className="work-website">
+          <div className="work-website__address">
+            {url ? <a href={url} target="_blank" rel="noopener noreferrer" title="Open website in a new tab">{url}</a> : <span>Website preview</span>}
+          </div>
+          {url ? <iframe className="work-website__frame" src={url} title={project.title + " website preview"} referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads" /> : <div className="work-website__empty">Website preview is not available yet.</div>}
+        </div> : <div aria-label="Empty interactive workspace" />}</div>
       </div>
     </div>
   );

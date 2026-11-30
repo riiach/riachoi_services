@@ -1,4 +1,5 @@
 import WorkTypeInput from "../inputs/WorkTypeInput";
+import { isWebsiteWork, websitePreviewUrl } from "../../lib/work";
 
 const workEntry = {
   name: "workEntry",
@@ -22,6 +23,12 @@ const workEntry = {
       validation: (Rule) => Rule.required(),
     },
     { name: "title", title: "Optional card title", type: "string", description: "When empty, the work type becomes the card title." },
+    {
+      name: "websiteUrl", title: "Website URL", type: "url",
+      description: "Public HTTPS website to show in the interactive workspace. The target site must allow iframe embedding.",
+      hidden: ({document}) => !isWebsiteWork(document),
+      validation: Rule => Rule.custom((value, context) => !isWebsiteWork(context.document) || !value || websitePreviewUrl(value) ? true : "Enter a valid HTTPS website URL without login credentials."),
+    },
     { name: "previewImage", title: "Card image", type: "image", options: { hotspot: true }, fields: [{ name: "alt", title: "Alt text", type: "string" }] },
     { name: "description", title: "Work description", type: "text", rows: 5 },
     { name: "duration", title: "Time spent", type: "string", description: "Optional, e.g. 2 weeks or 18 hours." },
