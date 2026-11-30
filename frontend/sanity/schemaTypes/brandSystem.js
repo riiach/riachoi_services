@@ -18,7 +18,7 @@ const rowFields = {
   typography: [string("fontFamily", "Font family"), number("size", "Font size (px)", 160),
     number("weight", "Font weight", 1000), number("lineHeight", "Line height (unitless)", 5),
     { name: "letterSpacing", title: "Letter spacing (px)", type: "number" }, text("sample", "Sample text")],
-  buttons: [string("sample", "Button label"), hex("background", "Background"), hex("foreground", "Text color"),
+  buttons: [string("sample", "Button label"), string("previewTheme", "Preview background", { initialValue: "light", options: { list: [{ title: "Light", value: "light" }, { title: "Dark", value: "dark" }], layout: "radio", direction: "horizontal" }, description: "Changes only the preview surface, not the button colors." }), hex("background", "Background"), hex("foreground", "Text color"),
     hex("border", "Border color"), number("radius", "Corner radius (px)"), number("paddingX", "Horizontal padding (px)", 100),
     number("paddingY", "Vertical padding (px)", 100)],
   spacing: [number("value", "Spacing (px)", 500)],
