@@ -66,11 +66,12 @@ function Example({ item, kind }) {
     else if (item.image?.url) visual = <Asset asset={item.image} name={label} />;
     else visual = <div className="brand-system__demo"><span className="brand-system__shape" style={{ boxShadow: item.shadow || "none", background: "#fff" }} /></div>;
   }
-  if (kind === "images") visual = <>{item.visualMode === "code" ? <CodeAsset html={item.html} css={item.css} name={label} /> : <Asset asset={item.image} name={label} />}{item.sample && <p className="brand-system__sample">{item.sample}</p>}</>;
+  if (kind === "images") visual = item.visualMode === "code" ? <CodeAsset html={item.html} css={item.css} name={label} /> : item.image?.url ? <Asset asset={item.image} name={label} /> : null;
   if (kind === "breakpoints") return <article className="brand-system__breakpoint"><strong>{label}</strong><span>{item.range || (item.value != null ? item.value + "px+" : "")}</span><span>{item.description}</span></article>;
-  return <article className="brand-system__example">
-    {visual}
+  return <article className={"brand-system__example brand-system__example--" + kind}>
+    <div className="brand-system__example-visual">{visual}</div>
     <div className="brand-system__example-caption"><strong>{label}</strong>
+      {kind === "images" && item.sample && <p className="brand-system__sample">{item.sample}</p>}
       {kind === "colors" && item.hex && <code>{item.hex.toUpperCase()}</code>}
       {(kind === "radius" || kind === "spacing") && item.value != null && <code>{item.value}px</code>}
       {kind === "shadows" && item.shadow && <code>{item.shadow}</code>}
