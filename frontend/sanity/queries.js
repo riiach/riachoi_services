@@ -154,7 +154,7 @@ const WORK_FIELDS = `
   _id, title, "slug": slug.current, folderColor, workTypes, order,
   thumbnails[]{_key, alt, "url": asset->url},
   "entries": *[_type == "workEntry" && project._ref == ^._id] | order(order asc, _createdAt asc) {
-    _id, title, workType, description, duration, price, currency, client, order, websiteUrl,
+    _id, title, workType, description, duration, price, currency, client, workMonth, order, websiteUrl,
     "image": previewImage{alt, "url": asset->url},
     "brandSystem": select(lower(workType) == "brand system" => *[_type == "brandSystem" && project._ref == ^.project._ref] | order(_updatedAt desc)[0]{${BRAND_SYSTEM_FIELDS}})
   }

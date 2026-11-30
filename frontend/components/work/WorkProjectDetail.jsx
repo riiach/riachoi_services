@@ -108,6 +108,7 @@ function WorkPiece({ entry, index, onOpen }) {
     entry.duration && { label: "TIME", value: entry.duration },
     typeof entry.price === "number" && { label: "PRICE", value: new Intl.NumberFormat("en-US", { style: "currency", currency: entry.currency || "USD", maximumFractionDigits: 2 }).format(entry.price) },
     entry.client && { label: "CLIENT", value: entry.client },
+    entry.workMonth && { label: "DATE", value: <time dateTime={entry.workMonth}>{entry.workMonth}</time> },
   ].filter(Boolean);
 
   return (

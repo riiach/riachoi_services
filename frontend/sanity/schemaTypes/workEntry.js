@@ -38,6 +38,13 @@ const workEntry = {
       options: { list: [{ title: "USD", value: "USD" }, { title: "KRW", value: "KRW" }, { title: "EUR", value: "EUR" }, { title: "GBP", value: "GBP" }] },
     },
     { name: "client", title: "Client", type: "string" },
+    {
+      name: "workMonth",
+      title: "Work year and month",
+      type: "string",
+      description: "Enter the year and month as YYYY-MM, e.g. 2026-11.",
+      validation: (Rule) => Rule.regex(/^[1-9]\d{3}-(0[1-9]|1[0-2])$/).error("Enter a year and month in YYYY-MM format."),
+    },
     { name: "order", title: "Display order", type: "number", initialValue: 0, validation: (Rule) => Rule.integer().min(0) },
   ],
   orderings: [{ title: "Display order", name: "orderAsc", by: [{ field: "order", direction: "asc" }] }],
