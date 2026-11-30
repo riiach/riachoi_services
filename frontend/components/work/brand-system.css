@@ -77,5 +77,15 @@
   body.brand-system-printing .brand-system__section { padding: 22px 0; min-height: 0; }
   body.brand-system-printing .brand-system__example, body.brand-system-printing .brand-system__type, body.brand-system-printing .brand-system__breakpoint { break-inside: avoid; }
   body.brand-system-printing .brand-system__section h2, body.brand-system-printing .brand-system__section h3 { break-after: avoid; }
+  body.brand-system-printing .brand-system__section > .brand-system__eyebrow,
+  body.brand-system-printing .brand-system__section > .brand-system__description,
+  body.brand-system-printing .brand-system__color-group > h4 { break-inside: avoid; break-after: avoid; page-break-after: avoid; }
+  body.brand-system-printing .brand-system__section > h2,
+  body.brand-system-printing .brand-system__section > h3 { break-before: avoid; page-break-before: avoid; page-break-after: avoid; }
+  body.brand-system-printing .brand-system__section > .brand-system__examples,
+  body.brand-system-printing .brand-system__color-group > .brand-system__examples { display: block; }
+  body.brand-system-printing .brand-system__examples > .brand-system__example { display: inline-block; vertical-align: top; width: 31%; margin: 0 1% 12px; }
+  body.brand-system-printing .brand-system__section > .brand-system__stack { display: block; }
+  body.brand-system-printing .brand-system__description { orphans: 3; widows: 3; }
   body.brand-system-printing .brand-system { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
