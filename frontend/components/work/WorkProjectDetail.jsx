@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Download, Expand, Minimize2, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Download, Expand, Minimize2, X } from "lucide-react";
 import { workFolderColor } from "../../lib/work";
 import Tag from "../ui/Tag";
 import BrandSystemPreview from "./BrandSystemPreview";
@@ -115,7 +115,7 @@ function WorkPiece({ entry, index, onOpen }) {
             ))}
           </dl>
         )}
-        <span className="work-piece__action">Explore workspace <span aria-hidden="true">↗</span></span>
+        <span className="work-piece__action">Explore workspace <ArrowUpRight aria-hidden="true" size={18} strokeWidth={2} /></span>
       </div>
       <div className={"work-piece__art work-piece__art--" + (index % 5)}>
         {image?.url && <Image src={image.url} alt={image.alt || title} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />}
