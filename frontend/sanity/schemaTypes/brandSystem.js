@@ -12,11 +12,11 @@ const number = (name, title, max = 2000) => ({
 const image = (name, title) => ({
   name, title, type: "image", options: { hotspot: true }, fields: [string("alt", "Alt text")],
 });
-const codeFields = (prefix = "") => {
+const codeFields = (prefix = "", defaultTitle = "Image") => {
   const key = (name) => prefix ? prefix + name[0].toUpperCase() + name.slice(1) : name;
   const isCode = ({ parent }) => parent?.[key("visualMode")] === "code";
   return [
-    string(key("visualMode"), "Visual source", { initialValue: "image", options: { list: [{ title: "Image", value: "image" }, { title: "HTML & CSS", value: "code" }], layout: "radio", direction: "horizontal" } }),
+    string(key("visualMode"), "Visual source", { initialValue: "image", options: { list: [{ title: defaultTitle, value: "image" }, { title: "HTML & CSS", value: "code" }], layout: "radio", direction: "horizontal" } }),
     { ...text(key("html"), "HTML"), rows: 12, hidden: (ctx) => !isCode(ctx) },
     { ...text(key("css"), "CSS"), rows: 12, hidden: (ctx) => !isCode(ctx) },
   ];
@@ -31,7 +31,7 @@ const rowFields = {
   typography: [string("fontFamily", "Font family"), number("size", "Font size (px)", 160),
     number("weight", "Font weight", 1000), number("lineHeight", "Line height (unitless)", 5),
     { name: "letterSpacing", title: "Letter spacing (px)", type: "number" }, text("sample", "Sample text")],
-  buttons: [string("sample", "Button label"), { name: "darkPreview", title: "Dark preview background", type: "boolean", initialValue: false, description: "Enable for white or light buttons. Only the specimen background changes." }, hex("background", "Background"), hex("foreground", "Text color"),
+  buttons: [...codeFields("", "Design tokens"), string("sample", "Button label"), { name: "darkPreview", title: "Dark preview background", type: "boolean", initialValue: false, description: "Enable for white or light buttons. Only the specimen background changes." }, hex("background", "Background"), hex("foreground", "Text color"),
     hex("border", "Border color"), number("radius", "Corner radius (px)"), number("paddingX", "Horizontal padding (px)", 100),
     number("paddingY", "Vertical padding (px)", 100)],
   spacing: [number("value", "Spacing (px)", 500)],

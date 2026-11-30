@@ -20,12 +20,12 @@ function fontRules(fonts) {
   }
   return imports.join("\n")+ "\n"+faces.join("\n");
 }
-function CodeAsset({ html, css, name, logo = false, typography = false }) {
+function CodeAsset({ html, css, name, logo = false, typography = false, className }) {
   const fonts = useContext(FontContext);
   // Opaque-origin sandbox; no scripts, forms, navigation permissions or network resources.
   const safeCss = (css || "").replace(/<\/style/gi, "<\\/style");
   const srcDoc = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\' https://fonts.googleapis.com; img-src data:; font-src data: https://fonts.gstatic.com https://cdn.sanity.io; base-uri \'none\'; form-action \'none\'"><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+fontRules(fonts)+'\nhtml,body{margin:0;width:100%;height:100%;}body{display:grid;place-items:center;overflow:hidden;}*{box-sizing:border-box;}'+safeCss+'</style></head><body>'+(html || "")+'</body></html>';
-  return <div style={typography ? {height:"100%"} : undefined} className={typography ? undefined : logo ? "brand-system__logo" : "brand-system__asset"}><iframe className="brand-system__code-frame" title={name || "HTML and CSS specimen"} sandbox="" referrerPolicy="no-referrer" srcDoc={srcDoc} /></div>;
+  return <div style={typography ? {height:"100%"} : undefined} className={className ?? (typography ? undefined : logo ? "brand-system__logo" : "brand-system__asset")}><iframe className="brand-system__code-frame" title={name || "HTML and CSS specimen"} sandbox="" referrerPolicy="no-referrer" srcDoc={srcDoc} /></div>;
 }
 
 function Asset({ asset, name, logo = false }) {
@@ -58,7 +58,14 @@ function Example({ item, kind }) {
   let visual;
 
   if (kind === "colors") visual = <div className="brand-system__swatch" style={{ backgroundColor: item.hex || "transparent" }} />;
-  if (kind === "buttons") visual = <div className={"brand-system__demo" + ((item.darkPreview ?? (item.previewTheme === "dark")) ? " brand-system__demo--dark" : "")}><span className="brand-system__button" style={{ backgroundColor: item.background || "#fff", color: item.foreground || "#181818", borderColor: item.border || "transparent", borderRadius: px(item.radius, 8), padding: px(item.paddingY, 12) + "px " + px(item.paddingX, 24) + "px" }}>{item.sample || label}</span></div>;
+  if (kind === "buttons") {
+    const dark = item.darkPreview ?? (item.previewTheme === "dark");
+    visual = <div className={"brand-system__demo" + (dark ? " brand-system__demo--dark" : "")}>
+      {item.visualMode === "code" && item.html?.trim()
+        ? <CodeAsset html={item.html} css={item.css} name={label} className="brand-system__button-code" />
+        : <span className="brand-system__button" style={{ backgroundColor: item.background || "#fff", color: item.foreground || "#181818", borderColor: item.border || "transparent", borderRadius: px(item.radius, 8), padding: px(item.paddingY, 12) + "px " + px(item.paddingX, 24) + "px" }}>{item.sample || label}</span>}
+    </div>;
+  }
   if (kind === "spacing") visual = <div className="brand-system__demo brand-system__spacing"><span style={{ width: Math.min(px(item.value, 0), 500) }} /></div>;
   if (kind === "radius") visual = <div className="brand-system__demo"><span className="brand-system__shape" style={{ borderRadius: px(item.value, 0) }} /></div>;
   if (kind === "shadows") {
