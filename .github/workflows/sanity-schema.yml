@@ -1,0 +1,51 @@
+name: Deploy Sanity schema
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/sanity/schemaTypes/**'
+      - 'frontend/sanity/inputs/**'
+      - 'frontend/sanity/components/**'
+      - 'frontend/sanity/studioStructure.js'
+      - 'frontend/sanity.config.js'
+      - 'frontend/sanity.cli.js'
+      - 'frontend/lib/brandSystem.js'
+      - 'frontend/package.json'
+      - 'frontend/package-lock.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sanity-schema-production
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_PUBLIC_SANITY_PROJECT_ID: lvpvhyay
+      NEXT_PUBLIC_SANITY_DATASET: blog
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Deploy the default workspace
+        env:
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
+        run: |
+          if [ -z "$SANITY_AUTH_TOKEN" ]; then
+            echo "::error::Configure the SANITY_AUTH_TOKEN repository secret with a Sanity deploy token."
+            exit 1
+          fi
+          npx sanity schemas deploy --workspace default

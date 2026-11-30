@@ -21,8 +21,12 @@ const codeFields = (prefix = "") => {
     { ...text(key("css"), "CSS"), rows: 12, hidden: (ctx) => !isCode(ctx) },
   ];
 };
+const visualFields = [
+  ...codeFields(),
+  { ...image("image", "Example image"), hidden: ({ parent }) => parent?.visualMode === "code" },
+];
 const rowFields = {
-  images: [...codeFields(), { ...image("image", "Example image"), hidden: ({ parent }) => parent?.visualMode === "code" }, text("sample", "Example text")],
+  images: [...visualFields, text("sample", "Example text")],
   colors: [hex("hex", "Color / HEX"), string("group", "Group (e.g. Primary, Surface, Text)")],
   typography: [string("fontFamily", "Font family"), number("size", "Font size (px)", 160),
     number("weight", "Font weight", 1000), number("lineHeight", "Line height (unitless)", 5),
@@ -32,7 +36,7 @@ const rowFields = {
     number("paddingY", "Vertical padding (px)", 100)],
   spacing: [number("value", "Spacing (px)", 500)],
   radius: [number("value", "Corner radius (px)")],
-  shadows: [string("shadow", "CSS box-shadow", { description: "Example: 0 4px 12px rgba(0,0,0,.12)" })],
+  shadows: [...visualFields, string("shadow", "CSS box-shadow", { description: "Example: 0 4px 12px rgba(0,0,0,.12). Used when no example image or code is selected." })],
   breakpoints: [number("value", "Minimum width (px)", 10000), string("range", "Width range (optional)")],
 };
 const sectionFields = BRAND_SECTIONS.map(({ key, title, kind }) => ({
