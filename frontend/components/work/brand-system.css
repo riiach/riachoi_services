@@ -62,3 +62,22 @@
 }
 
 .brand-system__code-frame { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
+
+.brand-system__print-copyright { display: none; }
+@media print {
+  @page { size: A4; margin: 15mm 12mm 22mm; }
+  @page { @bottom-right { content: "Page " counter(page); font-size: 9pt; color: #555; } }
+  body.brand-system-printing { overflow: visible !important; background: white !important; }
+  body.brand-system-printing * { visibility: hidden; }
+  body.brand-system-printing .work-window--brand, body.brand-system-printing .work-window--brand * { visibility: visible; }
+  body.brand-system-printing .work-window-backdrop { position: absolute !important; inset: 0 !important; display: block !important; background: none !important; padding: 0 !important; backdrop-filter: none !important; }
+  body.brand-system-printing .work-window--brand { position: static !important; transform: none !important; width: 100% !important; height: auto !important; max-height: none !important; max-width: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; overflow: visible !important; }
+  body.brand-system-printing .work-window__canvas, body.brand-system-printing .brand-system, body.brand-system-printing .brand-system__body, body.brand-system-printing .brand-system__content { display: block !important; height: auto !important; max-height: none !important; overflow: visible !important; }
+  body.brand-system-printing .work-window__toolbar, body.brand-system-printing .brand-system__sidebar, body.brand-system-printing .brand-system__mobile-nav { display: none !important; }
+  body.brand-system-printing .brand-system__header { padding: 0 0 12px; height: auto; }
+  body.brand-system-printing .brand-system__section { padding: 22px 0; min-height: 0; }
+  body.brand-system-printing .brand-system__example, body.brand-system-printing .brand-system__type, body.brand-system-printing .brand-system__breakpoint { break-inside: avoid; }
+  body.brand-system-printing .brand-system__section h2, body.brand-system-printing .brand-system__section h3 { break-after: avoid; }
+  body.brand-system-printing .brand-system__print-copyright { display: block; position: fixed; bottom: -12mm; left: 0; font-size: 9pt; color: #555; }
+  body.brand-system-printing .brand-system { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

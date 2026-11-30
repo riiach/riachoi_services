@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Expand, Minimize2, X } from "lucide-react";
+import { ArrowLeft, Download, Expand, Minimize2, X } from "lucide-react";
 import { workFolderColor } from "../../lib/work";
 import Tag from "../ui/Tag";
 import BrandSystemPreview from "./BrandSystemPreview";
@@ -43,6 +43,18 @@ function WorkWindow({ entry, project, onClose }) {
     };
   }, [onClose]);
 
+  const savePdf = async () => {
+    const previousTitle = document.title;
+    document.title = project.title + " Brand System";
+    document.body.classList.add("brand-system-printing");
+    try {
+      await document.fonts.ready;
+      window.print();
+    } finally {
+      document.body.classList.remove("brand-system-printing");
+      document.title = previousTitle;
+    }
+  };
   return (
     <div
       className="work-window-backdrop"
@@ -57,6 +69,7 @@ function WorkWindow({ entry, project, onClose }) {
         className={"work-window" + (brand ? " work-window--brand" : "") + (maximized ? " work-window--maximized" : "")}
       >
         <div className="work-window__toolbar">
+          {brand && <button type="button" title="Save PDF" aria-label="Save brand system as PDF" onClick={savePdf}><Download size={19} strokeWidth={1.8} /></button>}
           <button ref={closeRef} type="button" title="Close" aria-label="Close workspace" onClick={onClose}>
             <X size={20} strokeWidth={1.8} />
           </button>
@@ -69,6 +82,7 @@ function WorkWindow({ entry, project, onClose }) {
             {maximized ? <Minimize2 size={19} strokeWidth={1.8} /> : <Expand size={19} strokeWidth={1.8} />}
           </button>
         </div>
+        {brand && <div className="brand-system__print-copyright">© {new Date().getFullYear()} Ria Choi Digital Solution Studio. All rights reserved.</div>}
         <div className="work-window__canvas">{brand ? <BrandSystemPreview system={entry.brandSystem} projectTitle={project.title} /> : <div aria-label="Empty interactive workspace" />}</div>
       </div>
     </div>
