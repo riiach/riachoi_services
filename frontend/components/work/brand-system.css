@@ -26,15 +26,17 @@
 .brand-system__description { color: #555; max-width: 690px; line-height: 1.65; font-size: 15px; white-space: pre-wrap; margin: 18px 0 0; }
 .brand-system__examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 18px; margin-top: 26px; }
 .brand-system__example { min-width: 0; border: 1px solid #e6e6e6; border-radius: 12px; overflow: hidden; background: white; display: grid; grid-template-rows: 1fr auto; }
-/* Every specimen uses the same visual slot, irrespective of its source or section. */
-.brand-system__example-visual { min-width: 0; min-height: 0; width: 100%; aspect-ratio: 4 / 3; position: relative; display: grid; place-items: center; }
+/* Restore each specimen's original preview dimensions. Captions, not a
+   universal image ratio, determine the shared description row height. */
+.brand-system__example-visual { min-width: 0; display: grid; place-items: center; }
 .brand-system__example-visual > .brand-system__demo,
 .brand-system__example-visual > .brand-system__swatch,
-.brand-system__example-visual > .brand-system__asset { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; }
-.brand-system__example-visual > .brand-system__demo { justify-content: center; align-items: center; }
+.brand-system__example-visual > .brand-system__asset { width: 100%; }
+.brand-system__example-visual > .brand-system__demo { align-items: center; justify-content: center; }
 .brand-system__example-visual > .brand-system__asset img { object-position: center; }
-.brand-system__example-visual > .brand-system__demo > * { max-width: 100%; }
-.brand-system__example-visual > .brand-system__swatch { border-bottom: 0; }
+.brand-system__example--shadows .brand-system__example-visual { aspect-ratio: 4 / 3; }
+.brand-system__example--shadows .brand-system__example-visual > .brand-system__demo,
+.brand-system__example--shadows .brand-system__example-visual > .brand-system__asset { height: 100%; min-height: 0; }
 @media screen {
   @supports (grid-template-rows: subgrid) {
     .brand-system__example { grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
@@ -42,7 +44,7 @@
   }
 }
 .brand-system__swatch { min-height: 115px; border-bottom: 1px solid #0000000d; }
-.brand-system__example-caption { display: grid; align-content: start; min-height: 104px; gap: 7px; padding: 16px; }
+.brand-system__example-caption { display: grid; align-content: start; align-self: stretch; min-height: 104px; gap: 7px; padding: 16px; overflow-wrap: anywhere; }
 .brand-system__example strong, .brand-system__token-meta strong { font-size: 13px; font-weight: 600; }
 .brand-system__example code, .brand-system__token-meta span { font-size: 11px; color: #707070; overflow-wrap: anywhere; }
 .brand-system small { display: block; color: #666; font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
