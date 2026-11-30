@@ -131,7 +131,7 @@ export default function Header( { posts }) {
                         aria-expanded={isOpen}
                         aria-controls="site-navigation"
                         onClick={() => setIsOpen((open) => !open)}
-                        className="rounded-full bg-muted p-3 transition-colors hover:bg-muted/70 dark:bg-white/10 dark:hover:bg-white/20"
+                        className="rounded-full bg-transparent p-3 transition-opacity hover:opacity-70"
                     >
                         <span aria-hidden="true" className="relative block h-5 w-5 text-foreground">
                             <span className={`absolute left-0 top-[9px] h-0.5 w-5 rounded-full bg-current transition-transform duration-300 motion-reduce:transition-none ${isOpen ? "rotate-45" : "-translate-y-1.5"}`} />
