@@ -1,6 +1,8 @@
 name: Deploy develop to GitHub Pages
 
 on:
+  push:
+    branches: [develop]
   workflow_dispatch:
 
 permissions:
@@ -24,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: develop
+          ref: ${{ github.ref_name == 'develop' && github.sha || 'develop' }}
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
