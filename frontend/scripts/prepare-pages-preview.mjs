@@ -19,7 +19,7 @@ await edit('sanity/data.js', s => s.replace('revalidate: 60', 'revalidate: false
 for (const [file, getter] of [['blog','getPosts'],['portfolio','getPortfolioProjects'],['work','getWorkProjects'],['embedded','getPosts']]) {
   await edit('app/'+file+'/[slug]/page.js', s => {
     s = s.replace(/export const dynamic = "force-dynamic";/g, '').replace(/export const revalidate = 60;/g, 'export const revalidate = false;');
-    const fn = 'export async function generateStaticParams() { return (await '+getter+'()).filter(item => item.slug).map(item => ({ slug: item.slug })); }';
+    const fn = 'export async function generateStaticParams() { const params = (await '+getter+'()).filter(item => typeof item.slug === "string" && item.slug.length).map(item => ({ slug: item.slug })); return params.length ? params : [{ slug: "__empty_preview__" }]; }';
     if (!new RegExp('import\\s*\\{[^}]*\\b'+getter+'\\b[^}]*\\}\\s*from').test(s)) s = 'import { '+getter+' } from "../../../sanity/data";\n'+s;
     if (/export function generateStaticParams\(\)\s*\{\s*return \[\];\s*\}/.test(s)) return s.replace(/export function generateStaticParams\(\)\s*\{\s*return \[\];\s*\}/,fn);
     return fn+'\n'+s;
