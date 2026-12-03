@@ -1,0 +1,47 @@
+.page {
+  --charcoal: #242424;
+  --daisy: #edfa41;
+  color-scheme: light;
+  min-height: 100svh;
+  background: #fff;
+  color: var(--charcoal);
+  padding: 0 32px 32px;
+  font-family: var(--font-inter), Arial, sans-serif;
+}
+.header { min-height: 92px; display: flex; align-items: center; gap: 32px; justify-content: space-between; }
+.wordmark { font-size: 23px; font-weight: 650; letter-spacing: -.075em; white-space: nowrap; }
+.nav { display: flex; gap: clamp(18px, 2.8vw, 44px); margin-left: auto; align-items: center; font-size: 14px; font-weight: 500; }
+.nav a, .footer a { text-decoration: none; transition: opacity .2s; }
+.nav a:hover, .footer a:hover { opacity: .65; }
+.cta { background: var(--charcoal); color: #fff; display: inline-flex; gap: 16px; align-items: center; justify-content: center; border-radius: 10px; padding: 13px 18px; font-size: 14px; font-weight: 550; white-space: nowrap; transition: background .2s; }
+.cta:hover { background: #414141; }
+.hero { min-height: calc(100svh - 92px); display: flex; flex-direction: column; justify-content: space-between; }
+.heroText { padding: clamp(52px, 10vh, 115px) 0 20px; position: relative; z-index: 1; }
+.heroText h1 { font-size: clamp(52px, 11.2vw, 192px); line-height: .94; font-weight: 650; letter-spacing: -.09em; margin: 0; }
+.stage { position: relative; flex: 1 0 auto; min-height: 300px; height: clamp(300px, 48svh, 600px); overflow: hidden; isolation: isolate; background: radial-gradient(ellipse 52% 30% at 50% 94%, #f8fbc35c, transparent 100%); }
+.shape { display: block; position: absolute; left: 0; top: 0; width: 0; height: 0; border: none; padding: 0; background: transparent; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; user-select: none; will-change: transform; }
+.shape:active { cursor: grabbing; z-index: 2; }
+.shape:focus-visible { outline: 2px solid #242424; outline-offset: 6px; }
+.shape span { display: block; width: 100%; height: 100%; pointer-events: none; border-radius: 20%; background: radial-gradient(ellipse at 27% 20%, #ffffd8b0, transparent 60%), radial-gradient(ellipse at 75% 78%, #b9da1090, transparent 65%), linear-gradient(145deg, #f7ff9b, #ecfb35 55%, #dce92b); box-shadow: inset 0 0 14px 4px #ffffcd8c, 0 0 14px 5px #efff516b, 0 8px 22px #d6e72131; filter: blur(2.2px); opacity: .93; }
+.shape[data-shape="round"] span, .shape[data-shape="capsule"] span { border-radius: 999px; }
+.shape[data-shape="triangle"] span { clip-path: polygon(50% 0%, 100% 92%, 0% 92%); border-radius: 0; filter: blur(3px); }
+.shape[data-shape="triangle"] { filter: drop-shadow(0 0 7px #f2fd5e9c); }
+.shape:nth-child(3n) span { background: radial-gradient(ellipse at 25% 20%, #ffffdfb0, transparent 60%), linear-gradient(135deg,#fcffab,#f4ff42 58%,#e1ef3d); }
+.footer { min-height: 320px; background: var(--charcoal); color: #fff; border-radius: 20px; padding: 40px; display: flex; flex-direction: column; justify-content: space-between; gap: 64px; }
+.footerContent { display: flex; gap: 32px; justify-content: space-between; align-items: flex-start; }
+.footerHeading { margin: 0 0 16px; font-size: clamp(30px,4vw,58px); letter-spacing: -.065em; line-height: 1; font-weight: 600; }
+.footerLinks { display: flex; gap: clamp(30px, 6vw, 100px); }
+.footerLinks nav, .footerLinks > div { display: flex; flex-direction: column; gap: 12px; }
+.footerBottom { border-top: 1px solid #ffffff30; padding-top: 18px; font-size: 13px; color: #c7c7c7; }
+@media (max-width: 700px) {
+  .page { padding: 0 20px 20px; }
+  .header { min-height: 92px; flex-wrap: wrap; gap: 12px; padding: 18px 0; }
+  .nav { order: 3; width: 100%; justify-content: space-between; gap: 12px; margin: 0; }
+  .cta { margin-left: auto; padding: 10px 12px; gap: 8px; }
+  .heroText { padding-top: 60px; }
+  .heroText h1 { font-size: clamp(54px, 13.5vw, 100px); }
+  .stage { height: clamp(280px, 45svh, 440px); min-height: 280px; }
+  .footer { padding: 26px; border-radius: 16px; }
+  .footerContent { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) { .nav a, .footer a, .cta { transition: none; } }
