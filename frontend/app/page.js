@@ -78,11 +78,9 @@ function FrequentlyAskedQuestions() {
     const update = () => {
       frame = 0;
       if (reduced.matches) return;
-      // Trigger from the title's natural (unstuck) top, not the list or
-      // viewport midpoint. The desktop sticky title then stays at y=0.
-      const titleStart = inner.getBoundingClientRect().top +
-        (parseFloat(getComputedStyle(inner).paddingTop) || 0);
-      const distance = -titleStart;
+      // Start at the FAQ section's actual top edge, including its padding.
+      // Do not use the heading or sticky element as the scroll origin.
+      const distance = -el.getBoundingClientRect().top;
       let index = -1;
       for (let i=0;i<thresholds.length;i++) {
         if (distance >= thresholds[i]) index=i;
