@@ -199,26 +199,14 @@ function StudioShowreel({ onSmallest }) {
         // Only the exit flips, using scroll distance in both directions.
         const ratio = media.videoWidth && media.videoHeight ? media.videoWidth/media.videoHeight : 16/9;
         el.style.setProperty("--mobile-reel-ratio",String(ratio));
-        // Exit early enough that the text is still visible below the video
-        // and is not already behind the fixed header or rising intro surface.
-        // Use the stable section scroll position instead of the moving text
-        // crossing a threshold near the top of the screen.
-        const vh = window.innerHeight;
+        // Trigger a real timed exit instead of directly mapping each
+        // animation frame to scroll distance (a fast swipe skipped the flip).
+        const vh = el.closest("[data-mobile-hero]")?.clientHeight || window.innerHeight;
         const scrolled = Math.max(0,-el.getBoundingClientRect().top);
-        const headerBottom = document.querySelector("header[data-covered]")?.getBoundingClientRect().bottom || 0;
-        const restingTop = heading.getBoundingClientRect().top + scrolled;
-        const end = Math.max(48,Math.min(vh*.28,restingTop-headerBottom-32));
-        const start = Math.min(24,end*.12);
-        const exit = motion.matches ? 0 : Math.max(0,Math.min(1,(scrolled-start)/Math.max(1,end-start)));
-        // Each line folds upward in sequence. Direct values avoid relying on
-        // CSS arithmetic inside a 3D transform on mobile Safari.
-        for (const [i,line] of Array.from(heading.querySelectorAll("[data-flip-line]")).entries()) {
-          const progress = Math.max(0,Math.min(1,(exit-i*.1)/.8));
-          const flip = progress*progress*(3-2*progress);
-          line.style.setProperty("--exit-angle",(-95*flip)+"deg");
-          line.style.setProperty("--exit-shift",(-72*flip)+"%");
-          line.style.setProperty("--exit-opacity",String(Math.max(0,Math.min(1,(1-progress)*4))));
-        }
+        const trigger = Math.max(32,Math.min(76,vh*.085));
+        const wasExiting = heading.dataset.mobileExit === "true";
+        const exiting = !motion.matches && (wasExiting ? scrolled > 12 : scrolled >= trigger);
+        heading.dataset.mobileExit = exiting ? "true" : "false";
         if (!burstSent && onSmallest.current) {
           const frameBounds = player.getBoundingClientRect();
           const originBounds = el.getBoundingClientRect();
@@ -814,7 +802,7 @@ export default function Home() {
     <main id="home" className={styles.canvas} aria-label="Ria Choi Digital Solution Studio">
       <LandingHeader />
       <section className={styles.introSection} aria-label="Studio introduction">
-        <div ref={burstHost} className={styles.burstHost}>
+        <div ref={burstHost} className={styles.burstHost} data-mobile-hero>
           <GlassBurst host={burstHost} layer={burstLayer} tray={burstTray} barrier={introReveal} glowTarget={contact} launch={launchBurst} base={base} />
           <StudioShowreel onSmallest={launchBurst} />
           <div ref={burstTray} className={styles.burstTray} aria-hidden="true" />

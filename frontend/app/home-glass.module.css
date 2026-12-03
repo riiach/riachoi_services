@@ -616,10 +616,11 @@
 @media(max-width:767px) {
   .burstHost {
     --mobile-tray-height:clamp(88px,15svh,156px);
-    height:100svh;
+    --mobile-hero-gap:clamp(72px,12svh,108px);
+    height:calc(100svh + var(--mobile-hero-gap));
   }
   .burstHost .showreelRunway {
-    height:calc(100% - var(--mobile-tray-height));
+    height:calc(100% - var(--mobile-tray-height) - var(--mobile-hero-gap) / 2);
   }
   .burstHost .showreelStage,.burstHost .showreelGroup { height:100%; }
   .burstHost .showreelSlot {
@@ -637,20 +638,26 @@
   }
   .burstHost .studioStatement {
     flex:1 1 auto; min-height:0; margin-top:0;
-    align-items:center; padding:12px 12px 20px;
+    align-items:center; padding:24px 12px 20px;
   }
-  /* Each line starts completely flat, then turns upward in 3D on exit.
-     Keep this independent of the desktop entry animation variables. */
-  .burstHost .statementLine { perspective:480px; }
+  /* The exit runs to completion after crossing a small scroll threshold.
+     No entry flip, and no reliance on the size of the scroll delta. */
+  .burstHost .statementLine { perspective:480px; --exit-delay:0ms; }
+  .burstHost .statementLine:nth-child(2) { --exit-delay:65ms; }
+  .burstHost .statementLine:nth-child(3) { --exit-delay:130ms; }
   .burstHost .statementLine > span {
     transform-origin:center top;
-    transform:translate3d(0,var(--exit-shift,0%),0) rotateX(var(--exit-angle,0deg));
-    opacity:var(--exit-opacity,1);
+    transform:translate3d(0,0,0) rotateX(0deg);
+    opacity:1;
     backface-visibility:hidden;
     -webkit-backface-visibility:hidden;
-    will-change:transform,opacity;
+    transition:transform 520ms cubic-bezier(.4,0,.2,1) var(--exit-delay), opacity 400ms ease var(--exit-delay);
   }
-  .burstHost .burstTray { height:var(--mobile-tray-height); }
+  .burstHost .statementHeading[data-mobile-exit="true"] .statementLine > span {
+    transform:translate3d(0,-55%,0) rotateX(-88deg);
+    opacity:0;
+  }
+  .burstHost .burstTray { height:var(--mobile-tray-height); margin-top:calc(var(--mobile-hero-gap) / 2); }
   .landingHeader[data-covered="true"] { opacity:1; visibility:visible; pointer-events:auto; }
 }
 @media(max-width:767px) and (max-height:500px) {
@@ -692,7 +699,8 @@
 }
 
 @media(max-width:767px) and (prefers-reduced-motion:reduce) {
-  .burstHost .statementLine > span { transform:none; opacity:1; will-change:auto; }
+  .burstHost .statementLine > span,
+  .burstHost .statementHeading[data-mobile-exit="true"] .statementLine > span { transform:none; opacity:1; transition:none; }
 }
 
 
