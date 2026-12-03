@@ -485,7 +485,7 @@ export default function GlassLogo({src}){
           const ground = createMeadowGround(geometry, center, growth, T);
           growthStarted = performance.now();
           planted = true;
-          // Page scrolling remains available during a vertical swipe.
+          // The drag handler suppresses panning only when the logo is grabbed.
           el.style.touchAction = "pan-y pinch-zoom";
           mesh.add(grass, ground);
           inclusions.push(grass, ground);
@@ -499,6 +499,9 @@ export default function GlassLogo({src}){
         const plantAtPointer = event => {
           if (!planted) plant(...pointerPosition(event));
         };
+        const preventDragScroll = event => {
+          if (pointerId !== null && event.cancelable) event.preventDefault();
+        };
         const startDrag = event => {
           if (!event.isPrimary || event.button !== 0 || pointerId !== null) return;
           if (event.pointerType === "touch" && !planted) return;
@@ -506,6 +509,7 @@ export default function GlassLogo({src}){
           pointerId = event.pointerId;
           previousX = event.clientX;
           el.setPointerCapture(pointerId);
+          window.addEventListener("wheel", preventDragScroll, { passive: false, capture: true });
           el.style.cursor = "grabbing";
         };
         const movePointer = event => {
@@ -519,6 +523,7 @@ export default function GlassLogo({src}){
         const endDrag = event => {
           if (event.pointerId !== pointerId) return;
           pointerId = null;
+          window.removeEventListener("wheel", preventDragScroll, true);
           el.style.removeProperty("cursor");
           // Pointer capture is released by the browser on pointerup/cancel.
         };
@@ -541,7 +546,12 @@ export default function GlassLogo({src}){
           click:plantAtPointer, keydown
         };
         for (const [name, handler] of Object.entries(listeners)) el.addEventListener(name, handler);
+        // Keep this listener in place before a gesture begins so the browser
+        // can wait for it before starting native touch scrolling.
+        el.addEventListener("touchmove", preventDragScroll, { passive: false });
         removeInteraction = () => {
+          el.removeEventListener("touchmove", preventDragScroll);
+          window.removeEventListener("wheel", preventDragScroll, true);
           for (const [name, handler] of Object.entries(listeners)) el.removeEventListener(name, handler);
           if (pointerId !== null && el.hasPointerCapture(pointerId)) el.releasePointerCapture(pointerId);
           el.style.removeProperty("touch-action");
