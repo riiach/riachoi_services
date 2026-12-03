@@ -464,15 +464,20 @@ export default function GlassLogo({src}){
         resize();setReady(true);
         resizeObserver=new ResizeObserver(resize);resizeObserver.observe(el);
         intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;});intersection.observe(el);
-        let last = 0, elapsed = 0, growthStarted = 0;
+        let last = 0, elapsed = 0, spinTime = 0, growthStarted = 0;
+        let pointerId = null, previousX = 0, turn = 0;
         const ray = new T.Raycaster(), cursor = new T.Vector2();
         const growth = { value: 0 };
         let planted = false;
-        function plant(x, y) {
-          if (planted) return false;
+        function hitLogo(x, y) {
           cursor.set(x, y);
           ray.setFromCamera(cursor, camera);
-          const [hit] = ray.intersectObject(shell, false);
+          // The original shell remains the hit target under the grown grass.
+          return ray.intersectObject(shell, false)[0];
+        }
+        function plant(x, y) {
+          if (planted) return false;
+          const hit = hitLogo(x, y);
           if (!hit) return false;
           const center = shell.worldToLocal(hit.point);
           const samples = sampleGrassSurface(shell, MeshSurfaceSampler, T);
@@ -480,19 +485,49 @@ export default function GlassLogo({src}){
           const ground = createMeadowGround(geometry, center, growth, T);
           growthStarted = performance.now();
           planted = true;
+          // Page scrolling remains available during a vertical swipe.
+          el.style.touchAction = "pan-y pinch-zoom";
           mesh.add(grass, ground);
           inclusions.push(grass, ground);
           return true;
         }
-        const plantAtPointer = event => {
+        const pointerPosition = event => {
           const rect = el.getBoundingClientRect();
-          plant((event.clientX - rect.left) / rect.width * 2 - 1,
-            1 - (event.clientY - rect.top) / rect.height * 2);
+          return [(event.clientX - rect.left) / rect.width * 2 - 1,
+            1 - (event.clientY - rect.top) / rect.height * 2];
         };
-        const hover = event => {
-          if (event.pointerType === "mouse" && !event.buttons) plantAtPointer(event);
+        const plantAtPointer = event => {
+          if (!planted) plant(...pointerPosition(event));
+        };
+        const startDrag = event => {
+          if (!event.isPrimary || event.button !== 0 || pointerId !== null) return;
+          if (event.pointerType === "touch" && !planted) return;
+          if (!hitLogo(...pointerPosition(event))) return;
+          pointerId = event.pointerId;
+          previousX = event.clientX;
+          el.setPointerCapture(pointerId);
+          el.style.cursor = "grabbing";
+        };
+        const movePointer = event => {
+          if (event.pointerId === pointerId) {
+            turn += (event.clientX - previousX) * 2 * Math.PI / el.clientWidth;
+            previousX = event.clientX;
+          } else if (event.pointerType === "mouse" && !event.buttons) {
+            plantAtPointer(event);
+          }
+        };
+        const endDrag = event => {
+          if (event.pointerId !== pointerId) return;
+          pointerId = null;
+          el.style.removeProperty("cursor");
+          // Pointer capture is released by the browser on pointerup/cancel.
         };
         const keydown = event => {
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            turn += event.key === "ArrowRight" ? Math.PI / 8 : -Math.PI / 8;
+            return;
+          }
           if (event.key !== "Enter" && event.key !== " ") return;
           event.preventDefault();
           if (event.repeat) return;
@@ -500,20 +535,30 @@ export default function GlassLogo({src}){
             if ([0, -.25, .25, -.45, .45].some(x => plant(x, y))) return;
           }
         };
-        const listeners = {pointerenter:hover, pointermove:hover, click:plantAtPointer, keydown};
+        const listeners = {
+          pointerenter:movePointer, pointermove:movePointer, pointerdown:startDrag,
+          pointerup:endDrag, pointercancel:endDrag, lostpointercapture:endDrag,
+          click:plantAtPointer, keydown
+        };
         for (const [name, handler] of Object.entries(listeners)) el.addEventListener(name, handler);
         removeInteraction = () => {
           for (const [name, handler] of Object.entries(listeners)) el.removeEventListener(name, handler);
+          if (pointerId !== null && el.hasPointerCapture(pointerId)) el.releasePointerCapture(pointerId);
+          el.style.removeProperty("touch-action");
+          el.style.removeProperty("cursor");
         };
         function tick(now){
           if(cancelled)return;
           frame=requestAnimationFrame(tick);
           const dt=last?Math.min((now-last)/1000,.05):0;last=now;
           if(!visible)return;
-          if (!reduced.matches) elapsed += dt;
+          if (!reduced.matches) {
+            elapsed += dt;
+            if (pointerId === null) spinTime += dt;
+          }
           mesh.position.y = .13*Math.sin(elapsed*2*Math.PI/4.8);
           mesh.rotation.set(-.12+.085*Math.sin(elapsed*2*Math.PI/5.6),
-            -.40-elapsed*2*Math.PI/16, .025+.078*Math.sin(elapsed*2*Math.PI/4.1));
+            -.40-spinTime*2*Math.PI/16+turn, .025+.078*Math.sin(elapsed*2*Math.PI/4.1));
           if (planted && growth.value < 1) {
             growth.value = reduced.matches ? 1 : T.MathUtils.clamp((now - growthStarted) / 2600, 0, 1);
             if (growth.value === 1) {
@@ -529,7 +574,7 @@ export default function GlassLogo({src}){
     setup();
     return()=>{cancelled=true;cancelAnimationFrame(frame);removeInteraction();resizeObserver?.disconnect();intersection?.disconnect();geometry?.dispose();material?.dispose();inclusions.forEach(ball=>{ball.geometry.dispose();ball.material.dispose();});environment?.dispose();room?.dispose();pmrem?.dispose();renderer?.domElement.remove();renderer?.dispose();};
   },[src]);
-  return <div className={styles.logoStage} ref={host} role={ready?"button":"img"} tabIndex={ready?0:undefined} data-ready={ready?"true":"false"} aria-label={ready?"Grow meadow grass on the Ria Choi logo":"Floating glass Ria Choi logo"}>
+  return <div className={styles.logoStage} ref={host} role={ready?"button":"img"} tabIndex={ready?0:undefined} data-ready={ready?"true":"false"} aria-label={ready?"Grow meadow grass on the Ria Choi logo. Drag or use the arrow keys to turn it.":"Floating glass Ria Choi logo"}>
     {!ready&&<img className={styles.logoFallback} src={src} alt="" draggable={false}/>}
   </div>;
 }
