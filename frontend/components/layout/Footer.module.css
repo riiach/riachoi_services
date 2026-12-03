@@ -1,0 +1,25 @@
+/* Plain variant for the homepage. Original blog glass styling is untouched. */
+.plain { width:100%; max-width:1440px; margin-inline:auto; padding:48px clamp(24px,8vw,144px) 40px; color:#111; background:transparent; border:0; border-radius:0; box-shadow:none; backdrop-filter:none; font-family:var(--font-inter),Inter,sans-serif; font-size:14px; line-height:1.5; }
+.plain a { color:inherit; text-decoration:none; }
+.plain a:hover { opacity:.6; }
+.plain a:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+.columns { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; }
+.brand { display:flex; flex:1; min-width:0; flex-direction:column; align-items:flex-start; gap:16px; }
+.brand p { margin:0; }
+.logo { display:inline-flex; align-items:center; gap:8px; font-family:var(--font-goudy),Georgia,serif; font-size:36px; line-height:1; letter-spacing:-.035em; }
+.logo img { display:block; object-fit:contain; }
+.studioName { font-family:var(--font-doto),monospace; font-weight:700; }
+.siteMap { width:40%; min-width:0; flex-shrink:0; }
+.siteMapTitle { font-size:16px; margin:0 0 16px; font-weight:600; }
+.siteMapList { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 24px; list-style:none; padding:0; margin:0; }
+.siteLink { display:inline-block; }
+.social { margin-top:24px; }
+.social > div { display:flex; flex-wrap:wrap; justify-content:flex-start; align-items:center; gap:8px; }
+.social a { display:inline-flex; width:40px; height:40px; align-items:center; justify-content:center; flex-shrink:0; border:1px solid #ddd; border-radius:50%; background:transparent; }
+.social svg { width:20px; height:20px; fill:currentColor; }
+.address,.details,.copyright { color:#666; font-size:12px; line-height:1.6; margin:0; }
+.address { margin-top:20px; }
+.details { margin-top:4px; }
+.copyright { margin-top:8px; }
+@media(max-width:767px) { .plain { padding:36px 24px 32px; } .columns { flex-direction:column; } .siteMap { width:100%; } .logo { font-size:32px; } }
+@media(prefers-reduced-motion:no-preference) { .plain a { transition:opacity 200ms ease; } }
