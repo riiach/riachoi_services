@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./home-glass.module.css";
 import GlassLogo from "./glass-logo";
 
@@ -50,6 +50,79 @@ function ProcessDiagram({ step }) {
         <path d="M102 84 L106 88 L114 79"/>
       </>}
     </svg>
+  );
+}
+
+const faqItems = [
+  { question: "What do you need to get started?", answer: "A brief overview of your business, your goals, and any existing brand assets or reference websites is a great starting point. We can work through the remaining requirements together." },
+  { question: "Will my website work on all devices?", answer: "I design responsive layouts for desktop, tablet, and mobile, and review the website across different screen sizes before delivery." },
+  { question: "How long will my project take?", answer: "The timeline depends on the number of pages, features, and feedback rounds. We will agree on the scope and milestones before development begins." },
+  { question: "Can I request changes to the design?", answer: "Yes. Feedback is part of my design process. We will agree on revision rounds and review the layout and design before moving into development." },
+  { question: "Will I receive the source code?", answer: "Source code and handover requirements can be included in the project scope. We will also discuss how you can maintain and update the website after launch." },
+  { question: "Can you help with hosting and deployment?", answer: "I can help plan the deployment and connect your domain. Hosting, domain registration, and any third-party service fees are discussed separately before the project starts." },
+  { question: "Do you provide support after launch?", answer: "We can agree on a post-launch support period and discuss ongoing maintenance, updates, or additional features based on your needs." },
+];
+
+function FrequentlyAskedQuestions() {
+  const section = useRef(null);
+  const [openIndex, setOpenIndex] = useState(-1);
+  const manuallyControlled = useRef(false);
+
+  useEffect(() => {
+    const el = section.current;
+    if (!el) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let previous = -1;
+    const update = () => {
+      frame = 0;
+      if (manuallyControlled.current || reduced.matches) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // Open a single question at a time as the user scrolls through the section.
+      if (rect.top > vh * .76 || rect.bottom < vh * .12) return;
+      const distance = Math.max(0, vh * .76 - rect.top);
+      const range = Math.max(1, rect.height + vh * .64);
+      const index = Math.min(faqItems.length - 1, Math.floor(distance / range * faqItems.length));
+      if (index !== previous) {
+        previous = index;
+        setOpenIndex(index);
+      }
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    schedule();
+    window.addEventListener("scroll", schedule, {passive:true});
+    window.addEventListener("resize", schedule);
+    return () => { window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); cancelAnimationFrame(frame); };
+  }, []);
+
+  return (
+    <section ref={section} className={styles.faqSection} aria-labelledby="faq-heading">
+      <div className={styles.faqInner}>
+        <div className={styles.faqIntro}>
+          <h2 id="faq-heading">Frequently asked<br />questions.</h2>
+          <p>A few things you might want to know before we start working together.</p>
+        </div>
+        <div className={styles.faqList}>
+          {faqItems.map(({question,answer},i) => {
+            const expanded = openIndex === i;
+            return (
+              <div key={question} className={styles.faqItem}>
+                <h3>
+                  <button id={"faq-question-"+i} className={styles.faqQuestion} type="button" aria-expanded={expanded} aria-controls={"faq-answer-"+i} onClick={() => { manuallyControlled.current = true; setOpenIndex(current => current === i ? -1 : i); }}>
+                    <span>{question}</span>
+                    <svg className={styles.faqArrow} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 3.5v13M4.5 11l5.5 5.5 5.5-5.5"/></svg>
+                  </button>
+                </h3>
+                <div id={"faq-answer-"+i} role="region" aria-labelledby={"faq-question-"+i} aria-hidden={!expanded} className={styles.faqAnswer} data-expanded={expanded}>
+                  <div className={styles.faqAnswerInner}><p>{answer}</p></div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -161,6 +234,7 @@ export default function Home() {
       </div>
       </div>
       </section>
+      <FrequentlyAskedQuestions />
       <section className={styles.contactSection} aria-label="Contact">
         <div className={styles.contactPanel} onPointerMove={spark}>
           <a href="https://github.com/riiach" target="_blank" rel="noreferrer"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1C4.13 1 1 4.21 1 8.18c0 3.14 1.96 5.81 4.69 6.79c.37.09.31-.17.31-.36v-1.25c-2.12.26-2.21-1.19-2.35-1.43c-.29-.5-.97-.63-.76-.87c.48-.26.98.06 1.55.93c.41.63 1.22.52 1.63.42c.09-.38.28-.71.54-.98c-2.2-.4-3.12-1.78-3.12-3.42c0-.8.25-1.53.76-2.12c-.32-.97.03-1.8.08-1.93c.91-.08 1.85.67 1.93.73c.52-.14 1.11-.22 1.77-.22s1.25.08 1.78.22c.18-.14 1.05-.78 1.9-.71c.05.12.39.94.09 1.9c.51.59.76 1.33.76 2.13c0 1.64-.92 3.02-3.13 3.42a2 2 0 0 1 .44.67c.1.25.15.52.15.79v1.81c.01.14 0 .29.23.29c2.77-.96 4.76-3.65 4.76-6.81c0-3.97-3.13-7.19-7-7.19Z"/></svg>riiach</a>

@@ -277,3 +277,23 @@
 .introLink:focus-visible span { text-decoration:underline; }
 .introLink:focus-visible { outline:2px solid #777; outline-offset:4px; }
 @media(max-width:767px), (hover:none), (pointer:coarse){ .introLink span { text-decoration:underline; } }
+
+/* Editorial FAQ: two columns and unadorned arrow accordions. */
+.faqSection { background:#fff; color:#151515; font-family:var(--font-inter),Inter,sans-serif; }
+.faqInner { width:min(100%,1440px); margin:auto; padding:clamp(64px,12vh,144px) clamp(24px,8vw,144px); min-height:100dvh; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(32px,5vw,88px); align-items:start; }
+.faqIntro { position:sticky; top:clamp(48px,12vh,120px); }
+.faqIntro h2 { margin:0; font-size:clamp(34px,4vw,62px); font-weight:400; line-height:1.12; letter-spacing:-.055em; }
+.faqIntro p { max-width:36ch; margin:16px 0 0; color:#777; font-size:clamp(14px,1.2vw,17px); line-height:1.55; }
+.faqList { border-top:1px solid #d1d5db; min-width:0; }
+.faqItem { border-bottom:1px solid #d1d5db; }
+.faqItem h3 { margin:0; font-weight:400; }
+.faqQuestion { font-family:inherit; font-weight:400; font-size:clamp(16px,1.5vw,21px); letter-spacing:-.035em; line-height:1.35; border:0; background:transparent; padding:clamp(18px,2.1vw,30px) 0; color:inherit; display:flex; align-items:center; justify-content:space-between; text-align:left; gap:20px; width:100%; cursor:pointer; }
+.faqQuestion:focus-visible { outline:2px solid #777; outline-offset:4px; }
+.faqArrow { width:20px; height:20px; flex:none; transition:transform 350ms cubic-bezier(.22,1,.36,1); }
+.faqQuestion[aria-expanded="true"] .faqArrow { transform:rotate(180deg); }
+.faqAnswer { display:grid; grid-template-rows:0fr; opacity:0; visibility:hidden; transition:grid-template-rows 450ms cubic-bezier(.22,1,.36,1),opacity 300ms ease,visibility 450ms; }
+.faqAnswer[data-expanded="true"] { grid-template-rows:1fr; opacity:1; visibility:visible; }
+.faqAnswerInner { min-height:0; overflow:hidden; }
+.faqAnswer p { margin:0; padding:0 20px 24px 0; color:#777; font-size:clamp(14px,1.15vw,16px); line-height:1.6; letter-spacing:-.015em; }
+@media(max-width:767px){ .faqInner { min-height:auto; grid-template-columns:1fr; gap:32px; padding:64px 24px; } .faqIntro { position:static; } .faqIntro h2 { font-size:36px; } .faqQuestion { font-size:17px; padding:20px 0; } }
+@media(prefers-reduced-motion:reduce){ .faqArrow,.faqAnswer { transition:none; } }
