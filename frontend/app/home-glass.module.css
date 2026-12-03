@@ -406,7 +406,7 @@
 .introSurface { position:relative; width:100%; background:#fff; box-shadow:0 -8px 24px -16px rgba(0,0,0,.045),0 -24px 60px -34px rgba(0,0,0,.09); }
 @media(prefers-reduced-motion:no-preference) {
   .introReveal { margin-top:calc(-1 * var(--intro-overlap)); }
-  .introReveal .introSurface { transform:translate3d(0,calc(var(--intro-overlap) - var(--intro-lift,0px)),0); transition:none; }
+  .introReveal .introSurface { transform:translate3d(0,calc(var(--intro-overlap) - var(--intro-lift,0px) + var(--slide-pin,0px)),0); transition:none; }
   .introReveal:has(:focus-visible) .introSurface { transform:none; }
 }
 
@@ -693,4 +693,28 @@
 
 @media(max-width:767px) and (prefers-reduced-motion:reduce) {
   .burstHost .statementLine > span { transform:none; opacity:1; will-change:auto; }
+}
+
+
+/* The two covering sections preserve normal document flow and keep the
+   previous surface pinned until the new white panel completely covers it. */
+.processSlide,.workSlide { position:relative; width:100%; min-width:0; }
+.processSlide { z-index:5; }
+.workSlide { z-index:6; }
+.processSlide > .processSection,.workSlide > .hero {
+  position:relative; box-sizing:border-box; min-height:100dvh; background:#fff;
+  box-shadow:0 -8px 24px -16px rgba(0,0,0,.06),0 -24px 60px -34px rgba(0,0,0,.12);
+}
+.processSlide > .processSection { display:flex; align-items:center; }
+@media(prefers-reduced-motion:no-preference) {
+  .processSlide > .processSection { transform:translate3d(0,var(--slide-pin,0px),0); }
+}
+@media(max-width:767px) {
+  .processSlide > .processSection { align-items:flex-start; }
+}
+/* Keep the open answer readable for a longer scroll interval. Larger
+   question rows supply real scroll distance, not just delayed thresholds. */
+.faqQuestion { box-sizing:border-box; min-height:150px; padding-block:32px 40px; }
+@media(max-width:767px) {
+  .faqQuestion { min-height:120px; padding-block:25px 32px; }
 }

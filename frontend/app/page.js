@@ -120,9 +120,10 @@ function FrequentlyAskedQuestions() {
       // activation thresholds, nor do closed rows reserve answer space.
       thresholds = buttons.map(button => {
         const at = offset;
-        offset += Math.max(64, button.getBoundingClientRect().height + 1);
+        offset += Math.max(window.innerWidth < 768 ? 120 : 150, button.getBoundingClientRect().height + 1);
         return at;
       });
+      schedule();
     };
     const onMotionChange = () => {
       previous = -1;
@@ -428,6 +429,186 @@ function LandingHeader() {
   );
 }
 
+// Only the Thoughtful → Process → Specialized boundaries consume a gesture.
+// The earlier hero transition and later FAQ retain their normal scroll behavior.
+function useSectionSlides(introRef, processRef, workRef) {
+  useEffect(() => {
+    const intro = introRef.current, process = processRef.current, work = workRef.current;
+    if (!intro || !process || !work) return;
+    const root = document.documentElement;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const introSurface = intro.firstElementChild;
+    const processSurface = process.firstElementChild;
+    const links = [[introSurface,process],[processSurface,work]];
+    let animation = 0, paint = 0, active = false, gate = false;
+    let target = 0, lastWheel = -Infinity, lastTouch = -Infinity, lastNative = -Infinity;
+    let touch = null, gesture = "", lastY = window.scrollY, quietTimer = 0;
+    let savedBehavior = "", savedOverscroll = "";
+    const viewportHeight = () => root.clientHeight || window.innerHeight;
+    const bounds = () => links.map(([surface,slot]) => {
+      const end = slot.getBoundingClientRect().top + window.scrollY;
+      return {surface,start:Math.max(0,end-viewportHeight()),end};
+    });
+    const scrollTo = y => window.scrollTo({top:y,left:0,behavior:"instant"});
+    const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
+    const pin = () => {
+      paint = 0;
+      const y = window.scrollY;
+      for(const {surface,start,end} of bounds()) {
+        const offset = motion.matches ? 0 : clamp(y-start,0,end-start);
+        surface.style.setProperty("--slide-pin",offset+"px");
+      }
+    };
+    const schedulePin = () => { if(!paint) paint=requestAnimationFrame(pin); };
+    const restore = () => {
+      root.style.scrollBehavior=savedBehavior;
+      root.style.overscrollBehaviorY=savedOverscroll;
+    };
+    const unlock = () => {
+      if(active || touch) return;
+      gate=false; gesture="";
+      clearTimeout(quietTimer);
+      restore();
+    };
+    const checkQuiet = () => {
+      clearTimeout(quietTimer);
+      if(active || touch) return;
+      const remaining=240-(performance.now()-Math.max(lastWheel,lastTouch,lastNative));
+      if(remaining<=0) unlock();
+      else quietTimer=window.setTimeout(checkQuiet,remaining+8);
+    };
+    const begin = (boundary,dir) => {
+      if(active || gate || motion.matches) return false;
+      active=true; gate=true;
+      savedBehavior=root.style.scrollBehavior;
+      savedOverscroll=root.style.overscrollBehaviorY;
+      root.style.scrollBehavior="auto";
+      root.style.overscrollBehaviorY="none";
+      const from = dir>0 ? boundary.start : boundary.end;
+      target = dir>0 ? boundary.end : boundary.start;
+      scrollTo(from); pin();
+      const started=performance.now();
+      const step=now=>{
+        if(!active) return;
+        const t=clamp((now-started)/900,0,1);
+        const eased=t*t*t*(t*(t*6-15)+10);
+        scrollTo(from+(target-from)*eased);
+        pin();
+        if(t<1) animation=requestAnimationFrame(step);
+        else {
+          animation=0; active=false;
+          scrollTo(target); pin(); lastY=target;
+          checkQuiet();
+        }
+      };
+      animation=requestAnimationFrame(step);
+      return true;
+    };
+    const crossed = (y,delta) => {
+      if(delta>0) return bounds().find(b=>y>=b.start-3 && y<b.end-3 || y<b.start && y+delta>=b.start);
+      if(delta<0) return bounds().reverse().find(b=>y<=b.end+3 && y>b.start+3 || y>b.end && y+delta<=b.end);
+      return null;
+    };
+    const editable = el => el instanceof Element && !!el.closest("input,textarea,select,[contenteditable=true]");
+    const wheel = e => {
+      if(motion.matches || e.ctrlKey || editable(e.target)) return;
+      if(Math.abs(e.deltaX)>Math.abs(e.deltaY)) return;
+      const now=performance.now();
+      if(gate && !active && !touch && now-Math.max(lastWheel,lastTouch,lastNative)>240) unlock();
+      lastWheel=now;
+      if(gate) { if(e.cancelable)e.preventDefault(); checkQuiet(); return; }
+      if(!e.deltaY) return;
+      gesture="wheel";
+      const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?viewportHeight():1);
+      const boundary=crossed(window.scrollY,delta);
+      if(boundary && e.cancelable) {
+        e.preventDefault();
+        begin(boundary,Math.sign(delta));
+      }
+    };
+    const touchStart=e=>{
+      if(motion.matches || e.touches.length!==1 || editable(e.target) || e.target.closest?.("[data-block-grab]")) return;
+      if(gate && !active) unlock();
+      const p=e.touches[0];
+      touch={x:p.clientX,y:p.clientY,lastY:p.clientY,horizontal:false};
+      lastTouch=performance.now(); gesture="touch";
+    };
+    const touchMove=e=>{
+      if(!touch || motion.matches || e.touches.length!==1) return;
+      const p=e.touches[0],dx=p.clientX-touch.x,dy=p.clientY-touch.y;
+      if(Math.abs(dx)>Math.abs(dy)*1.2 && Math.abs(dx)>8) touch.horizontal=true;
+      if(touch.horizontal || e.target.closest?.("[data-block-grab]")) return;
+      const delta=touch.lastY-p.clientY; touch.lastY=p.clientY;
+      lastTouch=performance.now();
+      if(gate) { if(e.cancelable)e.preventDefault(); return; }
+      if(Math.abs(dy)<6) return;
+      const boundary=crossed(window.scrollY,delta);
+      if(boundary && e.cancelable) { e.preventDefault(); begin(boundary,Math.sign(delta)); }
+    };
+    const touchEnd=()=>{
+      if(!touch)return;
+      if(touch.horizontal) gesture="";
+      touch=null; lastTouch=performance.now(); checkQuiet();
+    };
+    const onScroll=()=>{
+      schedulePin();
+      const y=window.scrollY, delta=y-lastY;
+      if(active){ lastY=y; return; }
+      if(gate){
+        if(Math.abs(y-target)>2){ lastNative=performance.now(); scrollTo(target); }
+        lastY=target; checkQuiet(); return;
+      }
+      // A native inertial scroll may already be underway before touchmove
+      // becomes cancelable. Catch boundary crossing without skipping a slide.
+      const recent=performance.now()-Math.max(lastWheel,lastTouch,lastNative)<350;
+      if(!motion.matches && gesture && recent && Math.abs(delta)>1) {
+        lastNative=performance.now();
+        const boundary=crossed(lastY,delta);
+        if(boundary){ begin(boundary,Math.sign(delta)); lastY=window.scrollY; return; }
+      }
+      lastY=y;
+    };
+    const cancel=()=>{
+      cancelAnimationFrame(animation); animation=0;
+      if(gate)restore();
+      active=false;gate=false;touch=null;gesture="";
+      clearTimeout(quietTimer);
+      lastY=window.scrollY; pin();
+    };
+    // Keep anchor links and keyboard navigation native; do not fight a
+    // deliberate jump to another section or a change of motion preference.
+    const onClick=e=>{ if(e.target.closest?.("a[href^='#']")) cancel(); };
+    const onKey=e=>{ if(["Tab","Home","End","PageUp","PageDown","ArrowUp","ArrowDown"," "].includes(e.key)) cancel(); };
+    window.addEventListener("wheel",wheel,{passive:false});
+    window.addEventListener("touchstart",touchStart,{passive:true});
+    window.addEventListener("touchmove",touchMove,{passive:false});
+    window.addEventListener("touchend",touchEnd,{passive:true});
+    window.addEventListener("touchcancel",touchEnd,{passive:true});
+    window.addEventListener("scroll",onScroll,{passive:true});
+    window.addEventListener("resize",cancel);
+    window.addEventListener("hashchange",cancel);
+    window.addEventListener("click",onClick,true);
+    window.addEventListener("keydown",onKey,true);
+    motion.addEventListener("change",cancel);
+    pin();
+    return ()=>{
+      cancel();cancelAnimationFrame(paint);
+      for(const [surface] of links)surface.style.removeProperty("--slide-pin");
+      window.removeEventListener("wheel",wheel);
+      window.removeEventListener("touchstart",touchStart);
+      window.removeEventListener("touchmove",touchMove);
+      window.removeEventListener("touchend",touchEnd);
+      window.removeEventListener("touchcancel",touchEnd);
+      window.removeEventListener("scroll",onScroll);
+      window.removeEventListener("resize",cancel);
+      window.removeEventListener("hashchange",cancel);
+      window.removeEventListener("click",onClick,true);
+      window.removeEventListener("keydown",onKey,true);
+      motion.removeEventListener("change",cancel);
+    };
+  },[introRef,processRef,workRef]);
+}
+
 export default function Home() {
   const track = useRef(null);
   const burstHost = useRef(null);
@@ -437,6 +618,9 @@ export default function Home() {
   const contact = useRef(null);
   const introReveal = useRef(null);
   const processGrid = useRef(null);
+  const processSlide = useRef(null);
+  const workSlide = useRef(null);
+  useSectionSlides(introReveal,processSlide,workSlide);
   useEffect(() => {
     const grid = processGrid.current;
     if (!grid || !("IntersectionObserver" in window)) return;
@@ -649,6 +833,7 @@ export default function Home() {
         </div>
         </div>
       </section>
+      <div ref={processSlide} className={styles.processSlide}>
       <section id="process" className={styles.processSection} aria-labelledby="process-heading">
         <div className={styles.processInner}>
           <div className={styles.processHeader}>
@@ -672,6 +857,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+      </div>
+      <div ref={workSlide} className={styles.workSlide}>
       <section className={styles.hero} id="work" aria-labelledby="specialties-heading">
       <div className={styles.specialties}>
       <div className={styles.specialtiesHeader}>
@@ -694,6 +881,7 @@ export default function Home() {
       </div>
       </div>
       </section>
+      </div>
       <FrequentlyAskedQuestions />
       <section ref={contact} id="contact" className={styles.contactSection} aria-label="Contact">
         <div className={styles.contactStage}>
