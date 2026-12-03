@@ -185,3 +185,14 @@
   .glass img { transform: none; transition: none; }
   .edgeLeft, .edgeRight { transition: none; }
 }
+
+.canvas { display: block; padding: 0; }
+.hero { min-height: 100dvh; display: grid; place-items: center; padding: clamp(24px,5vh,56px) clamp(24px,8vw,144px); }
+.contactSection { padding: 24px clamp(24px,8vw,144px) 64px; }
+.contactPanel { position: relative; isolation: isolate; overflow: hidden; max-width: 1080px; margin: auto; min-height: 220px; border-radius: 32px; background: #f5f5f5; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px 48px; padding: 48px 24px; font-family: var(--font-inter), Inter, sans-serif; }
+.contactPanel a { display: inline-flex; align-items: center; gap: 9px; color: #888; font-size: 15px; text-decoration: none; position: relative; z-index: 1; }
+.contactPanel a:hover, .contactPanel a:focus-visible { color: #333; }
+.contactPanel svg { width: 19px; height: 19px; flex: none; }
+.spark { position: absolute; z-index: 2; pointer-events: none; color: var(--spark-color); font-size: 25px; line-height: 1; animation: sparkleTrail 850ms ease-out forwards; }
+@keyframes sparkleTrail { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.3) rotate(var(--turn)); } 18% { opacity: 1; transform: translate(-50%,-50%) scale(1.15) rotate(var(--turn)); } 100% { opacity: 0; transform: translate(-50%,-90%) scale(.65) rotate(calc(var(--turn) + 30deg)); } }
+@media (max-width: 767px) { .hero { padding: 24px 0; overflow: hidden; } .contactSection { padding: 16px 20px 40px; } .contactPanel { flex-direction: column; gap: 22px; align-items: flex-start; padding: 36px; border-radius: 28px; } }
