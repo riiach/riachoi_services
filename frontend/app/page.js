@@ -143,7 +143,9 @@ function StudioShowreel() {
       const stage = el.firstElementChild;
       const span = Math.max(1, el.offsetHeight - stage.offsetHeight);
       const progress = Math.max(0, Math.min(1, -el.getBoundingClientRect().top/span));
-      const ease = motion.matches ? 0 : progress*progress*(3-2*progress);
+      // Finish the video resize first, hold the small frame, then flip the statement.
+      const resizeProgress = Math.min(1,progress/.42);
+      const ease = motion.matches ? 0 : resizeProgress*resizeProgress*(3-2*resizeProgress);
       // Interpolate from a true edge-to-edge viewport to a smaller
       // frame matching the source video aspect ratio.
       const w = stage.clientWidth, h = motion.matches ? window.innerHeight : stage.clientHeight;
@@ -159,7 +161,7 @@ function StudioShowreel() {
       el.style.setProperty("--reel-radius", (ease*(mobile.matches?18:36))+"px");
       // Leave generous space between the shrinking video and the statement.
       // All three lines share one flat flip progress.
-      const t = motion.matches ? 1 : Math.max(0,Math.min(1,(progress-.48)/.52));
+      const t = motion.matches ? 1 : Math.max(0,Math.min(1,(progress-.80)/.20));
       const flip = t*t*(3-2*t);
       el.style.setProperty("--statement-height", (textHeight*ease)+"px");
       el.style.setProperty("--statement-gap", (gap*ease)+"px");
