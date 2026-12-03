@@ -223,3 +223,8 @@
 @media(max-width:767px){ .introText p { margin:16px auto 24px; } .introText :global(.animated-button) { padding-inline:16px; } }
 @media(prefers-reduced-motion:no-preference){ :global(html) { scroll-behavior:smooth; } }
 @media(prefers-reduced-motion:reduce){ .introText :global(.animated-button), .introText :global(.animated-label), .introText :global(.animated-replacement) { transition:none; } }
+
+/* Keep the specialties heading and three-card group centered together. */
+.specialties { width:min(100%,1080px); min-width:0; }
+.specialtiesTitle { margin:0 0 clamp(32px,5vw,64px); text-align:center; font-family:var(--font-inter),Inter,sans-serif; font-size:clamp(28px,4vw,56px); font-weight:600; letter-spacing:-.055em; line-height:1.12; color:#111; }
+@media(max-width:767px){ .specialtiesTitle { margin:0 20px 20px; font-size:clamp(26px,7vw,36px); } }

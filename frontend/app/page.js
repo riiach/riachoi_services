@@ -76,7 +76,9 @@ export default function Home() {
         </div>
         </div>
       </section>
-      <section className={styles.hero} id="work">
+      <section className={styles.hero} id="work" aria-labelledby="specialties-heading">
+      <div className={styles.specialties}>
+      <h2 id="specialties-heading" className={styles.specialtiesTitle}>What I’m specialized in</h2>
       <div className={styles.viewport}>
       <div ref={track} className={styles.cards} aria-label="Services">
         {cards.map(({file,label}) => (
@@ -90,6 +92,7 @@ export default function Home() {
       </div>
       <div className={styles.edgeLeft} aria-hidden="true" />
       <div className={styles.edgeRight} aria-hidden="true" />
+      </div>
       </div>
       </section>
       <section className={styles.contactSection} aria-label="Contact">
