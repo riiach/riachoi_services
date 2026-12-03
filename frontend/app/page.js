@@ -372,6 +372,9 @@ function LandingHeader() {
     const update = () => {
       frame = 0;
       const h = header.getBoundingClientRect(), v = player.getBoundingClientRect();
+      // Keep the mobile process title below the actual two-row header,
+      // including font loading and viewport-size changes.
+      header.closest("main")?.style.setProperty("--landing-header-height",Math.ceil(h.height)+"px");
       // Reveal only after the video moves below the header's full height,
       // or after it has completely scrolled off the top of the viewport.
       const covered = !window.matchMedia("(max-width:767px)").matches &&
