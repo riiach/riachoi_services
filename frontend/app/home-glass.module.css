@@ -181,20 +181,14 @@
   background-size: 400% 300%;
   z-index:0;
   transform: translate(-50%,-50%) rotate(var(--turn));
-  animation: stickerTrail 1900ms linear forwards;
+  animation:stickerStamp 140ms cubic-bezier(.2,.8,.3,1) both;
 }
-.contactSticker[data-contact-sticker="tap"] { animation:stickerStamp 140ms cubic-bezier(.2,.8,.3,1) both; }
 
 @keyframes stickerStamp {
   0% { opacity:1; transform:translate(-50%,-50%) rotate(var(--turn)) scale(1.13); }
   100% { opacity:1; transform:translate(-50%,-50%) rotate(var(--turn)) scale(1); }
 }
-@keyframes stickerTrail {
-  0% { opacity:1; transform:translate(-50%,-50%) rotate(var(--turn)) scale(1.13); }
-  7% { opacity:1; transform:translate(-50%,-50%) rotate(var(--turn)) scale(1); }
-  82% { opacity:1; transform:translate(-50%,-50%) rotate(var(--turn)) scale(1); }
-  100% { opacity:0; transform:translate(-50%,-50%) rotate(var(--turn)) scale(1); }
-}
+
 
 @media (max-width: 767px) { .hero { padding: 24px 0; overflow: hidden; } .contactSection { padding: 16px 20px 40px; } .contactPanel { flex-direction: column; gap: 22px; align-items: flex-start; padding: 36px; border-radius: 28px; } }
 
@@ -374,8 +368,7 @@
 
 @media(max-width:767px) { .studioStatement { margin-top:clamp(96px,calc(9.6svh + 32px),120px); padding-bottom:24px; } }
 
-@keyframes stickerStill { 0%,85% { opacity:1; } 100% { opacity:0; } }
-@media(prefers-reduced-motion:reduce) { .contactSticker { animation:stickerStill 1900ms linear forwards; } .contactSticker[data-contact-sticker="tap"] { animation:none; } }
+@media(prefers-reduced-motion:reduce) { .contactSticker { animation:none; } }
 
 .burstHost { position:relative; isolation:isolate; }
 .burstHost .showreelViewport { position:relative; z-index:3; pointer-events:none; }
@@ -402,6 +395,15 @@
 }
 
 /* Portfolio CTA directly beneath the specialties title. */
-.specialtiesHeader { display:flex; flex-direction:column; align-items:center; gap:16px; margin-bottom:clamp(32px,5vw,64px); }
+.specialtiesHeader { display:flex; flex-direction:column; align-items:center; gap:24px; margin-bottom:clamp(32px,5vw,64px); font-family:var(--font-inter),Inter,sans-serif; }
 .specialtiesHeader .specialtiesTitle { margin:0; }
-@media(max-width:767px) { .specialtiesHeader { gap:14px; margin-bottom:24px; padding-inline:20px; } }
+@media(max-width:767px) { .specialtiesHeader { gap:20px; margin-bottom:24px; padding-inline:20px; } }
+
+/* Reveal the complete intro surface without changing its flow height. */
+.introReveal { position:relative; width:100%; z-index:4; }
+.introSurface { position:relative; width:100%; background:#fff; box-shadow:0 -8px 24px -16px rgba(0,0,0,.045),0 -24px 60px -34px rgba(0,0,0,.09); }
+@media(prefers-reduced-motion:no-preference) {
+  .introReveal[data-reveal="waiting"] .introSurface { transform:translate3d(0,clamp(48px,10svh,96px),0); }
+  .introReveal[data-reveal="entered"] .introSurface { transform:translate3d(0,0,0); transition:transform 850ms cubic-bezier(.22,1,.36,1); }
+  .introReveal:focus-within .introSurface { transform:none; }
+}

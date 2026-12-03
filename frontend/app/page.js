@@ -277,6 +277,27 @@ export default function Home() {
   const burstTray = useRef(null);
   const launchBurst = useRef(null);
   const contact = useRef(null);
+  const introReveal = useRef(null);
+  useEffect(() => {
+    const el = introReveal.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduced.matches || el.getBoundingClientRect().top <= window.innerHeight*.8) return;
+    el.dataset.reveal = "waiting";
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      el.dataset.reveal = "entered";
+      observer.disconnect();
+    }, {rootMargin:"0px 0px -20% 0px", threshold:0});
+    observer.observe(el);
+    const onMotion = () => { if (reduced.matches) { el.dataset.reveal="entered"; observer.disconnect(); } };
+    reduced.addEventListener("change",onMotion);
+    return () => {
+      observer.disconnect();
+      reduced.removeEventListener("change",onMotion);
+      delete el.dataset.reveal;
+    };
+  }, []);
   useEffect(() => {
     const section = contact.current;
     const stage = section?.firstElementChild;
@@ -339,23 +360,22 @@ export default function Home() {
     if (!tap && event.type === "pointermove" &&
         (now - previous.time < 100 || Math.hypot(x-previous.x,y-previous.y)<42)) return;
 
-    // One randomly chosen block per interaction. Touch stickers remain
-    // attached until the next tap; hover stickers stay at their origin.
-    if (tap) {
-      panel.querySelectorAll("[data-contact-sticker]").forEach(node=>node.remove());
-    }
+    // Stamp one block per interaction, keeping all previous stickers.
+    // Avoid stacking repeated hover stamps on the same small area.
+    if (!tap && Array.from(panel.querySelectorAll("[data-contact-sticker]")).some(node =>
+      Math.hypot(parseFloat(node.style.left)*rect.width/100-x,parseFloat(node.style.top)*rect.height/100-y)<32
+    )) return;
     let index = Math.floor(Math.random()*(previous.index<0?12:11));
     if (previous.index>=0 && index>=previous.index) index++;
     const sticker=document.createElement("span");
     sticker.className=styles.contactSticker;
     sticker.setAttribute("aria-hidden","true");
     sticker.dataset.contactSticker=tap?"tap":"hover";
-    sticker.style.left=x+"px";
-    sticker.style.top=y+"px";
+    sticker.style.left=(x/Math.max(1,rect.width)*100)+"%";
+    sticker.style.top=(y/Math.max(1,rect.height)*100)+"%";
     sticker.style.backgroundImage='url("'+base+'/stickers/contact-blocks.svg")';
     sticker.style.backgroundPosition=(index%4*100/3)+"% "+(Math.floor(index/4)*50)+"%";
     sticker.style.setProperty("--turn",(Math.random()*24-12)+"deg");
-    if (!tap) sticker.addEventListener("animationend",()=>sticker.remove(),{once:true});
     panel.appendChild(sticker);
     lastSticker.current={x,y,time:now,index};
   };
@@ -402,12 +422,16 @@ export default function Home() {
           <div ref={burstTray} className={styles.burstTray} aria-hidden="true" />
           <canvas ref={burstLayer} className={styles.burstLayer} aria-hidden="true" />
         </div>
+        <div ref={introReveal} className={styles.introReveal}>
+        <div className={styles.introSurface}>
         <div className={styles.intro}>
         <GlassLogo src={base + "/new_logo_black.png"} />
         <div className={styles.introText}>
           <h1>Thoughtful Digital Solutions.</h1>
           <p>As a computer science student, I build professional websites from initial design to secure implementation, delivering engineering solutions tailored to your business.</p>
           <a className={styles.introLink} href="#process"><span>See how I work</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5 M4.5 3.5 H12.5 V11.5"/></svg></a>
+        </div>
+        </div>
         </div>
         </div>
       </section>
