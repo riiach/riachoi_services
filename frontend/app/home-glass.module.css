@@ -47,12 +47,12 @@
   .cards { position: relative; display: block; margin-inline: auto; width: min(76vw, 340px); aspect-ratio: .72; margin-top: 32px; touch-action: pan-y; }
   .glass { position: absolute; inset: 0; width: 100%; border-radius: 24px; transform-origin: center center; transition: transform .42s cubic-bezier(.22,.75,.25,1); }
   .glass[data-depth="0"] { z-index: 3; transform: translateY(0) scale(1); cursor: grab; }
-  .glass[data-depth="1"] { z-index: 2; transform: translateY(-6.5%) rotate(-1.8deg) scale(.93); }
-  .glass[data-depth="2"] { z-index: 1; transform: translateY(-12%) rotate(2.4deg) scale(.85); }
+  .glass[data-depth="1"] { z-index: 2; transform: translateY(-9%) rotate(-3deg) scale(.93); }
+  .glass[data-depth="2"] { z-index: 1; transform: translateY(-17%) rotate(4deg) scale(.85); }
   .glass[data-depth="0"][data-dragging="true"] { transition: none; transform: translateX(var(--drag, 0px)) rotate(var(--tilt, 0deg)); cursor: grabbing; }
   .dots { display: flex; justify-content: center; gap: 0; margin-top: 40px; }
   .dots button { width: 17px; height: 24px; border: 0; background: transparent; padding: 0; display: grid; place-items: center; cursor: pointer; }
-  .dots button::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #c7c7c7; }
-  .dots button[aria-current="true"]::before { background: #777777; }
+  .dots button::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #a5a5a5; }
+  .dots button[aria-current="true"]::before { background: #ffffff; box-shadow: 0 0 0 0.5px #d6d6d6; }
 }
 @media (prefers-reduced-motion: reduce) { .glass { transition: none; } }
