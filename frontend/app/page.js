@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useId } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import Matter from "matter-js";
 import styles from "./daisy-home.module.css";
@@ -8,7 +8,7 @@ import styles from "./daisy-home.module.css";
 const nav = [
   ["About", "/about"], ["Portfolio", "/portfolio"], ["Work", "/work"], ["Blog", "/blog"],
 ];
-const shapes = ["daisy", "ring", "clover", "square", "spark", "capsule", "daisy", "wave", "round", "clover", "diamond", "spark", "daisy", "ring"];
+const shapes = ["daisy", "ring", "offset", "square", "spark", "capsule", "clover", "wave", "arch", "zigzag", "diamond", "spark", "offset", "ring"];
 const processSteps = [
   {
     "title": "Clear Communication",
@@ -59,53 +59,32 @@ const faqItems = [
 ];
 const specialties = [
   { title: "AI Implementation", kind: "spark", description: "Intelligent tools and thoughtful digital experiences." },
-  { title: "Startups", kind: "daisy", description: "A strong digital foundation for your next idea." },
+  { title: "Startups", kind: "offset", description: "A strong digital foundation for your next idea." },
   { title: "E-Commerce", kind: "wave", description: "Clear, seamless experiences built for business." },
 ];
 
-function flowerPath(petals, inner, outer) {
-  const points = Array.from({length: 241}, (_, i) => {
-    const angle = i / 240 * Math.PI * 2 - Math.PI / 2;
-    const r = inner + (outer - inner) * Math.pow((1 + Math.cos(petals * (angle + Math.PI / 2))) / 2, .72);
-    return (50 + Math.cos(angle) * r).toFixed(2) + " " + (50 + Math.sin(angle) * r).toFixed(2);
-  });
-  return "M" + points.join(" L") + " Z";
-}
-
 const paths = {
-  daisy: flowerPath(8, 27, 46),
-  clover: flowerPath(4, 25, 46),
-  spark: flowerPath(4, 12, 46),
-  wave: "M10 68 C-2 49 15 15 36 20 C50 23 50 42 62 39 C76 35 76 11 88 20 C105 33 90 82 71 85 C54 88 49 63 36 66 C24 68 20 81 10 68 Z",
-  square: "M27 7 H73 Q93 7 93 27 V73 Q93 93 73 93 H27 Q7 93 7 73 V27 Q7 7 27 7 Z",
-  diamond: "M50 4 Q56 4 62 11 L89 38 Q101 50 89 62 L62 89 Q50 101 38 89 L11 62 Q-1 50 11 38 L38 11 Q44 4 50 4 Z",
+  daisy: "M38 5 H62 L65 30 L84 16 L96 37 L74 50 L96 63 L84 84 L65 70 L62 95 H38 L35 70 L16 84 L4 63 L26 50 L4 37 L16 16 L35 30 Z",
+  clover: "M7 7 H42 L50 28 L58 7 H93 V42 L72 50 L93 58 V93 H58 L50 72 L42 93 H7 V58 L28 50 L7 42 Z",
+  spark: "M50 3 L64 35 L97 50 L64 65 L50 97 L36 65 L3 50 L36 35 Z",
+  wave: "M5 65 L26 12 H50 L62 36 L83 14 L96 36 L74 88 H50 L38 64 L17 86 Z",
+  square: "M9 9 H91 V91 H9 Z",
+  diamond: "M50 4 L96 50 L50 96 L4 50 Z",
   round: "M50 5 A45 45 0 1 1 49.99 5 Z",
   ring: "M50 5 A45 45 0 1 1 49.99 5 Z M50 31 A19 19 0 1 0 50.01 31 Z",
   capsule: "M28 12 H72 A38 38 0 0 1 72 88 H28 A38 38 0 0 1 28 12 Z",
+  offset: "M8 8 H56 V35 H92 V92 H44 V65 H8 Z",
+  arch: "M5 95 V48 A45 45 0 0 1 95 48 V95 H65 V48 A15 15 0 0 0 35 48 V95 Z",
+  zigzag: "M5 12 H36 L53 39 L73 12 H95 L95 88 H65 L49 61 L29 88 H5 Z",
 };
 
 function Motif({kind}) {
-  const id = useId();
-  const gradient = id + "-color";
-  const sheen = id + "-sheen";
   const path = paths[kind] || paths.round;
   return (
     <svg className={styles.motif} viewBox="-12 -12 124 124" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id={gradient} x1="0" y1="0" x2=".8" y2="1" gradientUnits="objectBoundingBox">
-          <stop offset="0" stopColor="#faffb0"/>
-          <stop offset=".38" stopColor="#f4ff52"/>
-          <stop offset=".78" stopColor="#eafa32"/>
-          <stop offset="1" stopColor="#ddeb27"/>
-        </linearGradient>
-        <radialGradient id={sheen} cx=".3" cy=".22" r=".76">
-          <stop offset="0" stopColor="#fff" stopOpacity=".68"/>
-          <stop offset=".62" stopColor="#fff" stopOpacity=".05"/>
-          <stop offset="1" stopColor="#fff" stopOpacity="0"/>
-        </radialGradient>
-      </defs>
-      <path d={path} fillRule="evenodd" fill={"url(#"+gradient+")"} className={styles.motifBase}/>
-      <path d={path} fillRule="evenodd" fill={"url(#"+sheen+")"} className={styles.motifSheen}/>
+      <path d={path} fillRule="evenodd" className={styles.motifHaloWide}/>
+      <path d={path} fillRule="evenodd" className={styles.motifHaloNear}/>
+      <path d={path} fillRule="evenodd" className={styles.motifBase}/>
     </svg>
   );
 }
@@ -153,7 +132,7 @@ function DaisyPhysics() {
         const y = reduced.matches ? floor - s * (0.6 + Math.floor(i / columns)) : -s * (0.65 + Math.floor(i / columns) * 1.1) - (i % 3) * s * 0.25;
         const options = { restitution: 0.28, friction: 0.32, frictionAir: 0.022, density: 0.0016 };
         let body;
-        if (["round", "ring", "daisy", "clover", "spark", "diamond", "wave"].includes(kind)) body = Bodies.circle(x, y, s * 0.37, options);
+        if (["round", "ring", "daisy", "clover", "spark", "diamond", "wave", "offset", "arch", "zigzag"].includes(kind)) body = Bodies.circle(x, y, s * 0.37, options);
         else if (kind === "triangle") body = Bodies.polygon(x, y, 3, s * 0.54, options);
         else body = Bodies.rectangle(x, y, vw * 0.91, vh * 0.91, { ...options, chamfer: { radius: kind === "capsule" ? vh * 0.43 : s * 0.13 } });
         body.visualWidth = vw; body.visualHeight = vh;
