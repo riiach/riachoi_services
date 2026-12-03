@@ -158,3 +158,30 @@
 @media (prefers-reduced-motion: reduce) {
   .glass { transform: none; transition: none; border-radius: 17%; }
 }
+
+.viewport { position: relative; width: min(100%, 1080px); }
+.viewport .cards { width: 100%; }
+.edgeLeft, .edgeRight { display: none; }
+@media (max-width: 767px) {
+  .glass { transform: none; border-radius: 17%; transition: none; overflow: hidden; }
+  .glass img {
+    transform: scale(calc(1 + var(--morph, 0) * .09)) skewX(calc(var(--morph, 0) * 3deg));
+    transition: transform 220ms cubic-bezier(.2,.75,.25,1);
+  }
+  .edgeLeft, .edgeRight {
+    display: block; position: absolute; z-index: 5; top: 16px; bottom: 54px;
+    width: 12vw; pointer-events: none;
+    opacity: calc(.35 + var(--edge-active, 0) * .65);
+    backdrop-filter: blur(5px) saturate(1.35);
+    -webkit-backdrop-filter: blur(5px) saturate(1.35);
+    background: radial-gradient(ellipse at 0% 50%, rgba(255,255,255,.8), rgba(190,210,255,.18) 36%, transparent 72%), conic-gradient(from 40deg at 0% 50%, transparent, rgba(255,195,220,.24), transparent, rgba(160,220,255,.24), transparent);
+    mask-image: linear-gradient(90deg, #000, transparent);
+    transition: opacity 360ms ease;
+  }
+  .edgeLeft { left: 0; }
+  .edgeRight { right: 0; transform: scaleX(-1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass img { transform: none; transition: none; }
+  .edgeLeft, .edgeRight { transition: none; }
+}
