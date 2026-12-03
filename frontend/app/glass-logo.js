@@ -128,7 +128,10 @@ function smoothNormals(geometry,T){
 
 // Find the broad, rounded regions of the original silhouette. The spheres
 // are separate opaque meshes inside a transmissive resin casting, not a decal.
-function placeInclusions(shapes, center, scale, T) {
+// Sample signed planar clearance from the original rounded logo paths.
+// The shell and the inset core share this field, so holes and silhouettes
+// remain aligned at every rotation angle.
+function buildLogoField(shapes, center, scale, T) {
   const contours=shapes.map(shape=>{
     const points=shape.extractPoints(8);
     const project=path=>path.map(p=>new T.Vector2((p.x-center.x)*scale,(p.y-center.y)*scale));
@@ -142,83 +145,65 @@ function placeInclusions(shapes, center, scale, T) {
     }
     return inside;
   }
-  function boundaryDistance(poly,x,y){
-    let best=Infinity;
-    for(let i=0,j=poly.length-1;i<poly.length;j=i++){
-      const a=poly[j],b=poly[i],dx=b.x-a.x,dy=b.y-a.y;
-      const t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/Math.max(1e-12,dx*dx+dy*dy)));
-      const d=(x-a.x-t*dx)**2+(y-a.y-t*dy)**2;
-      best=Math.min(best,d);
-    }
-    return Math.sqrt(best);
-  }
-  const n=81, spacing=3.3/(n-1), field=new Float32Array(n*n);
-  const point=(x,y)=>[-1.65+x*spacing,-1.65+y*spacing];
+  const segments=contours.flatMap(c=>[c.outer,...c.holes]).flatMap(poly=>poly.map((b,i)=>{
+    const a=poly[(i+poly.length-1)%poly.length],dx=b.x-a.x,dy=b.y-a.y;
+    return {x:a.x,y:a.y,dx,dy,inv:1/Math.max(1e-12,dx*dx+dy*dy)};
+  }));
+  const n=161,extent=1.74,step=2*extent/(n-1),field=new Float32Array(n*n);
+  const point=(x,y)=>[-extent+x*step,-extent+y*step];
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
     const [px,py]=point(x,y);
-    const region=contours.find(c=>contains(c.outer,px,py)&&!c.holes.some(h=>contains(h,px,py)));
-    if(!region)continue;
-    let clearance=boundaryDistance(region.outer,px,py);
-    for(const hole of region.holes)clearance=Math.min(clearance,boundaryDistance(hole,px,py));
-    field[y*n+x]=clearance;
-  }
-  const candidates=[];
-  for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){
-    const d=field[y*n+x];if(d<.11)continue;
-    let peak=true;
-    for(let dy=-2;dy<=2&&peak;dy++)for(let dx=-2;dx<=2;dx++){
-      if(x+dx<0||x+dx>=n||y+dy<0||y+dy>=n)continue;
-      if(field[(y+dy)*n+x+dx]>d+.0001){peak=false;break;}
+    const inside=contours.some(c=>contains(c.outer,px,py)&&!c.holes.some(h=>contains(h,px,py)));
+    let best=Infinity;
+    for(const a of segments){
+      const dx=px-a.x,dy=py-a.y,t=Math.max(0,Math.min(1,(dx*a.dx+dy*a.dy)*a.inv));
+      best=Math.min(best,(dx-t*a.dx)**2+(dy-t*a.dy)**2);
     }
-    const [px,py]=point(x,y);
-    candidates.push({x:px,y:py,clearance:d,peak});
+    field[y*n+x]=Math.sqrt(best)*(inside?1:-1);
   }
-  candidates.sort((a,b)=>Number(b.peak)-Number(a.peak)||b.clearance-a.clearance);
-  const placed=[];
-  for(const c of candidates){
-    const r=Math.min(.245,c.clearance*.67);
-    if(placed.some(p=>Math.hypot(p.x-c.x,p.y-c.y)<Math.max(.56,p.r+r+.19)))continue;
-    placed.push({...c,r});
-    if(placed.length===4)break;
-  }
-  // Fixed local coordinates make every inclusion rotate with the logo.
-  return { placements:placed.sort((a,b)=>b.y-a.y||a.x-b.x), field, n, spacing, point };
+  return {field,n,point};
 }
 
-// One continuous, rounded inner core. The signed clearance field keeps
-// the connectors inside the original silhouette (including its cutouts).
-// Clip every grid triangle against the inset contour and round its Z profile.
-function buildConnectedCore(layout,T) {
-  const {placements,field,n,point}=layout;
-  const positions=[], indices=[], vertexMap=new Map();
-  const inset=.045;
+// A closed pill-like volume: front and rear meet at a rounded equator,
+// with an elliptical shoulder instead of a flat vertical extruded wall.
+// The core uses both an XY inset and a smaller Z radius.
+function buildRoundedVolume(layout,inset,halfDepth,shoulder,T,withColor=false){
+  const {field,n,point}=layout;
+  const positions=[],indices=[],colors=[],vertexMap=new Map();
+  const blue=new T.Color("#2099F5"),sky=new T.Color("#49B7FF"),cyan=new T.Color("#39D8F7"),color=new T.Color();
   const node=(x,y)=>{const [px,py]=point(x,y);return {x:px,y:py,d:field[y*n+x]-inset};};
-  const lerp=(a,b)=>{const t=a.d/(a.d-b.d);return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,d:0};};
+  const intersection=(a,b)=>{const t=a.d/(a.d-b.d);return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,d:0};};
   function clip(tri){
     const out=[];
     for(let i=0;i<3;i++){
       const a=tri[i],b=tri[(i+1)%3];
       if(a.d>=0)out.push(a);
-      if((a.d>=0)!==(b.d>=0))out.push(lerp(a,b));
+      if((a.d>=0)!==(b.d>=0))out.push(intersection(a,b));
     }
     return out;
   }
   function vertex(p,side){
-    const lobe=placements.reduce((a,c)=>Math.max(a,Math.exp(-((p.x-c.x)**2+(p.y-c.y)**2)/(.14+c.r*c.r))),0);
-    // Narrow necks taper softly, while the original bead positions remain bulbous.
-    const height=(.115+.105*lobe)*Math.sqrt(Math.max(0,Math.min(1,p.d/.19)));
-    const z=side*height;
+    const t=Math.max(0,Math.min(1,p.d/shoulder));
+    const z=side*halfDepth*Math.sqrt(Math.max(0,1-(1-t)*(1-t)));
     const key=[p.x,p.y,z].map(v=>Math.round(v*1e6)).join(",");
     if(vertexMap.has(key))return vertexMap.get(key);
-    const i=positions.length/3;positions.push(p.x,p.y,z);vertexMap.set(key,i);return i;
+    const i=positions.length/3;positions.push(p.x,p.y,z);vertexMap.set(key,i);
+    if(withColor){
+      const lower=Math.exp(-((p.x+.32)**2+(p.y+1.0)**2)/.75);
+      const right=Math.exp(-((p.x-1.0)**2+(p.y-.35)**2)/.95);
+      color.copy(blue).lerp(sky,.55*right).lerp(cyan,.78*lower);
+      colors.push(color.r,color.g,color.b);
+    }
+    return i;
   }
   function emit(tri){
     const polygon=clip(tri);
     if(polygon.length<3)return;
     const front=polygon.map(p=>vertex(p,1)),back=polygon.map(p=>vertex(p,-1));
     for(let j=1;j<polygon.length-1;j++){
-      if(new Set([front[0],front[j],front[j+1]]).size===3)indices.push(front[0],front[j],front[j+1]);
-      if(new Set([back[0],back[j],back[j+1]]).size===3)indices.push(back[0],back[j+1],back[j]);
+      const a=front[0],b=front[j],c=front[j+1],d=back[0],e=back[j+1],f=back[j];
+      if(a!==b&&b!==c&&a!==c)indices.push(a,b,c);
+      if(d!==e&&e!==f&&d!==f)indices.push(d,e,f);
     }
   }
   for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++){
@@ -227,84 +212,11 @@ function buildConnectedCore(layout,T) {
   }
   const geometry=new T.BufferGeometry();
   geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
-  geometry.setIndex(indices);geometry.computeVertexNormals();
+  if(withColor)geometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
   return geometry;
-}
-
-// Object-local Z gradients remain attached to the casting as it rotates.
-// A soft color halo bridges the solid inclusions and the surrounding resin.
-function applyResinDepth(material, placements, colors, T, halfDepth) {
-  const centers=Array.from({length:4},(_,i)=>{
-    const p=placements[i];
-    return new T.Vector4(p?.x??0,p?.y??0,i%2===0?.025:-.025,p?.r??0);
-  });
-  const palette=Array.from({length:4},(_,i)=>new T.Color(colors[i%colors.length]));
-  material.onBeforeCompile=shader=>{
-    shader.uniforms.resinCenters={value:centers};
-    shader.uniforms.resinColors={value:palette};
-    shader.uniforms.resinHalfDepth={value:halfDepth};
-    shader.vertexShader=shader.vertexShader
-      .replace("#include <common>","#include <common>\nvarying vec3 vResinLocal;")
-      .replace("#include <begin_vertex>","#include <begin_vertex>\nvResinLocal = position;");
-    shader.fragmentShader=shader.fragmentShader
-      .replace("#include <common>",`#include <common>
-        varying vec3 vResinLocal;
-        uniform vec4 resinCenters[4];
-        uniform vec3 resinColors[4];
-        uniform float resinHalfDepth;`)
-      .replace("#include <color_fragment>",`#include <color_fragment>
-        float resinDepth = smoothstep(0.0, 1.0, abs(vResinLocal.z) / resinHalfDepth);
-        float resinWeight = 0.0;
-        vec3 resinTint = vec3(0.0);
-        for (int i = 0; i < 4; i++) {
-          float radius = resinCenters[i].w;
-          if (radius > 0.001) {
-            vec3 delta = vResinLocal - resinCenters[i].xyz;
-            float radial = length(delta.xy) / (radius * 1.85);
-            float axial = abs(delta.z) / resinHalfDepth;
-            float halo = exp(-2.2 * radial * radial - 0.65 * axial * axial);
-            resinTint += resinColors[i] * halo;
-            resinWeight += halo;
-          }
-        }
-        float tintStrength = min(0.58, resinWeight * mix(0.67, 0.34, resinDepth));
-        vec3 tintColor = resinTint / max(resinWeight, 0.0001);
-        diffuseColor.rgb = mix(diffuseColor.rgb, tintColor, tintStrength);
-      `)
-      .replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
-        // Clear sidewalls, softly frosted front/back faces over the inclusions.
-        roughnessFactor = mix(0.18, 0.43, resinDepth);
-        roughnessFactor += 0.065 * clamp(resinWeight, 0.0, 1.0);
-      `);
-  };
-  material.customProgramCacheKey=()=> "resin-depth-halo-v1";
-}
-
-// Soften the sphere's projected edge in addition to its front/back Z gradient.
-// The sphere stays opaque so it remains visible in the transmission render pass.
-function applyInclusionDepth(material, radius, T) {
-  material.onBeforeCompile=shader=>{
-    shader.uniforms.inclusionRadius={value:radius};
-    shader.uniforms.inclusionMist={value:new T.Color("#d7efff")};
-    shader.vertexShader=shader.vertexShader
-      .replace("#include <common>","#include <common>\nvarying vec3 vInclusionLocal;")
-      .replace("#include <begin_vertex>","#include <begin_vertex>\nvInclusionLocal = position;");
-    shader.fragmentShader=shader.fragmentShader
-      .replace("#include <common>",`#include <common>
-        varying vec3 vInclusionLocal;
-        uniform float inclusionRadius;
-        uniform vec3 inclusionMist;`)
-      .replace("#include <color_fragment>",`#include <color_fragment>
-        float zFade = smoothstep(0.15, 1.0, abs(vInclusionLocal.z) / inclusionRadius);
-        diffuseColor.rgb = mix(diffuseColor.rgb, inclusionMist, zFade * 0.16);
-      `)
-      .replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
-        float facing = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
-        float softRim = 1.0 - smoothstep(0.05, 0.8, facing);
-        diffuseColor.rgb = mix(diffuseColor.rgb, inclusionMist, softRim * 0.72);
-      `);
-  };
-  material.customProgramCacheKey=()=> "inclusion-depth-rim-v1";
 }
 
 export default function GlassLogo({src}){
@@ -324,20 +236,22 @@ export default function GlassLogo({src}){
         const img=new Image();img.src=src;await img.decode();
         if(cancelled)return;
         const shapes=traceLogo(img,T);
-        geometry=new T.ExtrudeGeometry(shapes,{depth:.58,bevelEnabled:true,bevelThickness:.065,bevelSize:.027,bevelSegments:10,curveSegments:6,steps:1});
-        geometry.computeBoundingBox();
-        const center=geometry.boundingBox.getCenter(new T.Vector3());
-        const size=geometry.boundingBox.getSize(new T.Vector3());
+        const bounds=new T.Box2();
+        shapes.forEach(shape=>shape.getPoints(12).forEach(p=>bounds.expandByPoint(p)));
+        const center=bounds.getCenter(new T.Vector2());
+        const size=bounds.getSize(new T.Vector2());
         const scale=3.25/Math.max(size.x,size.y);
-        geometry.translate(-center.x,-center.y,-center.z);
-        geometry.scale(scale,scale,1);
-        smoothNormals(geometry,T);
+        const layout=buildLogoField(shapes,center,scale,T);
+        // A round, continuous outer envelope and a smaller fully enclosed core.
+        // A .085 planar inset and .14 frontal clearance leave resin around
+        // the entire core, even when viewed edge-on.
+        geometry=buildRoundedVolume(layout,0,.36,.19,T);
         renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});
         renderer.setClearColor(0xffffff,0);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
         renderer.outputColorSpace=T.SRGBColorSpace;
         renderer.toneMapping=T.ACESFilmicToneMapping;
-        renderer.toneMappingExposure=1.15;
+        renderer.toneMappingExposure=1.02;
         renderer.transmissionResolutionScale=.75;
         renderer.domElement.setAttribute("aria-hidden","true");
         scene=new T.Scene();
@@ -349,29 +263,26 @@ export default function GlassLogo({src}){
         scene.environment=environment.texture;
         room.dispose();room=null;pmrem.dispose();pmrem=null;
         material=new T.MeshPhysicalMaterial({
-          color:0xf5faff,metalness:0,roughness:.38,
-          transmission:1,thickness:.48,ior:1.44,
-          clearcoat:.22,clearcoatRoughness:.24,envMapIntensity:1.05,
-          attenuationColor:new T.Color("#eff7ff"),attenuationDistance:5
+          color:0xf7fbff,metalness:0,roughness:.36,
+          transmission:1,thickness:.38,ior:1.43,
+          clearcoat:.14,clearcoatRoughness:.32,envMapIntensity:1.0,
+          attenuationColor:new T.Color("#eaf6ff"),attenuationDistance:4
         });
-        // Keep the original outline and holes. Only the casting's depth is
-        // increased to fit real spheres without protruding through its faces.
         mesh=new T.Group();
         const shell=new T.Mesh(geometry,material);
         mesh.add(shell);
-        const colors=[0x91d7ff,0x9de4ff,0x91d7ff,0xa6e2ff];
-        const layout=placeInclusions(shapes,center,scale,T);
-        applyResinDepth(material,layout.placements,colors,T,size.z/2);
-        const coreGeometry=buildConnectedCore(layout,T);
-        const coreMaterial=new T.MeshStandardMaterial({color:0x8ed6ff,roughness:.62,metalness:0});
-        applyInclusionDepth(coreMaterial,.22,T);
+        const coreGeometry=buildRoundedVolume(layout,.085,.22,.135,T,true);
+        const coreMaterial=new T.MeshStandardMaterial({
+          color:0xffffff,vertexColors:true,roughness:.58,metalness:0,
+          emissive:0x1377cc,emissiveIntensity:.09
+        });
         const core=new T.Mesh(coreGeometry,coreMaterial);
         mesh.add(core);
         inclusions.push(core);
         mesh.rotation.set(-.12,-.40,.025);
         scene.add(mesh);
-        const light=new T.DirectionalLight(0xffffff,2);light.position.set(-3,5,4);scene.add(light);
-        const rim=new T.DirectionalLight(0xffffff,1.4);rim.position.set(4,1,-3);scene.add(rim);
+        const light=new T.DirectionalLight(0xffffff,1.65);light.position.set(-3,5,4);scene.add(light);
+        const rim=new T.DirectionalLight(0xffffff,1.15);rim.position.set(4,1,-3);scene.add(rim);
         const resize=()=>{
           const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
           renderer.setSize(w,h,false);camera.aspect=w/h;
