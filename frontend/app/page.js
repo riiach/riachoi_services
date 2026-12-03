@@ -228,7 +228,6 @@ export default function Home() {
             </div>
           </div>
           <div className={styles.processBody}>
-            <p className={styles.processEyebrow}>/ PROCESS</p>
             <ol className={styles.processGrid}>
               {processSteps.map(({title,description},i) => (
                 <li className={styles.processStep} key={title}>
