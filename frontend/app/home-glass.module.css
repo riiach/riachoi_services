@@ -324,20 +324,11 @@
 .faqIntro { top:clamp(64px,10vh,120px); }
 @media(max-width:767px) { .faqInner { padding-top:128px; } .faqIntro { top:auto; } }
 
-/* Full-size opening showreel, shrinking into the top introduction as the page scrolls. */
-.showreelRunway { --reel-scale:1; --reel-ratio:1.7777778; position:relative; min-height:calc(100svh + clamp(180px,44svh,440px)); }
-.showreelStage { position:sticky; top:0; height:100svh; width:100%; display:grid; place-items:center; padding:clamp(12px,3vw,48px); }
-.showreelPlayer { position:relative; width:calc(min(100%,1440px,calc(86svh * var(--reel-ratio))) * var(--reel-scale)); aspect-ratio:var(--reel-ratio); isolation:isolate; overflow:hidden; border-radius:clamp(16px,2.6vw,36px); background:#111; color:#fff; }
-.showreelPlayer video { display:block; width:100%; height:100%; object-fit:contain; }
-.showreelControls { position:absolute; z-index:2; inset:auto 14px 14px auto; display:flex; gap:6px; padding:5px; background:rgba(20,20,20,.65); backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,.18); border-radius:999px; opacity:0; transition:opacity 180ms ease; }
-.showreelPlayer:hover .showreelControls,.showreelPlayer:focus-within .showreelControls,.showreelPlayer[data-paused="true"] .showreelControls { opacity:1; }
-.showreelControls button { display:grid; place-items:center; border:0; border-radius:50%; width:44px; height:44px; background:transparent; color:white; cursor:pointer; padding:0; }
-.showreelControls button:hover { background:rgba(255,255,255,.2); }
-.showreelControls button:focus-visible { outline:2px solid white; outline-offset:-3px; }
-.showreelControls svg { width:21px; height:21px; }
-.showreelPlayer:fullscreen,.showreelPlayer[data-expanded="true"] { width:100%; height:100%; max-width:none; aspect-ratio:auto; border-radius:0; background:#000; }
-.showreelPlayer[data-expanded="true"] { position:fixed; z-index:10000; inset:0; }
-.showreelPlayer:fullscreen .showreelControls,.showreelPlayer[data-expanded="true"] .showreelControls { opacity:1; bottom:max(18px,env(safe-area-inset-bottom)); right:max(18px,env(safe-area-inset-right)); }
-@media (hover:none),(pointer:coarse) { .showreelControls { opacity:1; } }
-@media(max-width:767px) { .showreelRunway { min-height:calc(76svh + clamp(100px,28svh,240px)); } .showreelStage { height:76svh; padding:12px; } .showreelPlayer { width:calc(min(100%,calc(70svh * var(--reel-ratio))) * var(--reel-scale)); border-radius:18px; } .showreelControls { right:8px; bottom:8px; gap:2px; padding:3px; } .showreelControls button { width:38px; height:38px; } .showreelControls svg { width:18px; height:18px; } .showreelPlayer:fullscreen,.showreelPlayer[data-expanded="true"] { width:100%; height:100%; border-radius:0; } }
-@media(prefers-reduced-motion:reduce) { .showreelRunway { min-height:0; } .showreelStage { position:relative; } .showreelControls { transition:none; } }
+/* Edge-to-edge opening showreel; rounded native-aspect frame on scroll. */
+.showreelRunway { position:relative; min-height:calc(100dvh + clamp(180px,44svh,440px)); }
+.showreelStage { position:sticky; top:0; height:100dvh; width:100%; display:grid; place-items:center; padding:0; overflow:hidden; }
+.showreelPlayer { position:relative; width:var(--reel-width,100%); height:var(--reel-height,100%); isolation:isolate; overflow:hidden; border-radius:var(--reel-radius,0px); background:#111; }
+.showreelPlayer video { display:block; width:100%; height:100%; object-fit:cover; object-position:center; cursor:pointer; }
+.showreelPlayer video:focus-visible { outline:2px solid white; outline-offset:-5px; }
+@media(max-width:767px) { .showreelRunway { min-height:calc(100dvh + clamp(100px,28svh,240px)); } }
+@media(prefers-reduced-motion:reduce) { .showreelRunway { min-height:0; } .showreelStage { position:relative; } }
