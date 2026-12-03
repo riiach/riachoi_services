@@ -199,7 +199,21 @@
 .glass::after { box-shadow: inset 0 0 0 .5px #fff, inset 0 0 5px rgba(255,255,255,.07); }
 /* Keep the external shadow outside the clipping contour. */
 .item { position: relative; }
-.item::before { content:""; position:absolute; inset:0 18% auto; aspect-ratio:.64; border-radius:22%; pointer-events:none; box-shadow:0 15px 27px -17px rgba(var(--card-shadow-rgb,130,100,220),.27),0 6px 14px -10px rgba(var(--card-shadow-rgb,130,100,220),.15); }
+.item::before {
+  content: "";
+  position: absolute;
+  inset: 0 7% auto;
+  /* The square image ends one figure-width below its top. */
+  margin-top: 100%;
+  height: clamp(20px, 2.4vw, 32px);
+  transform: translateY(-47%);
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side,
+    rgba(var(--card-shadow-rgb,130,100,220),.55) 0%,
+    rgba(var(--card-shadow-rgb,130,100,220),.32) 45%,
+    rgba(var(--card-shadow-rgb,130,100,220),.10) 76%,
+    rgba(var(--card-shadow-rgb,130,100,220),0) 100%);
+}
 .glass { box-shadow: none; }
 
 /* Contact panel typography and alignment. */
@@ -526,8 +540,7 @@
 }
 
 /* The glow is outside the clipped glass face and concentrated below it. */
-@media(max-width:767px) { .cards { padding-block:16px 36px; } .item::before { box-shadow:0 12px 22px -14px rgba(var(--card-shadow-rgb,130,100,220),.25),0 5px 12px -8px rgba(var(--card-shadow-rgb,130,100,220),.14); } }
-
+@media(max-width:767px) { .cards { padding-block:16px 36px; }
 
 /* Minimal gallery-style navigation: above the video, revealed when
    the shrinking film clears the navigation height. */
