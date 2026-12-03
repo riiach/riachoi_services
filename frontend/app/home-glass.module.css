@@ -442,7 +442,7 @@
 }
 
 
-/* Frosted glass with a soft gray gradient, white fog at the ends, and fine grain. */
+/* Frosted glass with a pale silver-gray gradient, white fog at the ends, and fine grain. */
 .glassCta {
   --cta-motion:480ms cubic-bezier(.22,1,.36,1);
   box-sizing:border-box;
@@ -455,12 +455,12 @@
   min-height:54px;
   padding:13px 41px;
   overflow:hidden;
-  border:1px solid rgba(201,204,210,.88);
+  border:1px solid rgba(223,226,231,.95);
   border-radius:999px;
-  background:linear-gradient(165deg,rgba(142,145,152,.91),rgba(103,107,115,.97) 49%,rgba(124,128,136,.92));
+  background:linear-gradient(165deg,rgba(222,225,230,.91),rgba(176,181,190,.94) 49%,rgba(203,207,214,.92));
   -webkit-backdrop-filter:blur(14px) saturate(1.2);
   backdrop-filter:blur(14px) saturate(1.2);
-  color:#fff;
+  color:#252830;
   font-family:var(--font-inter),Inter,sans-serif;
   font-size:15px;
   font-weight:500;
@@ -505,8 +505,8 @@
   position:relative;
   z-index:2;
   display:inline-block;
-  color:#fff;
-  text-shadow:0 1px 3px rgba(0,0,0,.62);
+  color:#252830;
+  text-shadow:0 1px 1px rgba(255,255,255,.55);
   transition:color 180ms ease,text-shadow 180ms ease;
 }
 .glassCta:is(:active,[data-pressed="true"]) .glassCtaLight {
