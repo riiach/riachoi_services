@@ -252,18 +252,20 @@ function StudioStatement() {
   useEffect(() => {
     const el = section.current;
     if (!el) return;
-    const rows = Array.from(el.querySelectorAll("[data-flip-line]"));
+    const heading = el.querySelector("h2");
+    if (!heading) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     const update = () => {
       frame = 0;
       const h = window.innerHeight;
-      for (const row of rows) {
-        const top = row.getBoundingClientRect().top;
-        const progress = reduced.matches ? 1 : Math.max(0, Math.min(1, (h*.96-top)/(h*.39)));
-        const eased = progress*progress*(3-2*progress);
-        row.style.setProperty("--flip-shift", ((1-eased)*110)+"%");
-      }
+      // Use a single scroll position for all three lines: no stagger.
+      const top = heading.getBoundingClientRect().top;
+      const progress = reduced.matches ? 1 : Math.max(0, Math.min(1, (h*.88-top)/(h*.23)));
+      const eased = progress*progress*(3-2*progress);
+      heading.style.setProperty("--flip-shift", ((eased-1)*105)+"%");
+      heading.style.setProperty("--flip-compression", (.2+.8*eased).toFixed(4));
+      heading.style.setProperty("--flip-opacity", Math.min(1,progress*2.5).toFixed(4));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     update();
@@ -280,7 +282,7 @@ function StudioStatement() {
   return (
     <section ref={section} className={styles.studioStatement} aria-labelledby="studio-statement-heading">
       <h2 id="studio-statement-heading" className={styles.statementHeading}>
-        {["High Quality","Web Experience","Built for your Business"].map(line => (
+        {["High-quality Design","Seamless Experiences","Built for Business"].map(line => (
           <span key={line} className={styles.statementLine} data-flip-line><span>{line}</span></span>
         ))}
       </h2>
