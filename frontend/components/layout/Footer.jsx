@@ -18,6 +18,7 @@ const Footer = ({ plain = false } = {}) => {
       style={{ "--foreground": "#111111" }}
       className={cls("text-foreground w-full rounded-[2rem] border border-white/45 bg-white/35 p-6 shadow-[0_12px_48px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-xl sm:p-8 dark:text-white", styles.plain)}
     >
+      {plain && <img className={styles.illustration} src={base + "/Plastic%20Daisy%20BG.png"} alt="" loading="lazy" decoding="async" aria-hidden="true" />}
       <div className={cls("flex h-auto w-full flex-col items-start justify-between gap-6 md:flex-row", styles.columns)}>
         <div className={cls("flex w-full min-w-0 flex-col items-start gap-4 md:flex-1", styles.brand)}>
           <Link
@@ -47,11 +48,15 @@ const Footer = ({ plain = false } = {}) => {
               { href: "/#contact", label: "Contact" },
             ].map(({ href, label }) => <li key={href}><Link href={hrefFor(href)} className={cls("inline-block rounded-sm transition-opacity duration-200 hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 motion-reduce:transition-none", styles.siteLink)}>{label}</Link></li>)}
           </ul>
+          {plain && <div aria-label="Social links" className={styles.social}><Social /></div>}
         </nav>
       </div>
+      {!plain && (
       <div aria-label="Social links" className={cls("mt-6 w-full max-w-full [&>div]:flex-wrap [&>div]:justify-start", styles.social)}>
         <Social />
       </div>
+      )}
+      <div className={plain ? styles.bottom : undefined}>
       <p className={cls("mt-5 text-xs leading-relaxed text-black/65 dark:text-white", styles.address)}>
         Ria Choi Digital Solution Studio | 29, Dongtan Osanro, Hwaseong-si,
         South Korea
@@ -63,6 +68,7 @@ const Footer = ({ plain = false } = {}) => {
       <p className={cls("mt-2 text-xs text-black/65 dark:text-white", styles.copyright)}>
         © {new Date().getFullYear()} Ria Choi. All rights reserved.
       </p>
+      </div>
     </footer>
   );
 };
