@@ -126,77 +126,63 @@ function smoothNormals(geometry,T){
   n.needsUpdate=true;
 }
 
-// Build object-space material maps from the original logo silhouette.
- // The geometry itself is unchanged: a blue/cyan frosted core fades into
- // a clearer resin perimeter, including the inner cutouts and back face.
-function resinMaps(image, geometry, T) {
-  const source = document.createElement("canvas");
-  const scale = 384 / Math.max(image.naturalWidth,image.naturalHeight);
-  const w = source.width = Math.max(1,Math.round(image.naturalWidth*scale));
-  const h = source.height = Math.max(1,Math.round(image.naturalHeight*scale));
-  const ctx = source.getContext("2d",{willReadFrequently:true});
-  ctx.drawImage(image,0,0,w,h);
-  const pixels = ctx.getImageData(0,0,w,h).data;
-  let x0=w,y0=h,x1=0,y1=0;
-  const mask=new Uint8Array(w*h);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const i=y*w+x,k=i*4;
-    if(pixels[k+3]>110&&(pixels[k]+pixels[k+1]+pixels[k+2])/3<175){
-      mask[i]=1;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+// Find the broad, rounded regions of the original silhouette. The spheres
+// are separate opaque meshes inside a transmissive resin casting, not a decal.
+function placeInclusions(shapes, center, scale, T) {
+  const contours=shapes.map(shape=>{
+    const points=shape.extractPoints(8);
+    const project=path=>path.map(p=>new T.Vector2((p.x-center.x)*scale,(p.y-center.y)*scale));
+    return {outer:project(points.shape),holes:points.holes.map(project)};
+  });
+  function contains(poly,x,y){
+    let inside=false;
+    for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+      const a=poly[i],b=poly[j];
+      if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)inside=!inside;
     }
+    return inside;
   }
-  const n=512,distance=new Float32Array(n*n);
-  const pad=5, width=x1-x0+1,height=y1-y0+1;
+  function boundaryDistance(poly,x,y){
+    let best=Infinity;
+    for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+      const a=poly[j],b=poly[i],dx=b.x-a.x,dy=b.y-a.y;
+      const t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/Math.max(1e-12,dx*dx+dy*dy)));
+      const d=(x-a.x-t*dx)**2+(y-a.y-t*dy)**2;
+      best=Math.min(best,d);
+    }
+    return Math.sqrt(best);
+  }
+  const n=81, spacing=3.3/(n-1), field=new Float32Array(n*n);
+  const point=(x,y)=>[-1.65+x*spacing,-1.65+y*spacing];
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-    const sx=Math.floor(x0-pad+(x+.5)/n*(width+pad*2));
-    const sy=Math.floor(y1+1+pad-(y+.5)/n*(height+pad*2));
-    distance[y*n+x]=sx>=0&&sx<w&&sy>=0&&sy<h&&mask[sy*w+sx]?1e5:0;
+    const [px,py]=point(x,y);
+    const region=contours.find(c=>contains(c.outer,px,py)&&!c.holes.some(h=>contains(h,px,py)));
+    if(!region)continue;
+    let clearance=boundaryDistance(region.outer,px,py);
+    for(const hole of region.holes)clearance=Math.min(clearance,boundaryDistance(hole,px,py));
+    field[y*n+x]=clearance;
   }
-  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-    const i=y*n+x;
-    if(x>0)distance[i]=Math.min(distance[i],distance[i-1]+1);
-    if(y>0)distance[i]=Math.min(distance[i],distance[i-n]+1);
-    if(x>0&&y>0)distance[i]=Math.min(distance[i],distance[i-n-1]+1.414);
-    if(x<n-1&&y>0)distance[i]=Math.min(distance[i],distance[i-n+1]+1.414);
+  const candidates=[];
+  for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){
+    const d=field[y*n+x];if(d<.11)continue;
+    let peak=true;
+    for(let dy=-2;dy<=2&&peak;dy++)for(let dx=-2;dx<=2;dx++){
+      if(x+dx<0||x+dx>=n||y+dy<0||y+dy>=n)continue;
+      if(field[(y+dy)*n+x+dx]>d+.0001){peak=false;break;}
+    }
+    const [px,py]=point(x,y);
+    candidates.push({x:px,y:py,clearance:d,peak});
   }
-  for(let y=n-1;y>=0;y--)for(let x=n-1;x>=0;x--){
-    const i=y*n+x;
-    if(x<n-1)distance[i]=Math.min(distance[i],distance[i+1]+1);
-    if(y<n-1)distance[i]=Math.min(distance[i],distance[i+n]+1);
-    if(x<n-1&&y<n-1)distance[i]=Math.min(distance[i],distance[i+n+1]+1.414);
-    if(x>0&&y<n-1)distance[i]=Math.min(distance[i],distance[i+n-1]+1.414);
+  candidates.sort((a,b)=>Number(b.peak)-Number(a.peak)||b.clearance-a.clearance);
+  const placed=[];
+  for(const c of candidates){
+    const r=Math.min(.245,c.clearance*.67);
+    if(placed.some(p=>Math.hypot(p.x-c.x,p.y-c.y)<Math.max(.56,p.r+r+.19)))continue;
+    placed.push({...c,r});
+    if(placed.length===4)break;
   }
-  const peak=distance.reduce((a,b)=>Math.max(a,b),0);
-  const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
-  const color=new Uint8Array(n*n*4), properties=new Uint8Array(n*n*4);
-  const blue=new T.Color("#2595ef"), cyan=new T.Color("#75e9f4"), mist=new T.Color("#c2d8fa"), resin=new T.Color("#f1faff"), c=new T.Color();
-  const gaussian=(u,v,x,y,r)=>Math.exp(-((u-x)**2+(v-y)**2)/r);
-  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-    const i=y*n+x,k=i*4,u=x/(n-1),v=y/(n-1);
-    const core=smooth(.08,.65,distance[i]/Math.max(1,peak));
-    const noise=((Math.sin(x*127.1+y*311.7)*43758.5453)%1+1)%1-.5;
-    c.copy(mist).lerp(blue,gaussian(u,v,.36,.55,.095)*.97).lerp(cyan,gaussian(u,v,.38,.13,.055)*.9).lerp(resin,1-core);
-    c.multiplyScalar(1+noise*.025).convertLinearToSRGB();
-    color[k]=Math.round(Math.min(1,c.r)*255);color[k+1]=Math.round(Math.min(1,c.g)*255);color[k+2]=Math.round(Math.min(1,c.b)*255);color[k+3]=255;
-    // R = transmission map, G = roughness map, B unused.
-    properties[k]=Math.round(255*(1-.57*core));
-    properties[k+1]=Math.round(255*Math.max(.09,Math.min(1,.12+.46*core+noise*.04)));
-    properties[k+2]=255;properties[k+3]=255;
-  }
-  geometry.computeBoundingBox();
-  const box=geometry.boundingBox,p=geometry.getAttribute("position"),uv=new Float32Array(p.count*2);
-  for(let i=0;i<p.count;i++){
-    uv[i*2]=(p.getX(i)-box.min.x)/Math.max(.0001,box.max.x-box.min.x);
-    uv[i*2+1]=(p.getY(i)-box.min.y)/Math.max(.0001,box.max.y-box.min.y);
-  }
-  geometry.setAttribute("uv",new T.BufferAttribute(uv,2));
-  const texture=(data,isColor)=>{
-    const tex=new T.DataTexture(data,n,n,T.RGBAFormat);
-    if(isColor)tex.colorSpace=T.SRGBColorSpace;
-    tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;
-    return tex;
-  };
-  return {color:texture(color,true),properties:texture(properties,false)};
+  // Fixed local coordinates make every inclusion rotate with the logo.
+  return placed.sort((a,b)=>b.y-a.y||a.x-b.x);
 }
 
 export default function GlassLogo({src}){
@@ -205,20 +191,24 @@ export default function GlassLogo({src}){
   useEffect(()=>{
     const el=host.current;
     if(!el)return;
-    let cancelled=false,renderer,environment,geometry,material,maps,room,pmrem,resizeObserver,intersection,frame=0,visible=true;
+    let cancelled=false,renderer,environment,geometry,material,room,pmrem,resizeObserver,intersection,frame=0,visible=true;
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
     let mesh,scene,camera;
+    const inclusions=[];
     async function setup(){
       try{
         const T=await import("three");
         const {RoomEnvironment}=await import("three/addons/environments/RoomEnvironment.js");
         const img=new Image();img.src=src;await img.decode();
         if(cancelled)return;
-        geometry=new T.ExtrudeGeometry(traceLogo(img,T),{depth:.30,bevelEnabled:true,bevelThickness:.065,bevelSize:.027,bevelSegments:10,curveSegments:6,steps:1});
-        geometry.center();
+        const shapes=traceLogo(img,T);
+        geometry=new T.ExtrudeGeometry(shapes,{depth:.58,bevelEnabled:true,bevelThickness:.065,bevelSize:.027,bevelSegments:10,curveSegments:6,steps:1});
         geometry.computeBoundingBox();
+        const center=geometry.boundingBox.getCenter(new T.Vector3());
         const size=geometry.boundingBox.getSize(new T.Vector3());
-        geometry.scale(3.25/Math.max(size.x,size.y),3.25/Math.max(size.x,size.y),1);
+        const scale=3.25/Math.max(size.x,size.y);
+        geometry.translate(-center.x,-center.y,-center.z);
+        geometry.scale(scale,scale,1);
         smoothNormals(geometry,T);
         renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});
         renderer.setClearColor(0xffffff,0);
@@ -236,14 +226,26 @@ export default function GlassLogo({src}){
         environment=pmrem.fromScene(room,.05);
         scene.environment=environment.texture;
         room.dispose();room=null;pmrem.dispose();pmrem=null;
-        maps=resinMaps(img,geometry,T);
         material=new T.MeshPhysicalMaterial({
-          color:0xffffff,map:maps.color,metalness:0,roughness:1,roughnessMap:maps.properties,
-          transmission:1,transmissionMap:maps.properties,thickness:.42,ior:1.46,
-          clearcoat:.42,clearcoatRoughness:.23,envMapIntensity:1.1,
-          attenuationColor:new T.Color("#d9efff"),attenuationDistance:3.5
+          color:0xf5faff,metalness:0,roughness:.32,
+          transmission:1,thickness:.30,ior:1.46,
+          clearcoat:.30,clearcoatRoughness:.19,envMapIntensity:1.05,
+          attenuationColor:new T.Color("#eff7ff"),attenuationDistance:5
         });
-        mesh=new T.Mesh(geometry,material);
+        // Keep the original outline and holes. Only the casting's depth is
+        // increased to fit real spheres without protruding through its faces.
+        mesh=new T.Group();
+        const shell=new T.Mesh(geometry,material);
+        mesh.add(shell);
+        const colors=[0x288cf4,0x70e3ef,0x429ffc,0x7ba6ed];
+        placeInclusions(shapes,center,scale,T).forEach((p,i)=>{
+          const g=new T.SphereGeometry(p.r,48,32);
+          const m=new T.MeshStandardMaterial({color:colors[i%colors.length],roughness:.46,metalness:0});
+          const ball=new T.Mesh(g,m);
+          ball.position.set(p.x,p.y,i%2===0?.025:-.025);
+          mesh.add(ball);
+          inclusions.push(ball);
+        });
         mesh.rotation.set(-.12,-.40,.025);
         scene.add(mesh);
         const light=new T.DirectionalLight(0xffffff,2);light.position.set(-3,5,4);scene.add(light);
@@ -283,7 +285,7 @@ export default function GlassLogo({src}){
       }catch(error){if(!cancelled)console.warn("Glass logo fallback",error);}
     }
     setup();
-    return()=>{cancelled=true;cancelAnimationFrame(frame);resizeObserver?.disconnect();intersection?.disconnect();geometry?.dispose();material?.dispose();maps?.color.dispose();maps?.properties.dispose();environment?.dispose();room?.dispose();pmrem?.dispose();renderer?.domElement.remove();renderer?.dispose();};
+    return()=>{cancelled=true;cancelAnimationFrame(frame);resizeObserver?.disconnect();intersection?.disconnect();geometry?.dispose();material?.dispose();inclusions.forEach(ball=>{ball.geometry.dispose();ball.material.dispose();});environment?.dispose();room?.dispose();pmrem?.dispose();renderer?.domElement.remove();renderer?.dispose();};
   },[src]);
   return <div className={styles.logoStage} ref={host} role="img" aria-label="Floating glass Ria Choi logo">
     {!ready&&<img className={styles.logoFallback} src={src} alt="" draggable={false}/>}
