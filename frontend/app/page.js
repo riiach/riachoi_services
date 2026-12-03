@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./home-glass.module.css";
 import GlassLogo from "./glass-logo";
+import GlassBurst from "./glass-burst";
 import Footer from "../components/layout/Footer";
 
 const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
@@ -127,7 +128,7 @@ function FrequentlyAskedQuestions() {
   );
 }
 
-function StudioShowreel() {
+function StudioShowreel({ onSmallest }) {
   const runway = useRef(null);
   const video = useRef(null);
   const [playing, setPlaying] = useState(false);
@@ -141,6 +142,8 @@ function StudioShowreel() {
     const slot = el.querySelector("[data-reel-slot]");
     const viewport = slot?.firstElementChild;
     const heading = el.querySelector("h2");
+    const player = media.parentElement;
+    let burstSent = false;
     if (!slot || !viewport || !heading) return;
     const update = () => {
       frame = 0;
@@ -159,6 +162,16 @@ function StudioShowreel() {
       el.style.setProperty("--reel-width", (w+(endW-w)*ease)+"px");
       el.style.setProperty("--reel-height", (h+(endH-h)*ease)+"px");
       el.style.setProperty("--reel-radius", (ease*(mobile.matches?18:36))+"px");
+      if (!burstSent && onSmallest.current && (progress === 1 || motion.matches)) {
+        const frameBounds = player.getBoundingClientRect();
+        const originBounds = el.getBoundingClientRect();
+        burstSent = true;
+        onSmallest.current({
+          x: frameBounds.left + frameBounds.width / 2 - originBounds.left,
+          y: frameBounds.top + frameBounds.height * .2 - originBounds.top
+        }, frameBounds.width);
+      }
+
 
       // The statement enters naturally after the video reaches its final size.
       const vh = window.innerHeight;
@@ -205,7 +218,7 @@ function StudioShowreel() {
       motion.removeEventListener("change", onMotion);
       media.pause();
     };
-  }, []);
+  }, [onSmallest]);
 
   const togglePlay = () => {
     const el = video.current;
@@ -259,6 +272,10 @@ function StudioStatement() {
 
 export default function Home() {
   const track = useRef(null);
+  const burstHost = useRef(null);
+  const burstLayer = useRef(null);
+  const burstTray = useRef(null);
+  const launchBurst = useRef(null);
   const contact = useRef(null);
   useEffect(() => {
     const section = contact.current;
@@ -370,7 +387,12 @@ export default function Home() {
   return (
     <main className={styles.canvas} aria-label="Ria Choi Digital Solution Studio">
       <section className={styles.introSection} aria-label="Studio introduction">
-        <StudioShowreel />
+        <div ref={burstHost} className={styles.burstHost}>
+          <GlassBurst host={burstHost} layer={burstLayer} tray={burstTray} launch={launchBurst} base={base} />
+          <StudioShowreel onSmallest={launchBurst} />
+          <div ref={burstTray} className={styles.burstTray} aria-hidden="true" />
+          <canvas ref={burstLayer} className={styles.burstLayer} aria-hidden="true" />
+        </div>
         <div className={styles.intro}>
         <GlassLogo src={base + "/new_logo_black.png"} />
         <div className={styles.introText}>
