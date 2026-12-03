@@ -224,29 +224,44 @@ function buildRoundedVolume(layout,inset,halfDepth,T,withColor=false){
   return geometry;
 }
 
-// Sample by triangle area so the equator and curved faces have the same pile density.
-function createGrass(shell, MeshSurfaceSampler, T) {
+// Keep reusable area-weighted samples in shell coordinates so each planted
+// cluster follows its point on the logo as the logo turns.
+function sampleGrassSurface(shell, MeshSurfaceSampler, T) {
   const sampler = new MeshSurfaceSampler(shell).build();
-  const count = 34000;
-  const roots = new Float32Array(count * 3);
-  const directions = new Float32Array(count * 3);
-  const seeds = new Float32Array(count);
-  const root = new T.Vector3(), direction = new T.Vector3();
-  for (let i = 0; i < count; i++) {
-    sampler.sample(root, direction);
-    root.toArray(roots, i * 3);
-    direction.toArray(directions, i * 3);
-    seeds[i] = Math.random();
+  const samples = new Float32Array(210000 * 6);
+  const root = new T.Vector3(), normal = new T.Vector3();
+  for (let i = 0; i < samples.length; i += 6) {
+    sampler.sample(root, normal);
+    root.toArray(samples, i);
+    normal.toArray(samples, i + 3);
+  }
+  return samples;
+}
+
+function createGrass(samples, center, normal, T) {
+  const roots = [], directions = [], seeds = [];
+  const radius = .19 + Math.random() * .035;
+  for (let i = 0; i < samples.length; i += 6) {
+    const dx = samples[i] - center.x;
+    const dy = samples[i + 1] - center.y;
+    const dz = samples[i + 2] - center.z;
+    const edge = radius * (.91 + .16 * Math.sin(dx * 48 + dy * 16) * Math.cos(dz * 42 - dy * 24));
+    if (dx*dx + dy*dy + dz*dz > edge*edge) continue;
+    const alignment = samples[i + 3]*normal.x + samples[i + 4]*normal.y + samples[i + 5]*normal.z;
+    if (alignment < .24) continue;
+    roots.push(samples[i], samples[i + 1], samples[i + 2]);
+    directions.push(samples[i + 3], samples[i + 4], samples[i + 5]);
+    seeds.push(Math.random());
   }
   const geometry = new T.InstancedBufferGeometry();
   geometry.setAttribute("position", new T.Float32BufferAttribute([
     -1,0,0, 1,0,0, -.65,.55,0, .65,.55,0, 0,1,0
   ], 3));
   geometry.setIndex([0,1,2, 2,1,3, 2,3,4]);
-  geometry.setAttribute("root", new T.InstancedBufferAttribute(roots, 3));
-  geometry.setAttribute("direction", new T.InstancedBufferAttribute(directions, 3));
-  geometry.setAttribute("seed", new T.InstancedBufferAttribute(seeds, 1));
-  geometry.instanceCount = count;
+  geometry.setAttribute("root", new T.InstancedBufferAttribute(new Float32Array(roots), 3));
+  geometry.setAttribute("direction", new T.InstancedBufferAttribute(new Float32Array(directions), 3));
+  geometry.setAttribute("seed", new T.InstancedBufferAttribute(new Float32Array(seeds), 1));
+  geometry.instanceCount = seeds.length;
   const material = new T.ShaderMaterial({
     side: T.DoubleSide,
     uniforms: { growth: { value: 0 } },
@@ -273,6 +288,8 @@ function createGrass(shell, MeshSurfaceSampler, T) {
         vec3 hue = mix(sage, straw, smoothstep(-.65,.35,meadowBand));
         hue = mix(hue, blush, smoothstep(.28,.9,meadowBand));
         tint = hue*(.43 + .57*t)*(.78 + .28*seed)*(.78 + .22*n.y);
+        float ivory = step(.78, fract(seed*17.67));
+        tint = mix(tint, mix(vec3(.45,.44,.39), vec3(.99,.97,.91), t), ivory);
       }`,
     fragmentShader: `
       varying vec3 tint;
@@ -283,7 +300,6 @@ function createGrass(shell, MeshSurfaceSampler, T) {
   });
   const grass = new T.Mesh(geometry, material);
   grass.frustumCulled = false;
-  grass.visible = false;
   return grass;
 }
 
@@ -361,49 +377,43 @@ export default function GlassLogo({src}){
         resize();setReady(true);
         resizeObserver=new ResizeObserver(resize);resizeObserver.observe(el);
         intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;});intersection.observe(el);
-        let last = 0, elapsed = 0, growth = 0, pulseUntil = 0;
-        let grass, hovering = false, touchId = null, pointerInside = false, nextHitTest = 0;
+        let last = 0, elapsed = 0, samples;
         const ray = new T.Raycaster(), cursor = new T.Vector2();
-        const pointAt = event => {
+        const planted = [], growing = [];
+        function plant(x, y) {
+          cursor.set(x, y);
+          ray.setFromCamera(cursor, camera);
+          const [hit] = ray.intersectObject(shell, false);
+          if (!hit) return false;
+          const center = shell.worldToLocal(hit.point);
+          if (planted.some(point => point.distanceToSquared(center) < .18 ** 2)) return false;
+          samples ??= sampleGrassSurface(shell, MeshSurfaceSampler, T);
+          const grass = createGrass(samples, center, hit.normal, T);
+          grass.material.uniforms.growth.value = Number(reduced.matches);
+          mesh.add(grass);
+          inclusions.push(grass);
+          planted.push(center);
+          if (!reduced.matches) growing.push(grass);
+          return true;
+        }
+        const click = event => {
           const rect = el.getBoundingClientRect();
-          cursor.set((event.clientX - rect.left) / rect.width * 2 - 1,
+          plant((event.clientX - rect.left) / rect.width * 2 - 1,
             1 - (event.clientY - rect.top) / rect.height * 2);
         };
-        const hitsShell = () => {
-          ray.setFromCamera(cursor, camera);
-          return ray.intersectObject(shell, false).length > 0;
-        };
-        const track = event => {
-          if (event.pointerType === "touch") return;
-          pointAt(event);
-          pointerInside = true;
-        };
-        const leave = () => { pointerInside = false; hovering = false; };
-        const press = event => {
-          if (!event.isPrimary || event.pointerType !== "touch") return;
-          leave();
-          pointAt(event);
-          if (hitsShell()) {
-            touchId = event.pointerId;
-            pulseUntil = performance.now() + 1600;
-          }
-        };
-        const release = event => {
-          if (event.pointerId !== touchId) return;
-          touchId = null;
-          if (event.type === "pointercancel") pulseUntil = 0;
-        };
         const keydown = event => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            pulseUntil = performance.now() + 1600;
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          if (event.repeat) return;
+          for (const y of [0, .25, -.25, .45, -.45]) {
+            if ([0, -.25, .25, -.45, .45].some(x => plant(x, y))) return;
           }
         };
-        const listeners = {pointerenter:track, pointermove:track, pointerleave:leave,
-          pointerdown:press, pointerup:release, pointercancel:release, keydown};
-        for (const [name, handler] of Object.entries(listeners)) el.addEventListener(name, handler);
+        el.addEventListener("click", click);
+        el.addEventListener("keydown", keydown);
         removeInteraction = () => {
-          for (const [name, handler] of Object.entries(listeners)) el.removeEventListener(name, handler);
+          el.removeEventListener("click", click);
+          el.removeEventListener("keydown", keydown);
         };
         function tick(now){
           if(cancelled)return;
@@ -414,22 +424,10 @@ export default function GlassLogo({src}){
           mesh.position.y = .13*Math.sin(elapsed*2*Math.PI/4.8);
           mesh.rotation.set(-.12+.055*Math.sin(elapsed*2*Math.PI/7),
             -.40-elapsed*2*Math.PI/16, .025+.025*Math.sin(elapsed*2*Math.PI/6));
-          if (pointerInside && now >= nextHitTest) {
-            mesh.updateMatrixWorld(true);
-            hovering = hitsShell();
-            nextHitTest = now + 70;
-          }
-          const active = hovering || touchId !== null || now < pulseUntil;
-          if (active && !grass) {
-            grass = createGrass(shell, MeshSurfaceSampler, T);
-            mesh.add(grass);
-            inclusions.push(grass);
-          }
-          if (grass) {
-            growth = reduced.matches ? Number(active) :
-              T.MathUtils.clamp(growth + dt*(active ? 2.2 : -2.8), 0, 1);
-            grass.visible = growth > 0;
-            grass.material.uniforms.growth.value = growth;
+          for (let i = growing.length - 1; i >= 0; i--) {
+            const growth = growing[i].material.uniforms.growth;
+            growth.value = reduced.matches ? 1 : Math.min(1, growth.value + dt * 2.2);
+            if (growth.value === 1) growing.splice(i, 1);
           }
           renderer.render(scene,camera);
         }
