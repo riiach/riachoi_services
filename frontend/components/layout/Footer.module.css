@@ -41,3 +41,26 @@
 @media(prefers-reduced-motion:no-preference) { .plain a { transition:opacity 200ms ease; } }
 
 .plain .social svg { fill:#111; color:#111; }
+
+
+/* Desktop only: move the footer up by half its nominal height, with an
+   extended white-to-frost transition on both the U gradient and glass pile.
+   The upper edge is completely transparent so there is no visible seam. */
+@media(min-width:1367px) and (hover:hover) and (pointer:fine) {
+  .plain {
+    margin-top:calc(-1 * clamp(220px,18vw,310px));
+    background:transparent;
+  }
+  .plain::before {
+    background:
+      radial-gradient(ellipse 30% 100% at 0% 100%,rgba(118,138,163,.30),transparent 100%),
+      radial-gradient(ellipse 30% 100% at 100% 100%,rgba(118,138,163,.30),transparent 100%),
+      linear-gradient(to top,rgba(151,171,193,.38) 0%,rgba(214,223,233,.25) 27%,rgba(235,240,246,.12) 48%,transparent 78%);
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0%,transparent 8%,rgba(0,0,0,.05) 17%,rgba(0,0,0,.26) 30%,rgba(0,0,0,.65) 45%,#000 64%);
+    mask-image:linear-gradient(to bottom,transparent 0%,transparent 8%,rgba(0,0,0,.05) 17%,rgba(0,0,0,.26) 30%,rgba(0,0,0,.65) 45%,#000 64%);
+  }
+  .plain .blockPile {
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0%,transparent 8%,rgba(0,0,0,.08) 19%,rgba(0,0,0,.4) 35%,rgba(0,0,0,.8) 50%,#000 65%);
+    mask-image:linear-gradient(to bottom,transparent 0%,transparent 8%,rgba(0,0,0,.08) 19%,rgba(0,0,0,.4) 35%,rgba(0,0,0,.8) 50%,#000 65%);
+  }
+}
