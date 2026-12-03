@@ -18,11 +18,13 @@ export default function Home() {
     let frame = 0;
     const clear = () => {
       for (const item of el.children) item.style.removeProperty("--morph");
+      el.parentElement.style.removeProperty("--edge-active");
     };
     const scroll = () => {
       if (!window.matchMedia("(max-width: 767px)").matches) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
+        el.parentElement.style.setProperty("--edge-active", "1");
         const rect = el.getBoundingClientRect();
         const center = rect.left + rect.width / 2;
         for (const item of el.children) {
@@ -45,6 +47,7 @@ export default function Home() {
   }, []);
   return (
     <main className={styles.canvas} aria-label="Ria Choi Digital Solution Studio">
+      <div className={styles.viewport}>
       <div ref={track} className={styles.cards} aria-label="Services">
         {cards.map(({file,label}) => (
           <figure className={styles.item} key={file}>
@@ -54,6 +57,9 @@ export default function Home() {
             <figcaption className={styles.caption}>{label}</figcaption>
           </figure>
         ))}
+      </div>
+      <div className={styles.edgeLeft} aria-hidden="true" />
+      <div className={styles.edgeRight} aria-hidden="true" />
       </div>
     </main>
   );
