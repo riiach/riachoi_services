@@ -149,3 +149,27 @@
   .heroIntro { align-items: flex-start; }
   .stage { min-height: 320px; height: auto; }
 }
+
+/* Oversized editorial type and a full-bleed, free-play shape field. */
+.hero { display: flex; flex-direction: column; justify-content: flex-start; min-height: 0; gap: 0; }
+.heroText { padding: clamp(24px, 4vh, 54px) 0 0; display: block; }
+.heroText h1 { margin: 0; font-weight: 600; font-size: clamp(64px, 11.8vw, 205px); letter-spacing: -.085em; line-height: .98; text-wrap: initial; }
+.heroText h1 > span { display: block; white-space: nowrap; border-top: 1px solid #24242450; padding: .10em 0 .13em; }
+.heroText h1 > span:last-child { border-bottom: 1px solid #24242450; }
+.playground { margin-inline: -32px; flex: 0 0 auto; display: block; }
+.stage { min-height: 0; height: clamp(430px, 65svh, 800px); background: none; overflow: hidden; }
+.shape { isolation: isolate; }
+.shape:active { z-index: 10; }
+.motifHaloWide { opacity: .44; filter: blur(13px); }
+.motifHaloNear { opacity: .6; filter: blur(5.5px); }
+.manifestoIntro { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+.manifestoIntro p { margin: 0; max-width: 520px; font-size: clamp(15px,1.35vw,20px); line-height: 1.6; }
+@media (min-width: 1780px) { .playground { margin-inline: 0; } }
+@media (max-width: 700px) {
+  .hero { min-height: 0; }
+  .heroText { padding: 26px 0 0; }
+  .heroText h1 { font-size: clamp(32px, 11.5vw, 81px); line-height: 1.02; margin: 0; letter-spacing: -.075em; }
+  .playground { margin-inline: -20px; }
+  .stage { height: clamp(360px, 59svh, 550px); min-height: 0; }
+  .manifestoIntro { flex-direction: column; align-items: flex-start; }
+}

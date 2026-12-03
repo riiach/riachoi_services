@@ -97,8 +97,8 @@ function DaisyPhysics() {
     const { Engine, Bodies, Body, Composite, Constraint } = Matter;
     const items = Array.from(el.querySelectorAll("[data-shape]"));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const engine = Engine.create({ enableSleeping: false });
-    engine.gravity.y = 0; // The patterned landing points provide a soft downward pull.
+    const engine = Engine.create({ enableSleeping: true });
+    engine.gravity.y = reduced.matches ? 0 : 0.92;
     let bodies = [], walls = [], active = null, frame = 0, previous = 0;
     let width = 0, height = 0;
     const release = () => {
@@ -115,12 +115,8 @@ function DaisyPhysics() {
       width = w; height = h;
       release();
       Composite.clear(engine.world, false);
-      const columns = width < 600 ? 4 : width < 950 ? 5 : 7;
-      const rows = Math.ceil(items.length / columns);
-      const cellW = width / columns;
-      const cellH = (height - 30) / rows;
-      const size = Math.min(186, cellW * .89, cellH * .91);
-      const floor = height + 8;
+      const size = Math.min(330, width * (width < 600 ? .44 : .245), height * .70);
+      const floor = height - size * .22;
       walls = [
         Bodies.rectangle(width / 2, floor + 40, width + 200, 80, { isStatic: true }),
         Bodies.rectangle(-40, height / 2, 80, height * 5, { isStatic: true }),
@@ -128,26 +124,22 @@ function DaisyPhysics() {
       ];
       bodies = items.map((item, i) => {
         const kind = item.dataset.shape;
-        const row = Math.floor(i / columns);
-        const col = i % columns;
-        const count = Math.min(columns, items.length - row * columns);
-        const scales = [1, .78, .94, .85, 1, .82, .96, .88, 1, .78, .95, .83, .9, .8];
+        // Deliberately staggered sizes and drop lanes, not a fixed grid.
+        const scales = [1.23,.66,1.08,.82,1.32,.72,1.12,.91,.60,1.19,.78,1.05,.65,1.24];
+        const lanes = [.08,.47,.81,.29,.66,.93,.19,.54,.37,.76,.11,.88,.42,.60];
         const s = size * scales[i % scales.length];
         const vw = kind === "capsule" ? s * 1.20 : s;
         const vh = kind === "capsule" ? s * .72 : s;
-        const homeX = width / 2 + (col - (count - 1) / 2) * cellW;
-        const homeY = 22 + (row + .5) * cellH + ((i % 3) - 1) * cellH * .065;
-        const x = homeX;
-        const y = reduced.matches ? homeY : -s * (.55 + row * .75) - (i % 4) * 14;
-        const options = { restitution: 0.28, friction: 0.32, frictionAir: 0.022, density: 0.0016 };
+        const x = Math.max(s * .22, Math.min(width - s * .22, width * lanes[i % lanes.length]));
+        const y = reduced.matches ? height * (.35 + (i % 3) * .20) : -s * .65 - Math.floor(i / 4) * size * .60 - (i % 4) * 24;
+        const options = { restitution: .37, friction: .24, frictionStatic: .35, frictionAir: .018, density: .0016 };
         let body;
-        if (["round", "ring", "daisy", "clover", "spark", "diamond", "wave", "offset", "arch", "zigzag"].includes(kind)) body = Bodies.circle(x, y, s * 0.37, options);
-        else if (kind === "triangle") body = Bodies.polygon(x, y, 3, s * 0.54, options);
-        else body = Bodies.rectangle(x, y, vw * 0.91, vh * 0.91, { ...options, chamfer: { radius: kind === "capsule" ? vh * 0.43 : s * 0.13 } });
+        // Smaller invisible collision footprints permit the flat artwork to overlap
+        // while retaining the feel of tangible toys bumping into each other.
+        if (kind === "square" || kind === "capsule") body = Bodies.rectangle(x, y, vw * .49, vh * .49, options);
+        else body = Bodies.circle(x, y, s * .255, options);
         body.visualWidth = vw; body.visualHeight = vh;
-        body.home = { x: homeX, y: homeY };
-        body.homeAngle = [0, .12, -.13, .08, -.10, .16, -.08][i % 7];
-        Body.setAngle(body, body.homeAngle);
+        Body.setAngle(body, [0,.34,-.27,.15,-.41,.22,-.12][i % 7]);
         item.style.width = vw + "px"; item.style.height = vh + "px";
         return body;
       });
@@ -189,22 +181,6 @@ function DaisyPhysics() {
     const tick = time => {
       const dt = previous ? Math.min(25, time - previous) : 16.67;
       previous = time;
-      // A gentle restoring force makes the composition settle into its designed rhythm.
-      // Dragging releases an individual shape from that pattern until pointer-up.
-      for (const body of bodies) {
-        if (active?.body === body) continue;
-        const dx = body.home.x - body.position.x;
-        const dy = body.home.y - body.position.y;
-        const strength = reduced.matches ? .00024 : .000095;
-        Body.applyForce(body, body.position, { x: dx * body.mass * strength, y: dy * body.mass * strength });
-        Body.setVelocity(body, { x: body.velocity.x * .88, y: body.velocity.y * .88 });
-        const angleDelta = Math.atan2(Math.sin(body.homeAngle - body.angle), Math.cos(body.homeAngle - body.angle));
-        Body.setAngularVelocity(body, body.angularVelocity * .75 + angleDelta * .022);
-        if (reduced.matches && Math.hypot(dx, dy) < 1) {
-          Body.setPosition(body, body.home);
-          Body.setVelocity(body, { x: 0, y: 0 });
-        }
-      }
       Engine.update(engine, dt);
       paint();
       frame = requestAnimationFrame(tick);
@@ -244,22 +220,17 @@ export default function Home() {
       <main>
         <section className={styles.hero} aria-labelledby="hero-heading">
           <div className={styles.heroText}>
-            <div className={styles.eyebrow}><span className={styles.dot}/> DIGITAL SOLUTION STUDIO</div>
-            <h1 id="hero-heading">Thoughtful<br/>digital solutions<span className={styles.period}>.</span></h1>
-            <div className={styles.heroIntro}>
-              <p>As a computer science student, I build professional websites from initial design to secure implementation, delivering engineering solutions tailored to your business.</p>
-              <a className={styles.cta} href="#process">See how I work <span aria-hidden="true">↘</span></a>
-            </div>
+            <h1 id="hero-heading"><span>Thoughtful</span><span>digital solutions.</span></h1>
           </div>
           <div className={styles.playground}>
             <DaisyPhysics />
-            <p className={styles.playHint}>Drag the shapes to play <span aria-hidden="true">✳</span></p>
           </div>
         </section>
         <section className={styles.manifesto} aria-label="Studio approach">
           <div className={styles.eyebrow}><span className={styles.dot}/> THE APPROACH</div>
           <div className={styles.manifestoArt}><Motif kind="daisy"/></div>
           <h2>High quality<span>.</span><br/>Seamless experiences<span>.</span><br/>Built for business<span>.</span></h2>
+          <div className={styles.manifestoIntro}><p>As a computer science student, I build professional websites from initial design to secure implementation, delivering engineering solutions tailored to your business.</p><a className={styles.cta} href="#process">See how I work <span aria-hidden="true">↘</span></a></div>
         </section>
         <section className={styles.contentSection} id="specialties" aria-labelledby="specialties-heading">
           <div className={styles.sectionHeader}>
