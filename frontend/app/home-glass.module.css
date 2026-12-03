@@ -655,31 +655,31 @@
 }
 
 
-/* Process cards arrive in reading order, then settle upright.
-   Transform and opacity only: the four-column / two-column grid never shifts. */
+/* Cards glide in from the right, in reading order, rotating gently upright.
+   One continuous ease-out avoids a visible stop before the final position. */
 @media(prefers-reduced-motion:no-preference) {
+  .processSection { overflow-x:clip; }
   .processGrid .processStep {
-    --step-tilt:-8deg;
+    --step-tilt:8deg;
+    --step-travel:clamp(90px,14vw,220px);
     transform-origin:50% 85%;
   }
-  .processGrid .processStep:nth-child(even) { --step-tilt:8deg; }
+  .processGrid .processStep:nth-child(even) { --step-tilt:-8deg; }
   .processGrid[data-reveal="waiting"] .processStep {
     opacity:0;
-    transform:translate3d(0,64px,0) rotate(var(--step-tilt));
+    transform:translate3d(var(--step-travel),0,0) rotate(var(--step-tilt));
   }
   .processGrid[data-reveal="entered"] .processStep {
-    animation:processCardEnter 850ms cubic-bezier(.22,1,.36,1) both;
+    animation:processCardEnter 1150ms cubic-bezier(.16,1,.3,1) both;
     animation-delay:calc(var(--step-index,0) * 150ms);
   }
   @keyframes processCardEnter {
-    0% { opacity:0; transform:translate3d(0,64px,0) rotate(var(--step-tilt)); }
-    28% { opacity:1; }
-    65% { transform:translate3d(0,4px,0) rotate(calc(var(--step-tilt) * .22)); }
-    100% { opacity:1; transform:translate3d(0,0,0) rotate(0deg); }
+    from { opacity:0; transform:translate3d(var(--step-travel),0,0) rotate(var(--step-tilt)); }
+    to { opacity:1; transform:translate3d(0,0,0) rotate(0deg); }
   }
 }
 @media(max-width:767px) and (prefers-reduced-motion:no-preference) {
-  .processGrid .processStep { --step-tilt:-6deg; }
-  .processGrid .processStep:nth-child(even) { --step-tilt:6deg; }
+  .processGrid .processStep { --step-tilt:6deg; --step-travel:clamp(64px,23vw,120px); }
+  .processGrid .processStep:nth-child(even) { --step-tilt:-6deg; }
   .processGrid[data-reveal="entered"] .processStep { animation-delay:calc(var(--step-index,0) * 120ms); }
 }
