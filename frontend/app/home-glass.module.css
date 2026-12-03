@@ -282,14 +282,15 @@
 .faqItem h3 { margin:0; font-weight:400; }
 .faqQuestion { font-family:inherit; font-weight:400; font-size:clamp(16px,1.5vw,21px); letter-spacing:-.035em; line-height:1.35; border:0; background:transparent; padding:clamp(18px,2.1vw,30px) 0; color:inherit; display:flex; align-items:center; justify-content:space-between; text-align:left; gap:20px; width:100%; cursor:pointer; }
 .faqQuestion:focus-visible { outline:2px solid #777; outline-offset:4px; }
-.faqArrow { width:20px; height:20px; flex:none; transition:transform 350ms cubic-bezier(.22,1,.36,1); }
-.faqQuestion[aria-expanded="true"] .faqArrow { transform:rotate(180deg); }
+.faqArrow { width:20px; height:20px; flex:none; }
+.faqPlusVertical { transform-origin:10px 10px; transition:transform 350ms cubic-bezier(.22,1,.36,1),opacity 250ms ease; }
+.faqQuestion[aria-expanded="true"] .faqPlusVertical { transform:scaleY(0); opacity:0; }
 .faqAnswer { display:grid; grid-template-rows:0fr; opacity:0; visibility:hidden; transition:grid-template-rows 450ms cubic-bezier(.22,1,.36,1),opacity 300ms ease,visibility 450ms; }
 .faqAnswer[data-expanded="true"] { grid-template-rows:1fr; opacity:1; visibility:visible; }
 .faqAnswerInner { min-height:0; overflow:hidden; }
 .faqAnswer p { margin:0; padding:0 20px 24px 0; color:#777; font-size:clamp(14px,1.15vw,16px); line-height:1.6; letter-spacing:-.015em; }
 @media(max-width:767px){ .faqInner { min-height:auto; grid-template-columns:1fr; gap:32px; padding:64px 24px; } .faqIntro { position:static; } .faqIntro h2 { font-size:36px; } .faqQuestion { font-size:17px; padding:20px 0; } }
-@media(prefers-reduced-motion:reduce){ .faqArrow,.faqAnswer { transition:none; } }
+@media(prefers-reduced-motion:reduce){ .faqPlusVertical,.faqAnswer { transition:none; } }
 
 /* Natural page scrolling: only the FAQ introduction stays sticky.
    Closed questions occupy only their header height. */
