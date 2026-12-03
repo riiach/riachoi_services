@@ -22,7 +22,7 @@
   border: 0;
   background:
     radial-gradient(ellipse at 88% 5%, #ffffff 0%, rgba(255,255,255,0) 48%),
-    radial-gradient(ellipse at 48% 43%, #ffffff 0%, #fcfeff 25%, #f1f8fc 53%, #e4f1f9 78%, #d8eaf6 100%);
+    radial-gradient(ellipse at 48% 43%, #ffffff 0%, #ffffff 43%, #fcfeff 62%, #f4f9fc 76%, #e4eef5 90%, #c4d5e1 100%);
   box-shadow: 0 3px 10px rgba(126,169,194,.06);
 }
 .glass::before {
