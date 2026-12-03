@@ -194,7 +194,7 @@ function buildLogoField(shapes, center, scale, T) {
 function buildRoundedVolume(layout,inset,halfDepth,shoulder,T,withColor=false){
   const {field,n,point,gx,gy}=layout;
   const positions=[],normals=[],indices=[],colors=[],vertexMap=new Map();
-  const blue=new T.Color("#2099F5"),sky=new T.Color("#49B7FF"),cyan=new T.Color("#39D8F7"),color=new T.Color();
+  const blue=new T.Color("#0874E8"),sky=new T.Color("#259AF8"),cyan=new T.Color("#20BCEB"),color=new T.Color();
   const node=(x,y)=>{const [px,py]=point(x,y);const i=y*n+x;return {x:px,y:py,d:field[i]-inset,gx:gx[i],gy:gy[i]};};
   const intersection=(a,b)=>{const t=a.d/(a.d-b.d);return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,d:0,gx:a.gx+(b.gx-a.gx)*t,gy:a.gy+(b.gy-a.gy)*t};};
   function clip(tri){
@@ -293,8 +293,8 @@ export default function GlassLogo({src}){
         scene.environment=environment.texture;
         room.dispose();room=null;pmrem.dispose();pmrem=null;
         material=new T.MeshPhysicalMaterial({
-          color:0xffffff,metalness:0,roughness:.44,
-          transmission:.89,thickness:.38,ior:1.40,
+          color:0xffffff,metalness:0,roughness:.40,
+          transmission:.95,thickness:.38,ior:1.40,
           clearcoat:.08,clearcoatRoughness:.40,envMapIntensity:.95,
           attenuationColor:new T.Color("#ffffff"),attenuationDistance:5
         });
@@ -304,7 +304,7 @@ export default function GlassLogo({src}){
         const coreGeometry=buildRoundedVolume(layout,.085,.22,.135,T,true);
         const coreMaterial=new T.MeshStandardMaterial({
           color:0xffffff,vertexColors:true,roughness:.58,metalness:0,
-          emissive:0x1377cc,emissiveIntensity:.09
+          emissive:0x0865c8,emissiveIntensity:.065
         });
         const core=new T.Mesh(coreGeometry,coreMaterial);
         mesh.add(core);
