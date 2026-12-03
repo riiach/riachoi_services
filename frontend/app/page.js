@@ -2,7 +2,6 @@
 import { useEffect, useRef } from "react";
 import styles from "./home-glass.module.css";
 import GlassLogo from "./glass-logo";
-import AnimatedButton from "../components/ui/AnimatedButton";
 
 const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
 const cards = [
@@ -115,7 +114,7 @@ export default function Home() {
         <div className={styles.introText}>
           <h1>Thoughtful Digital Solutions.</h1>
           <p>As a computer science student, I build professional websites from initial design to secure implementation, delivering engineering solutions tailored to your business.</p>
-          <AnimatedButton text="See how I work" href="#process" />
+          <a className={styles.introLink} href="#process"><span>See how I work</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5 M4.5 3.5 H12.5 V11.5"/></svg></a>
         </div>
         </div>
       </section>
