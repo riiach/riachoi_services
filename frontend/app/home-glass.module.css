@@ -235,3 +235,36 @@
   .specialties .viewport { width: calc(100% - 36px); margin-inline: auto; }
   .specialties .caption { font-size: clamp(15px, calc(1.5vw - 1px), 19px); }
 }
+
+/* Editorial process section: large upper-left title, quiet upper-right
+   introduction, generous negative space and an aligned four-column diagram row. */
+.processSection { background:#F3F3F3; color:#151515; font-family:var(--font-inter),Inter,sans-serif; }
+.processInner { width:min(100%,1440px); min-height:100dvh; margin-inline:auto; padding:clamp(40px,7vh,100px) clamp(24px,5vw,80px) clamp(44px,8vh,100px); display:grid; grid-template-rows:1fr auto; gap:clamp(64px,12vh,160px); }
+.processHeader { display:grid; grid-template-columns: 3fr 2fr; gap:clamp(24px,4vw,64px); align-items:start; }
+.processHeader h2 { margin:0; font-size:clamp(42px,6.4vw,96px); line-height:1.02; font-weight:400; letter-spacing:-.065em; }
+.processIntroduction { padding-top:5px; max-width:260px; }
+.processIntroduction p { margin:0; font-size:clamp(14px,1.25vw,18px); line-height:1.45; letter-spacing:-.025em; }
+.processLink { display:inline-flex; align-items:center; gap:16px; margin-top:clamp(24px,5vh,64px); border:1px solid #d3d3d3; border-radius:999px; padding:4px 4px 4px 14px; text-decoration:none; font-size:13px; color:#151515; white-space:nowrap; }
+.processLink span { display:grid; place-items:center; width:27px; height:27px; border-radius:50%; background:#111; color:#fff; font-size:14px; transition:transform 240ms ease; }
+.processLink:hover span { transform:rotate(12deg); }
+.processLink:focus-visible { outline:2px solid #777; outline-offset:4px; }
+.processEyebrow { margin:0 0 20px; font-size:10px; font-weight:500; letter-spacing:.04em; }
+.processGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); list-style:none; padding:0; margin:0; }
+.processStep { border-left:1px solid #d8d8d8; min-width:0; padding:0 clamp(12px,2.1vw,30px) 20px; }
+.processNumber { display:block; font-size:11px; font-weight:500; }
+.processDiagram { width:clamp(92px,11vw,150px); height:auto; display:block; margin:clamp(26px,4vh,48px) 0 20px; color:#555; }
+.processStep h3 { margin:0 0 12px; font-size:clamp(16px,1.65vw,25px); line-height:1.18; font-weight:400; letter-spacing:-.045em; }
+.processStep p { max-width:23ch; margin:0; font-size:clamp(12px,1.03vw,15px); line-height:1.45; letter-spacing:-.015em; color:#555; }
+@media(max-width:767px) {
+  .processInner { min-height:auto; gap:64px; padding:64px 24px; }
+  .processHeader { grid-template-columns:1fr; gap:24px; }
+  .processHeader h2 { font-size:clamp(40px,10.5vw,60px); }
+  .processIntroduction { max-width:280px; padding:0; }
+  .processLink { margin-top:24px; }
+  .processGrid { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:36px; }
+  .processStep { padding:0 14px 10px; }
+  .processDiagram { margin:22px 0 14px; width:100px; max-width:100%; }
+  .processStep h3 { font-size:18px; }
+  .processStep p { font-size:13px; }
+}
+@media(prefers-reduced-motion:reduce){ .processLink span { transition:none; } }

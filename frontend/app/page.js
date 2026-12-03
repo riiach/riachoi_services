@@ -11,6 +11,49 @@ const cards = [
   { file: "cart.gif", label: "E-Commerce" },
 ];
 
+const processSteps = [
+  { title: "Clear Communication", description: "I listen to you and take the time to understand your business." },
+  { title: "Content & Layout", description: "I provide content and wireframes for your review before the design phase." },
+  { title: "Design & Refinement", description: "I incorporate your feedback and refine the design together with you." },
+  { title: "Development & Review", description: "I build and review your website with a solid foundation in architecture and security." },
+];
+
+function ProcessDiagram({ step }) {
+  return (
+    <svg className={styles.processDiagram} viewBox="0 0 128 108" fill="none" stroke="currentColor" strokeWidth=".85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {step === 0 && <>
+        <path d="M18 58 C18 13 68 13 68 58 S110 99 110 58"/>
+        <path d="M34 58 C34 31 56 31 56 58 S94 84 94 58"/>
+        <path d="M50 58 C50 44 80 44 80 58"/>
+        {[18,34,50,68,80,94,110].map(x => <circle key={x} cx={x} cy="58" r="5.2" fill="#F3F3F3"/>)}
+      </>}
+      {step === 1 && <>
+        <rect x="23" y="20" width="82" height="68" rx="1.5"/>
+        <path d="M23 32 H105 M31 26 H34 M38 26 H41 M45 26 H48"/>
+        <rect x="31" y="40" width="36" height="26" rx="1"/>
+        <path d="M31 66 L44 52 L55 60 L67 49 M75 42 H96 M75 49 H96 M75 56 H90"/>
+        <rect x="31" y="73" width="18" height="8" rx="1"/>
+        <path d="M57 75 H96 M57 80 H86"/>
+      </>}
+      {step === 2 && <>
+        <circle cx="64" cy="40" r="27"/>
+        <circle cx="48" cy="65" r="27"/>
+        <circle cx="80" cy="65" r="27"/>
+        <path d="M64 43 C51 49 45 57 48 67 C55 74 73 74 80 67 C83 57 77 49 64 43Z"/>
+        <path d="M52 60 L65 47 M50 67 L71 46 M55 72 L77 50 M62 74 L81 55 M70 73 L81 62"/>
+      </>}
+      {step === 3 && <>
+        <path d="M35 22 L64 10 L93 22 V50 C93 69 80 83 64 92 C48 83 35 69 35 50Z"/>
+        <path d="M45 29 L64 21 L83 29 V50 C83 62 75 75 64 82 C53 75 45 62 45 50Z"/>
+        <path d="M58 42 L51 50 L58 58 M70 42 L77 50 L70 58 M66 38 L62 62"/>
+        <path d="M93 53 H108 V84 H83"/>
+        <circle cx="108" cy="84" r="12" fill="#F3F3F3"/>
+        <path d="M102 84 L106 88 L114 79"/>
+      </>}
+    </svg>
+  );
+}
+
 export default function Home() {
   const track = useRef(null);
   const lastSpark = useRef({ x: -100, y: -100 });
@@ -72,8 +115,32 @@ export default function Home() {
         <div className={styles.introText}>
           <h1>Thoughtful Digital Solutions.</h1>
           <p>As a computer science student, I build professional websites from initial design to secure implementation, delivering engineering solutions tailored to your business.</p>
-          <AnimatedButton text="See how I work" href="#work" />
+          <AnimatedButton text="See how I work" href="#process" />
         </div>
+        </div>
+      </section>
+      <section id="process" className={styles.processSection} aria-labelledby="process-heading">
+        <div className={styles.processInner}>
+          <div className={styles.processHeader}>
+            <h2 id="process-heading">My professional<br />process.</h2>
+            <div className={styles.processIntroduction}>
+              <p>From understanding your business to building a secure website, I work with you at every step.</p>
+              <a className={styles.processLink} href="#work">My specialties <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <div className={styles.processBody}>
+            <p className={styles.processEyebrow}>/ PROCESS</p>
+            <ol className={styles.processGrid}>
+              {processSteps.map(({title,description},i) => (
+                <li className={styles.processStep} key={title}>
+                  <span className={styles.processNumber}>{String(i+1).padStart(3,"0")}</span>
+                  <ProcessDiagram step={i} />
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
       <section className={styles.hero} id="work" aria-labelledby="specialties-heading">
