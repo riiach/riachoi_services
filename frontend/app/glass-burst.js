@@ -274,7 +274,7 @@ export default function GlassBurst({ host, layer, tray, barrier, glowTarget, lau
       const loaded = (await assets).filter(result => result.status === "fulfilled");
       if (disposed || !loaded.length) return;
       resize();
-      const size = Math.min(85, Math.max(32, width * .10));
+      const size = Math.min(112, Math.max(42, width * .13));
       const columns = Math.max(3, Math.floor((width - 36) / (size + 5)));
       blocks = loaded.map(({ value: { image, sprite, pad, hull } }, i) => {
         const w = size * (.83 + Math.random() * .24);
