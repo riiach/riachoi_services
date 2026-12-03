@@ -661,7 +661,7 @@ export default function Home() {
         <GlassCta href={base ? "https://riachoi-services.vercel.app/portfolio" : "/portfolio"}>See My Work</GlassCta>
       </div>
       <div className={styles.viewport}>
-      <div ref={track} className={styles.cards} aria-label="Services">
+      <div ref={track} className={styles.cards} role="region" aria-label="Services" tabIndex={0}>
         {cards.map(({file,label}) => (
           <figure className={styles.item} key={file}>
             <div className={styles.glass}>

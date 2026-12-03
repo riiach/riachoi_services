@@ -592,7 +592,25 @@
   .hero { padding-inline:clamp(24px,2.5vw,60px); }
   .specialties { width:min(100%,1840px); }
   .specialties .viewport { width:100%; }
-  .specialties .cards { gap:clamp(76px,5.2vw,116px); grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .specialties .cards {
+    --desktop-card-gap:clamp(76px,5.2vw,116px);
+    display:flex;
+    gap:var(--desktop-card-gap);
+    align-items:flex-start;
+    overflow-x:auto;
+    padding:16px 0 36px;
+    scroll-snap-type:x proximity;
+    overscroll-behavior-x:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#bbb transparent;
+  }
+  /* Twice the previous square width, preserving the natural aspect ratio.
+     Horizontal overflow is intentional so the cards are not shrunk to fit. */
+  .specialties .item {
+    flex:0 0 calc((200% - 4 * var(--desktop-card-gap)) / 3);
+    scroll-snap-align:start;
+  }
+  .specialties .cards:focus-visible { outline:2px solid #777; outline-offset:4px; }
 }
 @media(prefers-reduced-motion:reduce) { .glassCtaArrow svg,.landingHeader { transition:none; } }
 
