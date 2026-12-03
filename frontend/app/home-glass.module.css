@@ -376,3 +376,11 @@
 
 @keyframes stickerStill { 0%,85% { opacity:1; } 100% { opacity:0; } }
 @media(prefers-reduced-motion:reduce) { .contactSticker { animation:stickerStill 1900ms linear forwards; } .contactSticker[data-contact-sticker="tap"] { animation:none; } }
+
+.burstHost { position:relative; isolation:isolate; }
+.burstHost .showreelViewport { position:relative; z-index:3; pointer-events:none; }
+.burstHost .showreelPlayer { pointer-events:auto; }
+.burstHost .studioStatement { position:relative; z-index:3; pointer-events:none; }
+.burstTray { height:clamp(156px,21vw,214px); }
+.burstLayer { position:absolute; z-index:2; top:0; left:0; width:100%; pointer-events:none; }
+.burstHost[data-block-grab] { cursor:grabbing; user-select:none; }
