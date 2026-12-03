@@ -418,6 +418,36 @@ export default function Home() {
   const launchBurst = useRef(null);
   const contact = useRef(null);
   const introReveal = useRef(null);
+  const processGrid = useRef(null);
+  useEffect(() => {
+    const grid = processGrid.current;
+    if (!grid || !("IntersectionObserver" in window)) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let observer;
+    const reveal = () => {
+      grid.dataset.reveal = "entered";
+      observer?.disconnect();
+    };
+    if (reduced.matches) return;
+    // Trigger the ordered sequence when the first row enters the viewport.
+    // Observe the stable grid, rather than the tilted, translated cards.
+    if (grid.getBoundingClientRect().top < window.innerHeight*.82) {
+      if (grid.getBoundingClientRect().bottom > 0) reveal();
+      return;
+    }
+    grid.dataset.reveal = "waiting";
+    observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) reveal();
+    }, {rootMargin:"0px 0px -12% 0px", threshold:0});
+    observer.observe(grid);
+    const onMotion = () => { if (reduced.matches) reveal(); };
+    reduced.addEventListener("change",onMotion);
+    return () => {
+      observer.disconnect();
+      reduced.removeEventListener("change",onMotion);
+      delete grid.dataset.reveal;
+    };
+  }, []);
   useEffect(() => {
     const el = introReveal.current;
     const firstSection = burstHost.current;
@@ -611,9 +641,9 @@ export default function Home() {
             </div>
           </div>
           <div className={styles.processBody}>
-            <ol className={styles.processGrid}>
+            <ol ref={processGrid} className={styles.processGrid}>
               {processSteps.map(({title,description},i) => (
-                <li className={styles.processStep} key={title}>
+                <li className={styles.processStep} key={title} style={{"--step-index":i}}>
                   <span className={styles.processNumber}>{String(i+1).padStart(3,"0")}</span>
                   <ProcessDiagram step={i} />
                   <h3>{title}</h3>

@@ -639,3 +639,33 @@
   .burstHost .statementHeading { font-size:16px; }
   .burstHost { --mobile-tray-height:64px; }
 }
+
+
+/* Process cards arrive in reading order, then settle upright.
+   Transform and opacity only: the four-column / two-column grid never shifts. */
+@media(prefers-reduced-motion:no-preference) {
+  .processGrid .processStep {
+    --step-tilt:-8deg;
+    transform-origin:50% 85%;
+  }
+  .processGrid .processStep:nth-child(even) { --step-tilt:8deg; }
+  .processGrid[data-reveal="waiting"] .processStep {
+    opacity:0;
+    transform:translate3d(0,64px,0) rotate(var(--step-tilt));
+  }
+  .processGrid[data-reveal="entered"] .processStep {
+    animation:processCardEnter 850ms cubic-bezier(.22,1,.36,1) both;
+    animation-delay:calc(var(--step-index,0) * 150ms);
+  }
+  @keyframes processCardEnter {
+    0% { opacity:0; transform:translate3d(0,64px,0) rotate(var(--step-tilt)); }
+    28% { opacity:1; }
+    65% { transform:translate3d(0,4px,0) rotate(calc(var(--step-tilt) * .22)); }
+    100% { opacity:1; transform:translate3d(0,0,0) rotate(0deg); }
+  }
+}
+@media(max-width:767px) and (prefers-reduced-motion:no-preference) {
+  .processGrid .processStep { --step-tilt:-6deg; }
+  .processGrid .processStep:nth-child(even) { --step-tilt:6deg; }
+  .processGrid[data-reveal="entered"] .processStep { animation-delay:calc(var(--step-index,0) * 120ms); }
+}
