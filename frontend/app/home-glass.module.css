@@ -123,3 +123,26 @@
     font-size: 14px;
   }
 }
+
+/* Independent glass surface: the GIF and caption never resize. */
+.glass { overflow: visible; }
+.glass img { border-radius: inherit; }
+.glass::after {
+  background:
+    linear-gradient(110deg, rgba(255,165,190,.16), rgba(255,225,155,.10) 22%, transparent 40%, transparent 65%, rgba(150,220,255,.12) 85%, rgba(195,165,255,.18)),
+    linear-gradient(90deg, rgba(255,255,255,.12), transparent 6%, transparent 94%, rgba(255,255,255,.12));
+  transform: scale(var(--glass-scale, 1));
+  transition: transform 420ms cubic-bezier(.2,.8,.2,1), filter 420ms ease;
+  filter: saturate(var(--glass-saturation, 1));
+}
+.glass::before {
+  transform: scale(var(--glass-scale, 1));
+  transition: transform 420ms cubic-bezier(.2,.8,.2,1);
+}
+@media (max-width: 767px) {
+  .cards { padding-block: 16px 28px; }
+  .item[data-gliding="true"] { --glass-scale: 1.045; --glass-saturation: 1.65; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass::before, .glass::after { transition: none; transform: none; }
+}
