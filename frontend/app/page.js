@@ -71,17 +71,19 @@ function FrequentlyAskedQuestions() {
   useEffect(() => {
     const el = section.current, inner = panel.current;
     if (!el || !inner) return;
-    const list = inner.querySelector("."+styles.faqList);
-    const questions = Array.from(list.querySelectorAll("button"));
-    const answers = Array.from(list.querySelectorAll("."+styles.faqAnswerInner));
+    const rows = Array.from(inner.querySelectorAll("."+styles.faqItem));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0, previous = -2, pinTop = 0, step = 200, delay = 40;
+    let frame = 0, previous = -2;
     const update = () => {
       frame = 0;
       if (reduced.matches) return;
-      const distance = pinTop - el.getBoundingClientRect().top;
-      // No automatic expansion until the entire panel has reached its pin.
-      const index = distance < delay ? -1 : Math.min(faqItems.length - 1, Math.floor((distance-delay)/step));
+      const trigger = window.innerHeight * .56;
+      let index = -1;
+      for (let i=0;i<rows.length;i++) {
+        if (rows[i].getBoundingClientRect().top <= trigger) index=i;
+      }
+      // Each row has a reserved scroll interval. Opening the answer
+      // does not move the next row or alter its activation point.
       if (index !== previous) {
         previous = index;
         setOpenIndex(index);
@@ -89,30 +91,23 @@ function FrequentlyAskedQuestions() {
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const measure = () => {
+      previous=-2;
       if (reduced.matches) {
-        el.style.removeProperty("--faq-travel");
-        el.style.removeProperty("--faq-pin-top");
-        list.style.removeProperty("min-height");
-        previous = -2;
+        rows.forEach(row=>row.style.removeProperty("--faq-row-height"));
         return;
       }
-      // Reserve the tallest answer's space so opening a row never changes
-      // the pin distance or causes the page to jump.
-      const collapsedHeight = 1 + questions.reduce((sum,b) => sum+b.getBoundingClientRect().height+1,0);
-      const answerHeight = Math.max(0,...answers.map(a => a.scrollHeight));
-      list.style.minHeight = Math.ceil(collapsedHeight+answerHeight)+"px";
-      const vh = window.innerHeight;
-      pinTop = Math.min(0, vh - inner.getBoundingClientRect().height);
-      step = Math.round(Math.max(180,Math.min(300,vh*.32)));
-      delay = Math.round(Math.max(32,vh*.06));
-      el.style.setProperty("--faq-pin-top",pinTop+"px");
-      // One scroll interval per answer, including the final answer before release.
-      el.style.setProperty("--faq-travel",(delay+step*faqItems.length)+"px");
+      const interval = Math.max(180, Math.min(320, window.innerHeight*.36));
+      rows.forEach(row=>{
+        const button = row.querySelector("button");
+        const answer = row.querySelector("."+styles.faqAnswerInner);
+        const content = answer.querySelector("p");
+        const height = Math.max(interval, button.getBoundingClientRect().height + content.getBoundingClientRect().height + 32);
+        row.style.setProperty("--faq-row-height", Math.ceil(height)+"px");
+      });
       schedule();
     };
     const observer = new ResizeObserver(measure);
-    observer.observe(inner);
-    questions.forEach(q=>observer.observe(q));
+    rows.forEach(row=>{observer.observe(row.querySelector("button"));observer.observe(row.querySelector("p"));});
     measure();
     window.addEventListener("scroll",schedule,{passive:true});
     window.addEventListener("resize",measure);
@@ -123,9 +118,7 @@ function FrequentlyAskedQuestions() {
       window.removeEventListener("resize",measure);
       reduced.removeEventListener("change",measure);
       cancelAnimationFrame(frame);
-      list.style.removeProperty("min-height");
-      el.style.removeProperty("--faq-travel");
-      el.style.removeProperty("--faq-pin-top");
+      rows.forEach(row=>row.style.removeProperty("--faq-row-height"));
     };
   }, []);
 

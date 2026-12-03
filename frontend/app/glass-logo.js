@@ -126,13 +126,86 @@ function smoothNormals(geometry,T){
   n.needsUpdate=true;
 }
 
+// Build object-space material maps from the original logo silhouette.
+ // The geometry itself is unchanged: a blue/cyan frosted core fades into
+ // a clearer resin perimeter, including the inner cutouts and back face.
+function resinMaps(image, geometry, T) {
+  const source = document.createElement("canvas");
+  const scale = 384 / Math.max(image.naturalWidth,image.naturalHeight);
+  const w = source.width = Math.max(1,Math.round(image.naturalWidth*scale));
+  const h = source.height = Math.max(1,Math.round(image.naturalHeight*scale));
+  const ctx = source.getContext("2d",{willReadFrequently:true});
+  ctx.drawImage(image,0,0,w,h);
+  const pixels = ctx.getImageData(0,0,w,h).data;
+  let x0=w,y0=h,x1=0,y1=0;
+  const mask=new Uint8Array(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=y*w+x,k=i*4;
+    if(pixels[k+3]>110&&(pixels[k]+pixels[k+1]+pixels[k+2])/3<175){
+      mask[i]=1;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+    }
+  }
+  const n=512,distance=new Float32Array(n*n);
+  const pad=5, width=x1-x0+1,height=y1-y0+1;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const sx=Math.floor(x0-pad+(x+.5)/n*(width+pad*2));
+    const sy=Math.floor(y1+1+pad-(y+.5)/n*(height+pad*2));
+    distance[y*n+x]=sx>=0&&sx<w&&sy>=0&&sy<h&&mask[sy*w+sx]?1e5:0;
+  }
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const i=y*n+x;
+    if(x>0)distance[i]=Math.min(distance[i],distance[i-1]+1);
+    if(y>0)distance[i]=Math.min(distance[i],distance[i-n]+1);
+    if(x>0&&y>0)distance[i]=Math.min(distance[i],distance[i-n-1]+1.414);
+    if(x<n-1&&y>0)distance[i]=Math.min(distance[i],distance[i-n+1]+1.414);
+  }
+  for(let y=n-1;y>=0;y--)for(let x=n-1;x>=0;x--){
+    const i=y*n+x;
+    if(x<n-1)distance[i]=Math.min(distance[i],distance[i+1]+1);
+    if(y<n-1)distance[i]=Math.min(distance[i],distance[i+n]+1);
+    if(x<n-1&&y<n-1)distance[i]=Math.min(distance[i],distance[i+n+1]+1.414);
+    if(x>0&&y<n-1)distance[i]=Math.min(distance[i],distance[i+n-1]+1.414);
+  }
+  const peak=distance.reduce((a,b)=>Math.max(a,b),0);
+  const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+  const color=new Uint8Array(n*n*4), properties=new Uint8Array(n*n*4);
+  const blue=new T.Color("#2595ef"), cyan=new T.Color("#75e9f4"), mist=new T.Color("#c2d8fa"), resin=new T.Color("#f1faff"), c=new T.Color();
+  const gaussian=(u,v,x,y,r)=>Math.exp(-((u-x)**2+(v-y)**2)/r);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const i=y*n+x,k=i*4,u=x/(n-1),v=y/(n-1);
+    const core=smooth(.08,.65,distance[i]/Math.max(1,peak));
+    const noise=((Math.sin(x*127.1+y*311.7)*43758.5453)%1+1)%1-.5;
+    c.copy(mist).lerp(blue,gaussian(u,v,.36,.55,.095)*.97).lerp(cyan,gaussian(u,v,.38,.13,.055)*.9).lerp(resin,1-core);
+    c.multiplyScalar(1+noise*.025).convertLinearToSRGB();
+    color[k]=Math.round(Math.min(1,c.r)*255);color[k+1]=Math.round(Math.min(1,c.g)*255);color[k+2]=Math.round(Math.min(1,c.b)*255);color[k+3]=255;
+    // R = transmission map, G = roughness map, B unused.
+    properties[k]=Math.round(255*(1-.57*core));
+    properties[k+1]=Math.round(255*Math.max(.09,Math.min(1,.12+.46*core+noise*.04)));
+    properties[k+2]=255;properties[k+3]=255;
+  }
+  geometry.computeBoundingBox();
+  const box=geometry.boundingBox,p=geometry.getAttribute("position"),uv=new Float32Array(p.count*2);
+  for(let i=0;i<p.count;i++){
+    uv[i*2]=(p.getX(i)-box.min.x)/Math.max(.0001,box.max.x-box.min.x);
+    uv[i*2+1]=(p.getY(i)-box.min.y)/Math.max(.0001,box.max.y-box.min.y);
+  }
+  geometry.setAttribute("uv",new T.BufferAttribute(uv,2));
+  const texture=(data,isColor)=>{
+    const tex=new T.DataTexture(data,n,n,T.RGBAFormat);
+    if(isColor)tex.colorSpace=T.SRGBColorSpace;
+    tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;
+    return tex;
+  };
+  return {color:texture(color,true),properties:texture(properties,false)};
+}
+
 export default function GlassLogo({src}){
   const host=useRef(null);
   const [ready,setReady]=useState(false);
   useEffect(()=>{
     const el=host.current;
     if(!el)return;
-    let cancelled=false,renderer,environment,geometry,material,room,pmrem,resizeObserver,intersection,frame=0,visible=true;
+    let cancelled=false,renderer,environment,geometry,material,maps,room,pmrem,resizeObserver,intersection,frame=0,visible=true;
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
     let mesh,scene,camera;
     async function setup(){
@@ -163,7 +236,13 @@ export default function GlassLogo({src}){
         environment=pmrem.fromScene(room,.05);
         scene.environment=environment.texture;
         room.dispose();room=null;pmrem.dispose();pmrem=null;
-        material=new T.MeshPhysicalMaterial({color:0x191919,metalness:0,roughness:.15,transmission:.55,thickness:.45,ior:1.48,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:1.25,attenuationColor:new T.Color(0x242424),attenuationDistance:.85});
+        maps=resinMaps(img,geometry,T);
+        material=new T.MeshPhysicalMaterial({
+          color:0xffffff,map:maps.color,metalness:0,roughness:1,roughnessMap:maps.properties,
+          transmission:1,transmissionMap:maps.properties,thickness:.42,ior:1.46,
+          clearcoat:.42,clearcoatRoughness:.23,envMapIntensity:1.1,
+          attenuationColor:new T.Color("#d9efff"),attenuationDistance:3.5
+        });
         mesh=new T.Mesh(geometry,material);
         mesh.rotation.set(-.12,-.40,.025);
         scene.add(mesh);
@@ -204,7 +283,7 @@ export default function GlassLogo({src}){
       }catch(error){if(!cancelled)console.warn("Glass logo fallback",error);}
     }
     setup();
-    return()=>{cancelled=true;cancelAnimationFrame(frame);resizeObserver?.disconnect();intersection?.disconnect();geometry?.dispose();material?.dispose();environment?.dispose();room?.dispose();pmrem?.dispose();renderer?.domElement.remove();renderer?.dispose();};
+    return()=>{cancelled=true;cancelAnimationFrame(frame);resizeObserver?.disconnect();intersection?.disconnect();geometry?.dispose();material?.dispose();maps?.color.dispose();maps?.properties.dispose();environment?.dispose();room?.dispose();pmrem?.dispose();renderer?.domElement.remove();renderer?.dispose();};
   },[src]);
   return <div className={styles.logoStage} ref={host} role="img" aria-label="Floating glass Ria Choi logo">
     {!ready&&<img className={styles.logoFallback} src={src} alt="" draggable={false}/>}

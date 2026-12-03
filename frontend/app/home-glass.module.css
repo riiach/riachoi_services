@@ -292,21 +292,19 @@
 @media(max-width:767px){ .faqInner { min-height:auto; grid-template-columns:1fr; gap:32px; padding:64px 24px; } .faqIntro { position:static; } .faqIntro h2 { font-size:36px; } .faqQuestion { font-size:17px; padding:20px 0; } }
 @media(prefers-reduced-motion:reduce){ .faqArrow,.faqAnswer { transition:none; } }
 
-/* Native sticky pin, with a separate scroll runway for all seven FAQ steps. */
+/* Natural page scrolling: only the FAQ introduction stays sticky.
+   Each question owns its scroll interval rather than pinning the whole panel. */
 .canvas { overflow:visible; overflow-x:clip; }
-.faqSection { position:relative; }
-.faqSection::after { content:""; display:block; height:var(--faq-travel,0px); pointer-events:none; }
-.faqInner { position:sticky; top:var(--faq-pin-top,0px); min-height:100svh; align-content:center; padding-block:clamp(32px,7vh,88px); }
-.faqIntro { position:static; }
+.faqInner { position:relative; min-height:auto; align-items:start; padding-block:clamp(64px,12vh,144px); }
+.faqIntro { position:sticky; top:clamp(48px,12vh,120px); }
+.faqItem { min-height:var(--faq-row-height,clamp(180px,36vh,320px)); }
 .faqQuestion { padding-block:clamp(15px,2.4vh,24px); }
 @media(max-width:767px) {
-  .faqInner { min-height:100svh; gap:24px; padding:32px 24px; }
+  .faqInner { gap:32px; padding:64px 24px; }
+  .faqIntro { position:static; }
   .faqIntro h2 { font-size:clamp(28px,7.6vw,36px); }
   .faqIntro p { margin-top:10px; font-size:14px; }
-  .faqQuestion { padding-block:12px; font-size:16px; gap:12px; }
-  .faqAnswer p { padding-bottom:16px; font-size:14px; line-height:1.45; }
+  .faqQuestion { padding-block:16px; font-size:16px; gap:12px; }
+  .faqAnswer p { padding-bottom:20px; font-size:14px; line-height:1.5; }
 }
-@media(prefers-reduced-motion:reduce) {
-  .faqSection::after { display:none; }
-  .faqInner { position:static; min-height:auto; }
-}
+@media(prefers-reduced-motion:reduce) { .faqItem { min-height:0; } }
