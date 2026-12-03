@@ -360,11 +360,23 @@ export default function GlassLogo({src}){
         scene.environment=environment.texture;
         room.dispose();room=null;pmrem.dispose();pmrem=null;
         material=new T.MeshPhysicalMaterial({
-          color:0xffffff,metalness:0,roughness:.40,
-          transmission:.95,thickness:.38,ior:1.40,
-          clearcoat:.08,clearcoatRoughness:.40,envMapIntensity:.95,
+          color:0xffffff,metalness:0,roughness:.32,
+          transmission:.98,thickness:.32,ior:1.37,
+          clearcoat:.07,clearcoatRoughness:.32,envMapIntensity:.95,
           attenuationColor:new T.Color("#ffffff"),attenuationDistance:5
         });
+        // Concentrate the white frost at grazing angles to keep the core clear head-on.
+        material.onBeforeCompile = shader => {
+          shader.fragmentShader = shader.fragmentShader.replace(
+            "#include <opaque_fragment>",
+            `
+              float resinAngle = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
+              float whiteFrost = 0.06 + 0.32 * pow(1.0 - resinAngle, 1.7);
+              outgoingLight = mix(outgoingLight, vec3(1.45), whiteFrost);
+              #include <opaque_fragment>
+            `
+          );
+        };
         mesh=new T.Group();
         const shell=new T.Mesh(geometry,material);
         mesh.add(shell);
