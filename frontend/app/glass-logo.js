@@ -261,7 +261,7 @@ function meadowPattern(x, y, z, target) {
     + .27*meadowNoise(x*10.5 + 12.1, y*10.5 + 1.4, z*10.5 + 4.5);
 }
 
-function createGrass(samples, center, growth, T) {
+function createGrass(samples, center, growth, wind, T) {
   const roots = [], directions = [], seeds = [], patterns = [];
   const pattern = [0, 0];
   for (let i = 0; i < samples.length; i += 6) {
@@ -287,13 +287,17 @@ function createGrass(samples, center, growth, T) {
     side: T.DoubleSide,
     uniforms: {
       growth,
+      windPhase: wind.phase,
+      windAmount: wind.amount,
+      dragBend: wind.bend,
       origin: { value: center }
     },
     vertexShader: `
       attribute vec3 root, direction;
       attribute float seed;
       attribute vec2 pattern;
-      uniform float growth;
+      uniform float growth, windPhase, windAmount;
+      uniform vec2 dragBend;
       uniform vec3 origin;
       varying vec3 tint;
       void main() {
@@ -302,7 +306,11 @@ function createGrass(samples, center, growth, T) {
         float arrival = min(.75, distanceFromTap*.22) + seed*.055;
         float grow = smoothstep(arrival, arrival + .19, growth);
         vec3 n = normalize(direction);
-        vec3 drift = vec3(.34 + .12*sin(root.y*4.0), .54, .12*cos(root.x*4.0));
+        float gust = sin(windPhase - root.x*3.6 + root.y*2.4 + root.z*2.0);
+        float flutter = sin(windPhase*1.95 + dot(root, vec3(7.0, -5.0, 6.0)) + seed*3.1);
+        vec3 sway = vec3(.76*gust + .24*flutter, .33*flutter, .42*gust) * windAmount;
+        vec3 drag = vec3(dragBend.x, dragBend.y, .5*root.x*dragBend.x);
+        vec3 drift = vec3(.28, .42, .12*cos(root.x*4.0)) + sway + drag;
         vec3 bend = drift - n*dot(drift,n);
         vec3 axis = normalize(mat3(modelViewMatrix)*n);
         vec4 base = modelViewMatrix*vec4(root - n*.004, 1.);
@@ -465,7 +473,15 @@ export default function GlassLogo({src}){
         resizeObserver=new ResizeObserver(resize);resizeObserver.observe(el);
         intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;});intersection.observe(el);
         let last = 0, elapsed = 0, spinTime = 0, growthStarted = 0;
-        let pointerId = null, previousX = 0, turn = 0;
+        let pointerId = null, previousX = 0, previousY = 0, turn = 0;
+        const dragTravel = new T.Vector2();
+        const dragSpeed = new T.Vector2();
+        const bendSpeed = new T.Vector2();
+        const wind = {
+          phase: { value: 0 },
+          amount: { value: 0 },
+          bend: { value: new T.Vector2() }
+        };
         const ray = new T.Raycaster(), cursor = new T.Vector2();
         const growth = { value: 0 };
         let planted = false;
@@ -481,7 +497,7 @@ export default function GlassLogo({src}){
           if (!hit) return false;
           const center = shell.worldToLocal(hit.point);
           const samples = sampleGrassSurface(shell, MeshSurfaceSampler, T);
-          const grass = createGrass(samples, center, growth, T);
+          const grass = createGrass(samples, center, growth, wind, T);
           const ground = createMeadowGround(geometry, center, growth, T);
           growthStarted = performance.now();
           planted = true;
@@ -508,14 +524,20 @@ export default function GlassLogo({src}){
           if (!hitLogo(...pointerPosition(event))) return;
           pointerId = event.pointerId;
           previousX = event.clientX;
+          previousY = event.clientY;
           el.setPointerCapture(pointerId);
           window.addEventListener("wheel", preventDragScroll, { passive: false, capture: true });
           el.style.cursor = "grabbing";
         };
         const movePointer = event => {
           if (event.pointerId === pointerId) {
-            turn += (event.clientX - previousX) * 2 * Math.PI / el.clientWidth;
+            const scale = 2 * Math.PI / el.clientWidth;
+            const dx = (event.clientX - previousX) * scale;
+            turn += dx;
+            dragTravel.x += dx;
+            dragTravel.y -= (event.clientY - previousY) * scale;
             previousX = event.clientX;
+            previousY = event.clientY;
           } else if (event.pointerType === "mouse" && !event.buttons) {
             plantAtPointer(event);
           }
@@ -557,11 +579,41 @@ export default function GlassLogo({src}){
           el.style.removeProperty("touch-action");
           el.style.removeProperty("cursor");
         };
+        function updateWind(dt) {
+          const bend = wind.bend.value;
+          if (reduced.matches) {
+            wind.amount.value = 0;
+            bend.set(0, 0);
+            bendSpeed.set(0, 0);
+            dragSpeed.set(0, 0);
+            dragTravel.set(0, 0);
+            return;
+          }
+          if (!dt) return;
+
+          // Smooth pointer velocity, then let the fibers lag behind and
+          // rebound with a damped spring. A stopped pointer contributes zero.
+          const response = 1 - Math.exp(-24 * dt);
+          dragSpeed.x += (T.MathUtils.clamp(dragTravel.x / dt, -16, 16) - dragSpeed.x) * response;
+          dragSpeed.y += (T.MathUtils.clamp(dragTravel.y / dt, -16, 16) - dragSpeed.y) * response;
+          dragTravel.set(0, 0);
+          const energy = Math.min(1, dragSpeed.length() / 12);
+          const steps = Math.ceil(dt * 120);
+          const step = dt / steps;
+          for (let i = 0; i < steps; i++) {
+            bendSpeed.x += (-160 * (.12*dragSpeed.x + bend.x) - 12*bendSpeed.x) * step;
+            bendSpeed.y += (-160 * (.12*dragSpeed.y + bend.y) - 12*bendSpeed.y) * step;
+            bend.addScaledVector(bendSpeed, step);
+          }
+          wind.phase.value += (2.6 + 11*energy) * dt;
+          wind.amount.value = .95 + .7*energy;
+        }
         function tick(now){
           if(cancelled)return;
           frame=requestAnimationFrame(tick);
           const dt=last?Math.min((now-last)/1000,.05):0;last=now;
           if(!visible)return;
+          if (planted) updateWind(dt);
           if (!reduced.matches) {
             elapsed += dt;
             if (pointerId === null) spinTime += dt;
