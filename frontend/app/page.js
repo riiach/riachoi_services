@@ -284,21 +284,18 @@ export default function Home() {
     if (!el || !firstSection) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const statement = firstSection.querySelector("#studio-statement-heading");
-    // Measure the actual end of the first section, including its block tray.
-    // The next section's negative overlap must never advance the trigger.
-    const ready = () => {
-      const vh = window.innerHeight;
-      const firstEndVisible = firstSection.getBoundingClientRect().bottom <= vh*.8;
-      const flipComplete = !statement || statement.getBoundingClientRect().top <= vh*.33;
-      return firstEndVisible && flipComplete;
-    };
+    // Scroll is the only animation clock. Begin after the real first
+    // section's bottom is visible and its statement has finished flipping.
+    // Both inputs are stable layout measurements, not the moving surface.
     let frame = 0;
-    // Re-evaluate both scroll directions against the unchanged first section.
-    // Returning above the trigger restores the full first-section surface.
     const update = () => {
       frame = 0;
-      const next = reduced.matches || ready() ? "entered" : "waiting";
-      if (el.dataset.reveal !== next) el.dataset.reveal = next;
+      const vh = window.innerHeight;
+      const overlap = Math.max(0,-parseFloat(getComputedStyle(el).marginTop)||0);
+      const pastEnd = vh*.8-firstSection.getBoundingClientRect().bottom;
+      const pastFlip = statement ? vh*.33-statement.getBoundingClientRect().top : pastEnd;
+      const travel = reduced.matches ? 0 : Math.max(0,Math.min(overlap,Math.min(pastEnd,pastFlip)));
+      el.style.setProperty("--intro-lift",travel+"px");
     };
     const schedule = () => { if (!frame) frame=requestAnimationFrame(update); };
     update();
@@ -310,7 +307,7 @@ export default function Home() {
       window.removeEventListener("scroll",schedule);
       window.removeEventListener("resize",schedule);
       reduced.removeEventListener("change",schedule);
-      delete el.dataset.reveal;
+      el.style.removeProperty("--intro-lift");
     };
   }, []);
   useEffect(() => {

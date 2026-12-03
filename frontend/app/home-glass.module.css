@@ -405,8 +405,6 @@
 .introSurface { position:relative; width:100%; background:#fff; box-shadow:0 -8px 24px -16px rgba(0,0,0,.045),0 -24px 60px -34px rgba(0,0,0,.09); }
 @media(prefers-reduced-motion:no-preference) {
   .introReveal { margin-top:calc(-1 * var(--intro-overlap)); }
-  .introReveal .introSurface { transform:translate3d(0,var(--intro-overlap),0); }
-  .introReveal[data-reveal] .introSurface { transition:transform 850ms cubic-bezier(.22,1,.36,1); }
-  .introReveal[data-reveal="entered"] .introSurface { transform:translate3d(0,0,0); }
+  .introReveal .introSurface { transform:translate3d(0,calc(var(--intro-overlap) - var(--intro-lift,0px)),0); transition:none; }
   .introReveal:has(:focus-visible) .introSurface { transform:none; }
 }
