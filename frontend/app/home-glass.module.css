@@ -248,7 +248,7 @@
 .processGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(10px,1.4vw,22px); list-style:none; padding:0; margin:0; align-items:stretch; }
 .processStep { background:#F3F3F3; border:0; border-radius:0; min-width:0; padding:clamp(18px,2.1vw,30px); }
 .processNumber { display:block; font-size:11px; font-weight:500; }
-.processDiagram { width:100%; max-width:210px; aspect-ratio:1; height:auto; object-fit:contain; display:block; margin:clamp(20px,3vh,36px) auto 20px; }
+.processDiagram { width:clamp(72px,8.5vw,120px); max-width:100%; aspect-ratio:1; height:auto; object-fit:contain; object-position:left bottom; display:block; margin:clamp(24px,4vh,44px) 0 6px; }
 .processStep h3 { margin:0 0 12px; font-size:clamp(16px,1.65vw,25px); line-height:1.18; font-weight:400; letter-spacing:-.045em; }
 .processStep p { max-width:23ch; margin:0; font-size:clamp(12px,1.03vw,15px); line-height:1.45; letter-spacing:-.015em; color:#555; }
 @media(max-width:767px) {
@@ -259,7 +259,7 @@
   .processLink { margin-top:24px; }
   .processGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
   .processStep { padding:18px 14px; }
-  .processDiagram { margin:18px auto 14px; width:100%; max-width:150px; }
+  .processDiagram { margin:22px 0 5px; width:clamp(64px,19vw,96px); max-width:100%; }
   .processStep h3 { font-size:18px; }
   .processStep p { font-size:13px; }
 }
