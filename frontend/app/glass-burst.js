@@ -46,14 +46,14 @@ function neonSprite(image) {
   const channels = [red,green,blue].map(value => value / (weight || 1));
   const low = Math.min(...channels), range = Math.max(1,Math.max(...channels)-low);
   const rgb = channels.map(value => Math.round(28+227*(value-low)/range)).join(",");
-  const pad = Math.ceil(Math.max(w,h)*.55);
+  const pad = Math.ceil(Math.max(w,h)*.95);
   const sprite = document.createElement("canvas");
   sprite.width = w+2*pad;
   sprite.height = h+2*pad;
   const glow = sprite.getContext("2d");
   // Draw only the shadows here so translucent edge pixels don't accumulate.
   glow.shadowOffsetX = sprite.width;
-  for (const [blur,alpha] of [[.32,.22],[.19,.36],[.095,.48]]) {
+  for (const [blur,alpha] of [[.66,.26],[.41,.30],[.22,.32],[.095,.30]]) {
     glow.shadowBlur = w*blur;
     glow.shadowColor = "rgba("+rgb+","+alpha+")";
     glow.drawImage(face,pad-sprite.width,pad);
@@ -129,7 +129,7 @@ export default function GlassBurst({ host, layer, tray, barrier, launch, base })
     const { world } = engine;
 
     function draw() {
-      context.clearRect(0, 0, width, floor + 40);
+      context.clearRect(0, 0, width, floor + 88);
       for (const { body, sprite, padding, w, h, center } of blocks) {
         context.save();
         context.translate(body.position.x, body.position.y);
@@ -206,8 +206,8 @@ export default function GlassBurst({ host, layer, tray, barrier, launch, base })
       liveFloor = nextFloor;
       followSurface();
       canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round((floor + 40) * ratio);
-      canvas.style.height = `${floor + 40}px`;
+      canvas.height = Math.round((floor + 88) * ratio);
+      canvas.style.height = `${floor + 88}px`;
       context.scale(ratio, ratio);
       if (blocks.length) wake();
     }
