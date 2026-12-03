@@ -234,6 +234,7 @@ export default function GlassLogo({src}){
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
     let mesh,scene,camera;
     const inclusions=[];
+    let removeInteraction=()=>{};
     async function setup(){
       try{
         const T=await import("three");
@@ -296,34 +297,84 @@ export default function GlassLogo({src}){
         resize();setReady(true);
         resizeObserver=new ResizeObserver(resize);resizeObserver.observe(el);
         intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;});intersection.observe(el);
-        let last=0,elapsed=0,wasReduced=false;
+        let last=0,elapsed=0,yaw=-.40,pitch=-.12,targetYaw=yaw,targetPitch=pitch;
+        let pointer=null,startX=0,startY=0,lastX=0,lastY=0,dragged=false,holdUntil=0;
+        const clampPitch=value=>Math.max(-Math.PI/2+.08,Math.min(Math.PI/2-.08,value));
+        const interact=()=>{holdUntil=performance.now()+1000;};
+        const turn=(dx,dy)=>{
+          targetYaw+=dx*.009;
+          targetPitch=clampPitch(targetPitch+dy*.009);
+          interact();
+        };
+        const down=e=>{
+          if(pointer!==null||!e.isPrimary||(e.pointerType==="mouse"&&e.button!==0))return;
+          pointer=e.pointerId;startX=lastX=e.clientX;startY=lastY=e.clientY;dragged=false;
+          el.setPointerCapture(e.pointerId);
+          el.dataset.dragging="true";
+          interact();
+        };
+        const move=e=>{
+          if(e.pointerId!==pointer)return;
+          if(!dragged&&Math.hypot(e.clientX-startX,e.clientY-startY)<5)return;
+          dragged=true;
+          turn(e.clientX-lastX,e.clientY-lastY);
+          lastX=e.clientX;lastY=e.clientY;
+        };
+        const finish=(e,allowTap)=>{
+          if(e.pointerId!==pointer)return;
+          pointer=null;delete el.dataset.dragging;
+          if(el.hasPointerCapture(e.pointerId))el.releasePointerCapture(e.pointerId);
+          if(allowTap&&!dragged)targetYaw-=Math.PI/4;
+          interact();
+        };
+        const up=e=>finish(e,true),cancel=e=>finish(e,false);
+        const keydown=e=>{
+          const keys={ArrowLeft:[-40,0],ArrowRight:[40,0],ArrowUp:[0,-30],ArrowDown:[0,30]};
+          if(Object.hasOwn(keys,e.key)){e.preventDefault();turn(...keys[e.key]);}
+          else if(e.key==="Enter"||e.key===" "){e.preventDefault();targetYaw-=Math.PI/4;interact();}
+        };
+        el.addEventListener("pointerdown",down);
+        el.addEventListener("pointermove",move);
+        el.addEventListener("pointerup",up);
+        el.addEventListener("pointercancel",cancel);
+        el.addEventListener("lostpointercapture",cancel);
+        el.addEventListener("keydown",keydown);
+        removeInteraction=()=>{
+          el.removeEventListener("pointerdown",down);el.removeEventListener("pointermove",move);
+          el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",cancel);
+          el.removeEventListener("lostpointercapture",cancel);el.removeEventListener("keydown",keydown);
+          delete el.dataset.dragging;
+        };
         function tick(now){
           if(cancelled)return;
           frame=requestAnimationFrame(tick);
           const dt=last?Math.min((now-last)/1000,.05):0;last=now;
           if(!visible)return;
-          if(reduced.matches){
-            if(!wasReduced){
-              mesh.position.y=0;mesh.rotation.set(-.12,-.40,.025);
-              renderer.render(scene,camera);
+          const manual=pointer!==null||now<holdUntil;
+          if(!reduced.matches){
+            elapsed+=dt;
+            if(!manual){
+              targetYaw-=dt*2*Math.PI/16;
+              const restingPitch=-.12+.055*Math.sin(elapsed*2*Math.PI/7);
+              targetPitch+=(restingPitch-targetPitch)*(1-Math.exp(-dt*2.5));
             }
-            wasReduced=true;return;
           }
-          wasReduced=false;
-          elapsed+=dt;
-          mesh.position.y=.13*Math.sin(elapsed*2*Math.PI/4.8);
-          mesh.rotation.y=-.40-elapsed*2*Math.PI/16;
-          mesh.rotation.x=-.12+.055*Math.sin(elapsed*2*Math.PI/7);
-          mesh.rotation.z=.025+.025*Math.sin(elapsed*2*Math.PI/6);
+          const blend=reduced.matches?1:1-Math.exp(-dt*(manual?19:12));
+          yaw+=(targetYaw-yaw)*blend;
+          pitch+=(targetPitch-pitch)*blend;
+          mesh.position.y=reduced.matches?0:.13*Math.sin(elapsed*2*Math.PI/4.8);
+          mesh.rotation.y=yaw;
+          mesh.rotation.x=pitch;
+          mesh.rotation.z=reduced.matches?.025:.025+.025*Math.sin(elapsed*2*Math.PI/6);
           renderer.render(scene,camera);
         }
         frame=requestAnimationFrame(tick);
       }catch(error){if(!cancelled)console.warn("Glass logo fallback",error);}
     }
     setup();
-    return()=>{cancelled=true;cancelAnimationFrame(frame);resizeObserver?.disconnect();intersection?.disconnect();geometry?.dispose();material?.dispose();inclusions.forEach(ball=>{ball.geometry.dispose();ball.material.dispose();});environment?.dispose();room?.dispose();pmrem?.dispose();renderer?.domElement.remove();renderer?.dispose();};
+    return()=>{cancelled=true;cancelAnimationFrame(frame);removeInteraction();resizeObserver?.disconnect();intersection?.disconnect();geometry?.dispose();material?.dispose();inclusions.forEach(ball=>{ball.geometry.dispose();ball.material.dispose();});environment?.dispose();room?.dispose();pmrem?.dispose();renderer?.domElement.remove();renderer?.dispose();};
   },[src]);
-  return <div className={styles.logoStage} ref={host} role="img" aria-label="Floating glass Ria Choi logo">
+  return <div className={styles.logoStage} ref={host} role={ready?"button":"img"} tabIndex={ready?0:undefined} data-ready={ready?"true":"false"} aria-label={ready?"Rotate the glass Ria Choi logo. Drag or use arrow keys.":"Floating glass Ria Choi logo"}>
     {!ready&&<img className={styles.logoFallback} src={src} alt="" draggable={false}/>}
   </div>;
 }

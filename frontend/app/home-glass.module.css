@@ -315,3 +315,12 @@
 .faqAnswer[data-expanded="false"] { grid-template-rows:0fr; opacity:0; visibility:hidden; }
 .faqAnswerInner { min-height:0; min-width:0; overflow:hidden; }
 @media(max-width:767px) { .faqInner { padding-bottom:clamp(80px,16vh,140px); } }
+
+/* Interactive logo: preserve vertical page scrolling on touch screens. */
+.logoStage[data-ready="true"] { cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+.logoStage[data-dragging="true"] { cursor:grabbing; }
+.logoStage[data-ready="true"]:focus-visible { outline:2px solid #777; outline-offset:4px; border-radius:16px; }
+/* FAQ spacing belongs inside the section, and stays visible while the title sticks. */
+.faqInner { padding-top:clamp(80px,12vh,144px); }
+.faqIntro { top:clamp(32px,6vh,72px); }
+@media(max-width:767px) { .faqInner { padding-top:80px; } .faqIntro { top:auto; } }
