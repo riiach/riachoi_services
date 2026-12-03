@@ -19,10 +19,10 @@ const processSteps = [
 ];
 
 const processImages = [
+  "IMG_4361.png",
+  "IMG_4360.png",
   "A6866F6A-211C-4387-9F95-DFA6BD2B8756.png",
   "IMG_4359.png",
-  "IMG_4360.png",
-  "IMG_4361.png",
 ];
 
 function ProcessDiagram({ step }) {
