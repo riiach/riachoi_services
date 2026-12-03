@@ -180,19 +180,20 @@
 .stage .motifHaloNear { opacity: .73; filter: blur(8px); }
 .stage .motifBase { filter: blur(1.15px); }
 
-/* Word-by-word editorial layout: vertical rules only between words. */
+/* Two-line editorial headline: one word above, two words below. */
 .heroText h1 {
   display: grid;
-  grid-template-columns: max-content max-content max-content;
-  justify-content: space-between;
+  grid-template-columns: max-content minmax(0, 1fr);
   align-items: stretch;
-  font-size: clamp(24px, 6.6vw, 116px);
-  line-height: 1.05;
-  letter-spacing: -.07em;
+  font-size: clamp(40px, 11.8vw, 205px);
+  line-height: 1.02;
+  letter-spacing: -.075em;
 }
-.heroText h1 > span { padding: .15em 0; border: 0; }
-.heroText h1 > span + span { border-top: 0; border-left: 1px solid #24242450; padding-left: .32em; }
+.heroText h1 > span { padding: .09em 0 .12em; border: 0; }
+.heroText h1 > span + span { border: 0; }
+.heroText h1 > span:first-child { grid-column: 1 / -1; }
+.heroText h1 > span:nth-child(2) { grid-column: 1; border-top: 1px solid #24242450; padding-right: .16em; }
+.heroText h1 > span:nth-child(3) { grid-column: 2; border-top: 1px solid #24242450; border-left: 1px solid #24242450; padding-left: .16em; }
 @media (max-width: 700px) {
-  .heroText h1 { font-size: clamp(18px, 6.35vw, 44px); letter-spacing: -.065em; }
-  .heroText h1 > span + span { padding-left: .24em; }
+  .heroText h1 { font-size: clamp(24px, 11.3vw, 79px); letter-spacing: -.075em; }
 }
