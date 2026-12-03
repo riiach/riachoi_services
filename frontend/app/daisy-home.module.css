@@ -173,3 +173,9 @@
   .stage { height: clamp(360px, 59svh, 550px); min-height: 0; }
   .manifestoIntro { flex-direction: column; align-items: flex-start; }
 }
+
+/* Lighter editorial typography and luminous, flat neon spill. */
+.heroText h1 { font-weight: 400; letter-spacing: -.07em; }
+.stage .motifHaloWide { opacity: .58; filter: blur(22px); }
+.stage .motifHaloNear { opacity: .73; filter: blur(8px); }
+.stage .motifBase { filter: blur(1.15px); }
