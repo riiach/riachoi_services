@@ -238,17 +238,21 @@ function sampleGrassSurface(shell, MeshSurfaceSampler, T) {
   return samples;
 }
 
-function createGrass(samples, center, normal, T) {
+function createGrass(samples, center, normal, T, spread = false) {
   const roots = [], directions = [], seeds = [];
   const radius = .19 + Math.random() * .035;
   for (let i = 0; i < samples.length; i += 6) {
-    const dx = samples[i] - center.x;
-    const dy = samples[i + 1] - center.y;
-    const dz = samples[i + 2] - center.z;
-    const edge = radius * (.91 + .16 * Math.sin(dx * 48 + dy * 16) * Math.cos(dz * 42 - dy * 24));
-    if (dx*dx + dy*dy + dz*dz > edge*edge) continue;
-    const alignment = samples[i + 3]*normal.x + samples[i + 4]*normal.y + samples[i + 5]*normal.z;
-    if (alignment < .24) continue;
+    // Cap the full-logo coat at 84,000 blades for mobile rendering.
+    if (spread && i % 30 >= 12) continue;
+    if (!spread) {
+      const dx = samples[i] - center.x;
+      const dy = samples[i + 1] - center.y;
+      const dz = samples[i + 2] - center.z;
+      const edge = radius * (.91 + .16 * Math.sin(dx * 48 + dy * 16) * Math.cos(dz * 42 - dy * 24));
+      if (dx*dx + dy*dy + dz*dz > edge*edge) continue;
+      const alignment = samples[i + 3]*normal.x + samples[i + 4]*normal.y + samples[i + 5]*normal.z;
+      if (alignment < .24) continue;
+    }
     roots.push(samples[i], samples[i + 1], samples[i + 2]);
     directions.push(samples[i + 3], samples[i + 4], samples[i + 5]);
     seeds.push(Math.random());
@@ -264,16 +268,25 @@ function createGrass(samples, center, normal, T) {
   geometry.instanceCount = seeds.length;
   const material = new T.ShaderMaterial({
     side: T.DoubleSide,
-    uniforms: { growth: { value: 0 } },
+    uniforms: {
+      growth: { value: 0 },
+      origin: { value: center },
+      spread: { value: Number(spread) }
+    },
     vertexShader: `
       attribute vec3 root, direction;
       attribute float seed;
-      uniform float growth;
+      uniform float growth, spread;
+      uniform vec3 origin;
       varying vec3 tint;
       void main() {
         float t = position.y;
         float meadowBand = sin(root.y*4.5 + root.x*2.0 + sin(root.z*4.0 + root.x*2.8));
-        float grow = smoothstep(seed*.24, .76 + seed*.24, growth);
+        float patchGrowth = smoothstep(seed*.24, .76 + seed*.24, growth);
+        float distanceFromTap = length(root - origin);
+        float arrival = min(.75, distanceFromTap*.22) + seed*.055;
+        float waveGrowth = smoothstep(arrival, arrival + .19, growth);
+        float grow = mix(patchGrowth, waveGrowth, spread);
         vec3 n = normalize(direction);
         vec3 drift = vec3(.34 + .12*sin(root.y*4.0), .54, .12*cos(root.x*4.0));
         vec3 bend = drift - n*dot(drift,n);
@@ -380,26 +393,42 @@ export default function GlassLogo({src}){
         let last = 0, elapsed = 0, samples;
         const ray = new T.Raycaster(), cursor = new T.Vector2();
         const planted = [], growing = [];
-        function plant(x, y) {
+        let coat, nextHover = 0, touchPress = false;
+        function plant(x, y, spread = false) {
+          if (coat) return false;
           cursor.set(x, y);
           ray.setFromCamera(cursor, camera);
           const [hit] = ray.intersectObject(shell, false);
           if (!hit) return false;
           const center = shell.worldToLocal(hit.point);
-          if (planted.some(point => point.distanceToSquared(center) < .18 ** 2)) return false;
+          if (!spread && planted.some(point => point.distanceToSquared(center) < .25 ** 2)) return false;
           samples ??= sampleGrassSurface(shell, MeshSurfaceSampler, T);
-          const grass = createGrass(samples, center, hit.normal, T);
+          const grass = createGrass(samples, center, hit.normal, T, spread);
           grass.material.uniforms.growth.value = Number(reduced.matches);
           mesh.add(grass);
           inclusions.push(grass);
-          planted.push(center);
+          if (spread) coat = grass;
+          else planted.push(center);
           if (!reduced.matches) growing.push(grass);
           return true;
         }
-        const click = event => {
+        const plantAtPointer = (event, spread) => {
           const rect = el.getBoundingClientRect();
           plant((event.clientX - rect.left) / rect.width * 2 - 1,
-            1 - (event.clientY - rect.top) / rect.height * 2);
+            1 - (event.clientY - rect.top) / rect.height * 2, spread);
+        };
+        const hover = event => {
+          if (event.pointerType !== "mouse" || event.buttons || coat) return;
+          const now = performance.now();
+          if (now < nextHover) return;
+          nextHover = now + 85;
+          plantAtPointer(event, false);
+        };
+        const press = event => { touchPress = event.pointerType === "touch"; };
+        const click = event => {
+          const spread = touchPress || event.pointerType === "touch";
+          touchPress = false;
+          plantAtPointer(event, spread);
         };
         const keydown = event => {
           if (event.key !== "Enter" && event.key !== " ") return;
@@ -409,11 +438,10 @@ export default function GlassLogo({src}){
             if ([0, -.25, .25, -.45, .45].some(x => plant(x, y))) return;
           }
         };
-        el.addEventListener("click", click);
-        el.addEventListener("keydown", keydown);
+        const listeners = {pointerenter:hover, pointermove:hover, pointerdown:press, click, keydown};
+        for (const [name, handler] of Object.entries(listeners)) el.addEventListener(name, handler);
         removeInteraction = () => {
-          el.removeEventListener("click", click);
-          el.removeEventListener("keydown", keydown);
+          for (const [name, handler] of Object.entries(listeners)) el.removeEventListener(name, handler);
         };
         function tick(now){
           if(cancelled)return;
@@ -422,11 +450,13 @@ export default function GlassLogo({src}){
           if(!visible)return;
           if (!reduced.matches) elapsed += dt;
           mesh.position.y = .13*Math.sin(elapsed*2*Math.PI/4.8);
-          mesh.rotation.set(-.12+.055*Math.sin(elapsed*2*Math.PI/7),
-            -.40-elapsed*2*Math.PI/16, .025+.025*Math.sin(elapsed*2*Math.PI/6));
+          mesh.rotation.set(-.12+.085*Math.sin(elapsed*2*Math.PI/5.6),
+            -.40-elapsed*2*Math.PI/16, .025+.078*Math.sin(elapsed*2*Math.PI/4.1));
           for (let i = growing.length - 1; i >= 0; i--) {
-            const growth = growing[i].material.uniforms.growth;
-            growth.value = reduced.matches ? 1 : Math.min(1, growth.value + dt * 2.2);
+            const grass = growing[i];
+            const growth = grass.material.uniforms.growth;
+            const duration = grass === coat ? 2.6 : .45;
+            growth.value = reduced.matches ? 1 : Math.min(1, growth.value + dt / duration);
             if (growth.value === 1) growing.splice(i, 1);
           }
           renderer.render(scene,camera);
