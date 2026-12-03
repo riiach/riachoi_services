@@ -176,9 +176,17 @@
 
 /* Lighter editorial typography and luminous, flat neon spill. */
 .heroText h1 { font-weight: 400; letter-spacing: -.07em; }
-.stage .motifHaloWide { opacity: .58; filter: blur(22px); }
-.stage .motifHaloNear { opacity: .73; filter: blur(8px); }
-.stage .motifBase { filter: blur(1.15px); }
+.stage .motifHaloWide {
+  fill: #d9ef2d;
+  opacity: .76;
+  filter: blur(clamp(25px, 3vw, 44px));
+}
+.stage .motifHaloNear {
+  fill: #e5f733;
+  opacity: .9;
+  filter: blur(clamp(12px, 1.35vw, 22px));
+}
+.stage .motifBase { filter: blur(clamp(2px, .28vw, 4px)); }
 
 /* Two-line editorial headline: one word above, two words below. */
 .heroText h1 {
