@@ -59,22 +59,22 @@ function neonSprite(image) {
     glow.drawImage(face,pad-sprite.width,pad);
   }
   glow.shadowColor = "transparent";
-  // Average offset copies in premultiplied color space for a soft interior
-  // and a feathered transition across the silhouette, including on Safari.
-  const diffuse = document.createElement("canvas");
-  diffuse.width = w + 2*pad;
-  diffuse.height = h + 2*pad;
-  const light = diffuse.getContext("2d");
-  light.globalCompositeOperation = "lighter";
-  const rings = [[0, 1, .09], [.032, 8, .29], [.07, 14, .37], [.12, 20, .25]];
-  for (const [radius, samples, weight] of rings) {
-    light.globalAlpha = weight / samples;
-    for (let i = 0; i < samples; i++) {
-      const angle = 2*Math.PI*i/samples + radius*17;
-      light.drawImage(face, pad + w*radius*Math.cos(angle), pad + h*radius*Math.sin(angle));
+  // Feather only the silhouette. Opaque lettering and highlights retain
+  // their original pixels, even where their colors change sharply.
+  const edgeWidth = Math.max(3, Math.round(Math.min(w, h) * .027));
+  for (let y = edgeWidth; y < h-edgeWidth; y++) {
+    for (let x = edgeWidth; x < w-edgeWidth; x++) {
+      const i = (y*w+x)*4;
+      if (!data[i+3]) continue;
+      let coverage = 0;
+      for (const stride of [1, -1, w, -w]) {
+        for (let d = 1; d <= edgeWidth; d++) coverage += original[i + 4*d*stride + 3];
+      }
+      data[i+3] *= coverage / (4*edgeWidth*255);
     }
   }
-  glow.drawImage(diffuse, 0, 0);
+  ctx.putImageData(pixels, 0, 0);
+  glow.drawImage(face, pad, pad);
   return { sprite, pad };
 }
 
