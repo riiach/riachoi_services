@@ -13,6 +13,56 @@ const cutouts = [
   ...shapes.map((name, i) => `shape-${String(i + 1).padStart(2, "0")}-${name}`)
 ];
 
+// Bake the softened alpha edge and colored bloom once at source resolution.
+function neonSprite(image) {
+  const w = image.naturalWidth, h = image.naturalHeight;
+  const face = document.createElement("canvas");
+  face.width = w;
+  face.height = h;
+  const ctx = face.getContext("2d");
+  ctx.drawImage(image, 0, 0);
+  const pixels = ctx.getImageData(0, 0, w, h);
+  const data = pixels.data, original = data.slice();
+  let red = 0, green = 0, blue = 0, weight = 0;
+  for (let y = 3; y < h - 3; y++) {
+    for (let x = 3; x < w - 3; x++) {
+      const i = 4 * (y*w+x);
+      if (!original[i+3]) continue;
+      let edge = 0;
+      for (const offset of [-3*w, 3*w, -3, 3, -2*w-2, 2*w+2, -2*w+2, 2*w-2]) {
+        edge += original[i+offset*4+3];
+      }
+      const coverage = edge / (8*255);
+      data[i+3] *= coverage * coverage;
+      const saturation = Math.max(data[i],data[i+1],data[i+2]) - Math.min(data[i],data[i+1],data[i+2]);
+      const contribution = saturation*saturation*data[i+3]/255;
+      red += data[i]*contribution;
+      green += data[i+1]*contribution;
+      blue += data[i+2]*contribution;
+      weight += contribution;
+    }
+  }
+  ctx.putImageData(pixels,0,0);
+  const channels = [red,green,blue].map(value => value / (weight || 1));
+  const low = Math.min(...channels), range = Math.max(1,Math.max(...channels)-low);
+  const rgb = channels.map(value => Math.round(28+227*(value-low)/range)).join(",");
+  const pad = Math.ceil(Math.max(w,h)*.24);
+  const sprite = document.createElement("canvas");
+  sprite.width = w+2*pad;
+  sprite.height = h+2*pad;
+  const glow = sprite.getContext("2d");
+  // Draw only the shadows here so translucent edge pixels don't accumulate.
+  glow.shadowOffsetX = sprite.width;
+  for (const [blur,alpha] of [[.125,.62],[.046,.9]]) {
+    glow.shadowBlur = w*blur;
+    glow.shadowColor = "rgba("+rgb+","+alpha+")";
+    glow.drawImage(face,pad-sprite.width,pad);
+  }
+  glow.shadowColor = "transparent";
+  glow.drawImage(face,pad,pad);
+  return { sprite, pad };
+}
+
 async function loadBlock(src) {
   const image = new Image();
   image.src = src;
@@ -35,7 +85,7 @@ async function loadBlock(src) {
     if (right >= 0) points.push({ x: (left + .5) / 48, y: (y + .5) / 48 },
       { x: (right + .5) / 48, y: (y + .5) / 48 });
   }
-  return { image, hull: Vertices.hull(points) };
+  return { image, ...neonSprite(image), hull: Vertices.hull(points) };
 }
 
 export default function GlassBurst({ host, layer, tray, launch, base }) {
@@ -56,14 +106,11 @@ export default function GlassBurst({ host, layer, tray, launch, base }) {
 
     function draw() {
       context.clearRect(0, 0, width, floor + 10);
-      for (const { body, image, w, h, center } of blocks) {
+      for (const { body, sprite, padding, w, h, center } of blocks) {
         context.save();
         context.translate(body.position.x, body.position.y);
         context.rotate(body.angle);
-        context.shadowColor = "rgba(59, 56, 100, .23)";
-        context.shadowBlur = 6;
-        context.shadowOffsetY = 4;
-        context.drawImage(image, -center.x, -center.y, w, h);
+        context.drawImage(sprite, -center.x-padding, -center.y-padding, w+2*padding, h+2*padding);
         context.restore();
       }
     }
@@ -129,7 +176,7 @@ export default function GlassBurst({ host, layer, tray, launch, base }) {
       resize();
       const size = Math.min(85, Math.max(32, width * .10));
       const columns = Math.max(3, Math.floor((width - 36) / (size + 5)));
-      blocks = loaded.map(({ value: { image, hull } }, i) => {
+      blocks = loaded.map(({ value: { image, sprite, pad, hull } }, i) => {
         const w = size * (.83 + Math.random() * .24);
         const h = w * image.naturalHeight / image.naturalWidth;
         const vertices = hull.map(({ x, y }) => ({ x: x * w, y: y * h }));
@@ -148,7 +195,7 @@ export default function GlassBurst({ host, layer, tray, launch, base }) {
           Body.setVelocity(body, { x: side * (3 + Math.random() * 10), y: -7 - Math.random() * 11 });
           Body.setAngularVelocity(body, side * (.07 + Math.random() * .13));
         }
-        return { body, image, w, h, center };
+        return { body, sprite, padding: pad*w/image.naturalWidth, w, h, center };
       });
       Composite.add(world, blocks.map(({ body }) => body));
       if (motion.matches) {
