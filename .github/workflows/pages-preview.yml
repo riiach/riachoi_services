@@ -12,16 +12,13 @@ permissions:
 
 concurrency:
   group: github-pages-develop
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      NEXT_PUBLIC_SANITY_PROJECT_ID: lvpvhyay
-      NEXT_PUBLIC_SANITY_DATASET: blog
-      NEXT_PUBLIC_SANITY_API_VERSION: '2026-01-01'
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v5
@@ -38,7 +35,7 @@ jobs:
         run: node frontend/scripts/prepare-pages-preview.mjs
       - name: Install dependencies
         working-directory: frontend
-        run: npm ci
+        run: npm install --no-audit --no-fund
       - name: Build static preview
         working-directory: frontend
         run: npm run build
