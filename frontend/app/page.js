@@ -313,14 +313,13 @@ export default function Home() {
       const top = section.getBoundingClientRect().top;
       const viewportHeight = stage.clientHeight;
       const panelHeight = panel.offsetHeight;
-      // Start the reveal while the tail of the FAQ is still on screen.
-      // Half of the board is visible a quarter-board height before the pin.
-      const lead = Math.min(panelHeight*.25,viewportHeight*.2);
-      const entry = Math.max(0,Math.min(1,(viewportHeight-top)/Math.max(1,viewportHeight-lead)));
-      const entryEase = entry*entry*(3-2*entry);
+      // Complete the initial rise while the lower FAQ is still visible.
+      // At 35% of a viewport before the pin, roughly half the board is visible.
+      const entry = Math.max(0,Math.min(1,(viewportHeight-top)/Math.max(1,viewportHeight*.6)));
+      const entryEase = 1-Math.pow(1-entry,3);
       const progress = Math.max(0,Math.min(1,-top/distance));
-      const ease = progress*progress*(3-2*progress);
-      const pinStartY = viewportHeight*.5-lead;
+      const ease = 1-Math.pow(1-progress,2);
+      const pinStartY = viewportHeight*.13;
       const rise = reduced.matches ? 0 : (1-ease)*pinStartY + (1-entryEase)*panelHeight*.5;
       panel.style.setProperty("--contact-rise", rise+"px");
     };
