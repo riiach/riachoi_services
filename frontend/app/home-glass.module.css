@@ -244,10 +244,7 @@
 .processHeader h2 { margin:0; font-size:clamp(42px,6.4vw,96px); line-height:1.02; font-weight:400; letter-spacing:-.065em; }
 .processIntroduction { padding-top:5px; max-width:260px; }
 .processIntroduction p { margin:0; font-size:clamp(14px,1.25vw,18px); line-height:1.45; letter-spacing:-.025em; }
-.processLink { display:inline-flex; align-items:center; gap:16px; margin-top:clamp(24px,5vh,64px); border:1px solid #d3d3d3; border-radius:999px; padding:4px 4px 4px 14px; text-decoration:none; font-size:13px; color:#151515; white-space:nowrap; }
-.processLink span { display:grid; place-items:center; width:27px; height:27px; border-radius:50%; background:#111; color:#fff; font-size:14px; transition:transform 240ms ease; }
-.processLink:hover span { transform:rotate(12deg); }
-.processLink:focus-visible { outline:2px solid #777; outline-offset:4px; }
+.processLink { margin-top:clamp(24px,5vh,64px); }
 .processEyebrow { margin:0 0 20px; font-size:10px; font-weight:500; letter-spacing:.04em; }
 .processGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); list-style:none; padding:0; margin:0; }
 .processStep { border-left:1px solid #d8d8d8; min-width:0; padding:0 clamp(12px,2.1vw,30px) 20px; }
@@ -267,16 +264,13 @@
   .processStep h3 { font-size:18px; }
   .processStep p { font-size:13px; }
 }
-@media(prefers-reduced-motion:reduce){ .processLink span { transition:none; } }
 
-/* Minimal introductory text link, with the underline always present on touch. */
-.introLink { display:inline-flex; align-items:center; gap:7px; color:#111; font-size:15px; font-weight:500; line-height:1.4; text-decoration:none; }
-.introLink span { text-decoration:none; text-underline-offset:4px; text-decoration-thickness:1px; }
-.introLink svg { flex:none; width:15px; height:15px; }
-@media(hover:hover) and (pointer:fine){ .introLink:hover span { text-decoration:underline; } }
-.introLink:focus-visible span { text-decoration:underline; }
-.introLink:focus-visible { outline:2px solid #777; outline-offset:4px; }
-@media(max-width:767px), (hover:none), (pointer:coarse){ .introLink span { text-decoration:underline; } }
+/* Shared transparent outlined pill CTAs. */
+.introLink, .processLink { display:inline-flex; width:fit-content; align-items:center; justify-content:center; gap:18px; border:1px solid #222; border-radius:999px; padding:12px 20px; background:transparent; color:#111; font-family:inherit; font-size:15px; font-weight:500; line-height:1.4; text-decoration:none; white-space:nowrap; transition:border-color 220ms ease,color 220ms ease; }
+.introLink svg, .processLink svg { flex:none; width:15px; height:15px; transition:transform 220ms ease; }
+@media(hover:hover) and (pointer:fine) { .introLink:hover svg, .processLink:hover svg { transform:translate(2px,-2px); } }
+.introLink:focus-visible, .processLink:focus-visible { outline:2px solid #777; outline-offset:4px; }
+@media(prefers-reduced-motion:reduce){ .introLink,.processLink,.introLink svg,.processLink svg { transition:none; } }
 
 /* Editorial FAQ: two columns and unadorned arrow accordions. */
 .faqSection { background:#fff; color:#151515; font-family:var(--font-inter),Inter,sans-serif; }

@@ -211,7 +211,7 @@ export default function Home() {
             <h2 id="process-heading">My professional<br />process.</h2>
             <div className={styles.processIntroduction}>
               <p>From understanding your business to building a secure website, I work with you at every step.</p>
-              <a className={styles.processLink} href="#work">My specialties <span aria-hidden="true">↗</span></a>
+              <a className={styles.processLink} href="#work"><span>About</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5 M4.5 3.5 H12.5 V11.5"/></svg></a>
             </div>
           </div>
           <div className={styles.processBody}>
