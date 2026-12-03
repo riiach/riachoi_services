@@ -15,7 +15,7 @@ const Footer = ({ plain = false } = {}) => {
   return (
     <footer
       id="footer"
-      style={{ "--foreground": "#111111" }}
+      style={{ "--foreground": plain ? "#ffffff" : "#111111" }}
       className={cls("text-foreground w-full rounded-[2rem] border border-white/45 bg-white/35 p-6 shadow-[0_12px_48px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-xl sm:p-8 dark:text-white", styles.plain)}
     >
       {plain && <img className={styles.illustration} src={base + "/Plastic%20Daisy%20BG.png"} alt="" loading="lazy" decoding="async" aria-hidden="true" />}
@@ -25,7 +25,7 @@ const Footer = ({ plain = false } = {}) => {
             href="/"
             className={cls("text-foreground flex flex-row text-3xl font-bold tracking-tight", styles.logo)}
           >
-            {plain ? <><img src={base + "/new_logo_black.png"} alt="" width={42} height={42}/><span>Ria Choi</span></> : <Logo className="text-4xl sm:text-5xl md:text-2xl lg:text-4xl" h={42} w={42} />}
+            {plain ? <><img src={base + "/new_logo_white.png"} alt="" width={42} height={42}/><span>Ria Choi</span></> : <Logo className="text-4xl sm:text-5xl md:text-2xl lg:text-4xl" h={42} w={42} />}
           </Link>
           <p>
             <span className={cls("font-doto font-bold", styles.studioName)}>

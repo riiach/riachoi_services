@@ -320,9 +320,9 @@
 .logoStage[data-ready="true"] { touch-action:manipulation; user-select:none; -webkit-user-select:none; }
 .logoStage[data-ready="true"]:focus-visible { outline:2px solid #777; outline-offset:4px; border-radius:16px; }
 /* FAQ spacing belongs inside the section, and stays visible while the title sticks. */
-.faqInner { padding-top:clamp(80px,12vh,144px); }
-.faqIntro { top:clamp(32px,6vh,72px); }
-@media(max-width:767px) { .faqInner { padding-top:80px; } .faqIntro { top:auto; } }
+.faqInner { padding-top:clamp(144px,22vh,240px); }
+.faqIntro { top:clamp(64px,10vh,120px); }
+@media(max-width:767px) { .faqInner { padding-top:128px; } .faqIntro { top:auto; } }
 
 /* Full-size opening showreel, shrinking into the top introduction as the page scrolls. */
 .showreelRunway { --reel-scale:1; --reel-ratio:1.7777778; position:relative; min-height:calc(100svh + clamp(180px,44svh,440px)); }
