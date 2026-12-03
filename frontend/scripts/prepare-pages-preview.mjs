@@ -9,7 +9,7 @@ const keep = new Set(['page.js', 'home-glass.module.css']);
 for (const entry of await fs.readdir(app)) {
   if (!keep.has(entry)) await fs.rm(path.join(app, entry), { recursive: true, force: true });
 }
-await fs.writeFile(path.join(app, 'layout.js'), 'import "./preview.css";\nexport default function RootLayout({children}) { return <html lang="en"><body>{children}</body></html>; }\n');
+await fs.writeFile(path.join(app, 'layout.js'), 'import "./preview.css";\nimport { Inter } from "next/font/google";\nconst inter = Inter({subsets:["latin"],variable:"--font-inter",display:"swap"});\nexport default function RootLayout({children}) { return <html lang="en" className={inter.variable}><body>{children}</body></html>; }\n');
 await fs.writeFile(path.join(app, 'preview.css'), '*,*::before,*::after{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff}\n');
 await fs.writeFile(path.join(root, 'next.config.mjs'), 'export default { output: "export", basePath: "/riachoi_services", trailingSlash: true, images: { unoptimized: true } };\n');
 
