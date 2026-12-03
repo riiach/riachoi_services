@@ -224,6 +224,69 @@ function buildRoundedVolume(layout,inset,halfDepth,T,withColor=false){
   return geometry;
 }
 
+// Sample by triangle area so the equator and curved faces have the same pile density.
+function createGrass(shell, MeshSurfaceSampler, T) {
+  const sampler = new MeshSurfaceSampler(shell).build();
+  const count = 34000;
+  const roots = new Float32Array(count * 3);
+  const directions = new Float32Array(count * 3);
+  const seeds = new Float32Array(count);
+  const root = new T.Vector3(), direction = new T.Vector3();
+  for (let i = 0; i < count; i++) {
+    sampler.sample(root, direction);
+    root.toArray(roots, i * 3);
+    direction.toArray(directions, i * 3);
+    seeds[i] = Math.random();
+  }
+  const geometry = new T.InstancedBufferGeometry();
+  geometry.setAttribute("position", new T.Float32BufferAttribute([
+    -1,0,0, 1,0,0, -.65,.55,0, .65,.55,0, 0,1,0
+  ], 3));
+  geometry.setIndex([0,1,2, 2,1,3, 2,3,4]);
+  geometry.setAttribute("root", new T.InstancedBufferAttribute(roots, 3));
+  geometry.setAttribute("direction", new T.InstancedBufferAttribute(directions, 3));
+  geometry.setAttribute("seed", new T.InstancedBufferAttribute(seeds, 1));
+  geometry.instanceCount = count;
+  const material = new T.ShaderMaterial({
+    side: T.DoubleSide,
+    uniforms: { growth: { value: 0 } },
+    vertexShader: `
+      attribute vec3 root, direction;
+      attribute float seed;
+      uniform float growth;
+      varying vec3 tint;
+      void main() {
+        float t = position.y;
+        float meadowBand = sin(root.y*4.5 + root.x*2.0 + sin(root.z*4.0 + root.x*2.8));
+        float grow = smoothstep(seed*.24, .76 + seed*.24, growth);
+        vec3 n = normalize(direction);
+        vec3 drift = vec3(.34 + .12*sin(root.y*4.0), .54, .12*cos(root.x*4.0));
+        vec3 bend = drift - n*dot(drift,n);
+        vec3 axis = normalize(mat3(modelViewMatrix)*n);
+        vec4 base = modelViewMatrix*vec4(root - n*.004, 1.);
+        vec3 blade = n*t*(.105 + seed*.095) + bend*t*t*.095;
+        base.xyz += mat3(modelViewMatrix)*blade*grow;
+        vec2 across = vec2(-axis.y, axis.x) + .001*vec2(cos(seed*6.28),sin(seed*6.28));
+        base.xy += normalize(across)*position.x*(.0029 + seed*.0018)*grow;
+        gl_Position = projectionMatrix*base;
+        vec3 sage = vec3(.21,.32,.12), straw = vec3(.66,.53,.23), blush = vec3(.76,.42,.40);
+        vec3 hue = mix(sage, straw, smoothstep(-.65,.35,meadowBand));
+        hue = mix(hue, blush, smoothstep(.28,.9,meadowBand));
+        tint = hue*(.43 + .57*t)*(.78 + .28*seed)*(.78 + .22*n.y);
+      }`,
+    fragmentShader: `
+      varying vec3 tint;
+      void main() {
+        gl_FragColor = vec4(tint, 1.);
+        #include <colorspace_fragment>
+      }`
+  });
+  const grass = new T.Mesh(geometry, material);
+  grass.frustumCulled = false;
+  grass.visible = false;
+  return grass;
+}
+
 export default function GlassLogo({src}){
   const host=useRef(null);
   const [ready,setReady]=useState(false);
@@ -239,6 +302,7 @@ export default function GlassLogo({src}){
       try{
         const T=await import("three");
         const {RoomEnvironment}=await import("three/addons/environments/RoomEnvironment.js");
+        const {MeshSurfaceSampler}=await import("three/addons/math/MeshSurfaceSampler.js");
         const img=new Image();img.src=src;await img.decode();
         if(cancelled)return;
         const shapes=traceLogo(img,T);
@@ -297,75 +361,76 @@ export default function GlassLogo({src}){
         resize();setReady(true);
         resizeObserver=new ResizeObserver(resize);resizeObserver.observe(el);
         intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;});intersection.observe(el);
-        let last=0,elapsed=0,yaw=-.40,pitch=-.12,targetYaw=yaw,targetPitch=pitch;
-        let pointer=null,startX=0,startY=0,lastX=0,lastY=0,dragged=false,holdUntil=0;
-        const clampPitch=value=>Math.max(-Math.PI/2+.08,Math.min(Math.PI/2-.08,value));
-        const interact=()=>{holdUntil=performance.now()+1000;};
-        const turn=(dx,dy)=>{
-          targetYaw+=dx*.009;
-          targetPitch=clampPitch(targetPitch+dy*.009);
-          interact();
+        let last = 0, elapsed = 0, growth = 0, pulseUntil = 0;
+        let grass, hovering = false, touchId = null, pointerInside = false, nextHitTest = 0;
+        const ray = new T.Raycaster(), cursor = new T.Vector2();
+        const pointAt = event => {
+          const rect = el.getBoundingClientRect();
+          cursor.set((event.clientX - rect.left) / rect.width * 2 - 1,
+            1 - (event.clientY - rect.top) / rect.height * 2);
         };
-        const down=e=>{
-          if(pointer!==null||!e.isPrimary||(e.pointerType==="mouse"&&e.button!==0))return;
-          pointer=e.pointerId;startX=lastX=e.clientX;startY=lastY=e.clientY;dragged=false;
-          el.setPointerCapture(e.pointerId);
-          el.dataset.dragging="true";
-          interact();
+        const hitsShell = () => {
+          ray.setFromCamera(cursor, camera);
+          return ray.intersectObject(shell, false).length > 0;
         };
-        const move=e=>{
-          if(e.pointerId!==pointer)return;
-          if(!dragged&&Math.hypot(e.clientX-startX,e.clientY-startY)<5)return;
-          dragged=true;
-          turn(e.clientX-lastX,e.clientY-lastY);
-          lastX=e.clientX;lastY=e.clientY;
+        const track = event => {
+          if (event.pointerType === "touch") return;
+          pointAt(event);
+          pointerInside = true;
         };
-        const finish=(e,allowTap)=>{
-          if(e.pointerId!==pointer)return;
-          pointer=null;delete el.dataset.dragging;
-          if(el.hasPointerCapture(e.pointerId))el.releasePointerCapture(e.pointerId);
-          if(allowTap&&!dragged)targetYaw-=Math.PI/4;
-          interact();
+        const leave = () => { pointerInside = false; hovering = false; };
+        const press = event => {
+          if (!event.isPrimary || event.pointerType !== "touch") return;
+          leave();
+          pointAt(event);
+          if (hitsShell()) {
+            touchId = event.pointerId;
+            pulseUntil = performance.now() + 1600;
+          }
         };
-        const up=e=>finish(e,true),cancel=e=>finish(e,false);
-        const keydown=e=>{
-          const keys={ArrowLeft:[-40,0],ArrowRight:[40,0],ArrowUp:[0,-30],ArrowDown:[0,30]};
-          if(Object.hasOwn(keys,e.key)){e.preventDefault();turn(...keys[e.key]);}
-          else if(e.key==="Enter"||e.key===" "){e.preventDefault();targetYaw-=Math.PI/4;interact();}
+        const release = event => {
+          if (event.pointerId !== touchId) return;
+          touchId = null;
+          if (event.type === "pointercancel") pulseUntil = 0;
         };
-        el.addEventListener("pointerdown",down);
-        el.addEventListener("pointermove",move);
-        el.addEventListener("pointerup",up);
-        el.addEventListener("pointercancel",cancel);
-        el.addEventListener("lostpointercapture",cancel);
-        el.addEventListener("keydown",keydown);
-        removeInteraction=()=>{
-          el.removeEventListener("pointerdown",down);el.removeEventListener("pointermove",move);
-          el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",cancel);
-          el.removeEventListener("lostpointercapture",cancel);el.removeEventListener("keydown",keydown);
-          delete el.dataset.dragging;
+        const keydown = event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            pulseUntil = performance.now() + 1600;
+          }
+        };
+        const listeners = {pointerenter:track, pointermove:track, pointerleave:leave,
+          pointerdown:press, pointerup:release, pointercancel:release, keydown};
+        for (const [name, handler] of Object.entries(listeners)) el.addEventListener(name, handler);
+        removeInteraction = () => {
+          for (const [name, handler] of Object.entries(listeners)) el.removeEventListener(name, handler);
         };
         function tick(now){
           if(cancelled)return;
           frame=requestAnimationFrame(tick);
           const dt=last?Math.min((now-last)/1000,.05):0;last=now;
           if(!visible)return;
-          const manual=pointer!==null||now<holdUntil;
-          if(!reduced.matches){
-            elapsed+=dt;
-            if(!manual){
-              targetYaw-=dt*2*Math.PI/16;
-              const restingPitch=-.12+.055*Math.sin(elapsed*2*Math.PI/7);
-              targetPitch+=(restingPitch-targetPitch)*(1-Math.exp(-dt*2.5));
-            }
+          if (!reduced.matches) elapsed += dt;
+          mesh.position.y = .13*Math.sin(elapsed*2*Math.PI/4.8);
+          mesh.rotation.set(-.12+.055*Math.sin(elapsed*2*Math.PI/7),
+            -.40-elapsed*2*Math.PI/16, .025+.025*Math.sin(elapsed*2*Math.PI/6));
+          if (pointerInside && now >= nextHitTest) {
+            mesh.updateMatrixWorld(true);
+            hovering = hitsShell();
+            nextHitTest = now + 70;
           }
-          const blend=reduced.matches?1:1-Math.exp(-dt*(manual?19:12));
-          yaw+=(targetYaw-yaw)*blend;
-          pitch+=(targetPitch-pitch)*blend;
-          mesh.position.y=reduced.matches?0:.13*Math.sin(elapsed*2*Math.PI/4.8);
-          mesh.rotation.y=yaw;
-          mesh.rotation.x=pitch;
-          mesh.rotation.z=reduced.matches?.025:.025+.025*Math.sin(elapsed*2*Math.PI/6);
+          const active = hovering || touchId !== null || now < pulseUntil;
+          if (active && !grass) {
+            grass = createGrass(shell, MeshSurfaceSampler, T);
+            mesh.add(grass);
+            inclusions.push(grass);
+          }
+          if (grass) {
+            growth = reduced.matches ? Number(active) :
+              T.MathUtils.clamp(growth + dt*(active ? 2.2 : -2.8), 0, 1);
+            grass.visible = growth > 0;
+            grass.material.uniforms.growth.value = growth;
+          }
           renderer.render(scene,camera);
         }
         frame=requestAnimationFrame(tick);
@@ -374,7 +439,7 @@ export default function GlassLogo({src}){
     setup();
     return()=>{cancelled=true;cancelAnimationFrame(frame);removeInteraction();resizeObserver?.disconnect();intersection?.disconnect();geometry?.dispose();material?.dispose();inclusions.forEach(ball=>{ball.geometry.dispose();ball.material.dispose();});environment?.dispose();room?.dispose();pmrem?.dispose();renderer?.domElement.remove();renderer?.dispose();};
   },[src]);
-  return <div className={styles.logoStage} ref={host} role={ready?"button":"img"} tabIndex={ready?0:undefined} data-ready={ready?"true":"false"} aria-label={ready?"Rotate the glass Ria Choi logo. Drag or use arrow keys.":"Floating glass Ria Choi logo"}>
+  return <div className={styles.logoStage} ref={host} role={ready?"button":"img"} tabIndex={ready?0:undefined} data-ready={ready?"true":"false"} aria-label={ready?"Grow meadow grass on the Ria Choi logo":"Floating glass Ria Choi logo"}>
     {!ready&&<img className={styles.logoFallback} src={src} alt="" draggable={false}/>}
   </div>;
 }
