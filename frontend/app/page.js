@@ -289,10 +289,19 @@ export default function Home() {
       // A fixed layout defines the entire pin distance; only the board's
       // transform changes. Release immediately at the end of its reveal.
       const distance = Math.max(1, section.offsetHeight - stage.offsetHeight);
-      const progress = reduced.matches ? 1 : Math.max(0,Math.min(1,-section.getBoundingClientRect().top/distance));
+      const top = section.getBoundingClientRect().top;
+      const viewportHeight = stage.clientHeight;
+      const panelHeight = panel.offsetHeight;
+      // Start the reveal while the tail of the FAQ is still on screen.
+      // Half of the board is visible a quarter-board height before the pin.
+      const lead = Math.min(panelHeight*.25,viewportHeight*.2);
+      const entry = Math.max(0,Math.min(1,(viewportHeight-top)/Math.max(1,viewportHeight-lead)));
+      const entryEase = entry*entry*(3-2*entry);
+      const progress = Math.max(0,Math.min(1,-top/distance));
       const ease = progress*progress*(3-2*progress);
-      const startY = (stage.clientHeight + panel.offsetHeight)/2 + 48;
-      panel.style.setProperty("--contact-rise", ((1-ease)*startY)+"px");
+      const pinStartY = viewportHeight*.5-lead;
+      const rise = reduced.matches ? 0 : (1-ease)*pinStartY + (1-entryEase)*panelHeight*.5;
+      panel.style.setProperty("--contact-rise", rise+"px");
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const observer = new ResizeObserver(schedule);
