@@ -62,7 +62,7 @@
   pointer-events: none;
   border: 0;
   background: linear-gradient(90deg, rgba(255,255,255,.15) 0%, rgba(255,255,255,.045) 2%, transparent 6%, transparent 94%, rgba(255,255,255,.045) 98%, rgba(255,255,255,.15) 100%);
-  box-shadow: inset 0 0 0 .5px #fff, inset 0 .5px 1px rgba(255,255,255,.22),
+  box-shadow: inset 0 .5px 1px rgba(255,255,255,.22),
     inset .5px 0 1px rgba(255,255,255,.10),
     inset -.5px 0 1px rgba(255,255,255,.10),
     inset 0 -1px 2px rgba(255,255,255,.08),
@@ -124,20 +124,11 @@
   }
 }
 
-/* Independent glass surface: the GIF and caption never resize. */
-.glass { overflow: visible; }
-.glass img { border-radius: inherit; }
+/* Clip all glass layers once at the shared card boundary. */
 .glass::after {
   background:
     linear-gradient(110deg, rgba(255,165,190,.16), rgba(255,225,155,.10) 22%, transparent 40%, transparent 65%, rgba(150,220,255,.12) 85%, rgba(195,165,255,.18)),
     linear-gradient(90deg, rgba(255,255,255,.12), transparent 6%, transparent 94%, rgba(255,255,255,.12));
-  transform: scale(var(--glass-scale, 1));
-  transition: transform 420ms cubic-bezier(.2,.8,.2,1), filter 420ms ease;
-  filter: saturate(var(--glass-saturation, 1));
-}
-.glass::before {
-  transform: scale(var(--glass-scale, 1));
-  transition: transform 420ms cubic-bezier(.2,.8,.2,1);
 }
 @media (max-width: 767px) {
   .cards { padding-block: 16px 28px; }
@@ -146,18 +137,6 @@
   .glass::before, .glass::after { transition: none; transform: none; }
 }
 
-@media (max-width: 767px) {
-  .glass {
-    overflow: hidden;
-    border-radius: calc(17% + var(--morph, 0) * 13%) / calc(17% + var(--morph, 0) * 24%);
-    transform: scaleX(calc(1 + var(--morph, 0) * .075)) scaleY(calc(1 - var(--morph, 0) * .045));
-    transition: transform 180ms cubic-bezier(.2,.75,.25,1), border-radius 180ms cubic-bezier(.2,.75,.25,1);
-  }
-  .glass::before, .glass::after { transform: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .glass { transform: none; transition: none; border-radius: 17%; }
-}
 
 .viewport { position: relative; width: min(100%, 1080px); }
 .viewport .cards { width: 100%; }
@@ -196,3 +175,13 @@
 .spark { position: absolute; z-index: 2; pointer-events: none; color: var(--spark-color); font-size: 25px; line-height: 1; animation: sparkleTrail 850ms ease-out forwards; }
 @keyframes sparkleTrail { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.3) rotate(var(--turn)); } 18% { opacity: 1; transform: translate(-50%,-50%) scale(1.15) rotate(var(--turn)); } 100% { opacity: 0; transform: translate(-50%,-90%) scale(.65) rotate(calc(var(--turn) + 30deg)); } }
 @media (max-width: 767px) { .hero { padding: 24px 0; overflow: hidden; } .contactSection { padding: 16px 20px 40px; } .contactPanel { flex-direction: column; gap: 22px; align-items: flex-start; padding: 36px; border-radius: 28px; } }
+
+/* Single clipping contour, including Safari's composited moving GIF layer. */
+.glass { overflow: hidden; clip-path: inset(0 round 17%); }
+.item { filter: none; }
+.glass img { border-radius: 0; }
+.glass::after { box-shadow: inset 0 0 0 .5px #fff, inset 0 0 5px rgba(255,255,255,.07); }
+/* Keep the external shadow outside the clipping contour. */
+.item { position: relative; }
+.item::before { content: ""; position: absolute; inset: 0 0 auto; aspect-ratio: 1; border-radius: 17%; box-shadow: 0 18px 24px -14px rgba(0,0,0,.32), 0 8px 12px -8px rgba(0,0,0,.16); pointer-events: none; }
+.glass { box-shadow: none; }
