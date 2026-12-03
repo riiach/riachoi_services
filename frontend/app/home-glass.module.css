@@ -445,8 +445,9 @@
 /* Liquid-glass landing-page CTAs. Keep the bright radial emitter intact
    while moving it across the dark, rounded glass capsule on activation. */
 .glassCta {
-  --cta-light-size:46px;
-  --cta-light-travel:42px;
+  --cta-light-size:62px;
+  --cta-label-offset:21px;
+  --cta-motion:560ms cubic-bezier(.22,1,.36,1);
   box-sizing:border-box;
   display:inline-flex;
   position:relative;
@@ -455,7 +456,7 @@
   justify-content:center;
   width:fit-content;
   min-height:54px;
-  padding:13px 20px 13px 62px;
+  padding:13px 41px;
   overflow:hidden;
   border:1px solid rgba(255,255,255,.26);
   border-radius:999px;
@@ -487,29 +488,36 @@
   position:absolute;
   z-index:0;
   top:50%;
-  left:5px;
+  left:0;
   width:var(--cta-light-size);
-  height:42px;
+  height:50px;
   border-radius:50%;
   transform:translateY(-50%);
   pointer-events:none;
-  background:radial-gradient(ellipse at 42% 47%,#ffff9b 0%,#ffff48 23%,#ffed32 44%,rgba(255,186,22,.94) 60%,rgba(255,175,20,.45) 74%,transparent 88%);
-  filter:blur(2px);
-  box-shadow:0 0 12px 2px rgba(255,225,49,.56),0 0 27px 7px rgba(255,181,25,.24);
-  transition:left 480ms cubic-bezier(.22,1,.36,1);
+  background:radial-gradient(ellipse at 50% 50%,#fffcc1 0%,#fff56f 25%,#ffe34c 44%,rgba(255,194,43,.78) 60%,rgba(255,175,25,.25) 79%,transparent 100%);
+  filter:blur(5px);
+  box-shadow:0 0 17px 3px rgba(255,222,49,.27),0 0 32px 6px rgba(255,181,25,.14);
+  transition:left var(--cta-motion),width var(--cta-motion),height var(--cta-motion),filter var(--cta-motion);
 }
 .glassCtaLabel {
   position:relative;
   z-index:2;
   display:inline-block;
+  color:#fff;
+  transform:translateX(var(--cta-label-offset));
   text-shadow:0 1px 3px rgba(0,0,0,.4);
-  transition:transform 480ms cubic-bezier(.22,1,.36,1);
+  transition:transform var(--cta-motion),color var(--cta-motion),text-shadow var(--cta-motion);
 }
 .glassCta:is(:active,[data-pressed="true"]) .glassCtaLight {
-  left:calc(100% - var(--cta-light-size) - 5px);
+  left:12%;
+  width:88%;
+  height:64px;
+  filter:blur(6px);
 }
 .glassCta:is(:active,[data-pressed="true"]) .glassCtaLabel {
-  transform:translateX(calc(-1 * var(--cta-light-travel)));
+  transform:translateX(0);
+  color:#111;
+  text-shadow:none;
 }
 .glassCta:focus-visible,.workCta:focus-visible { outline:2px solid #777; outline-offset:5px; }
 .glassCta.processLink { gap:0; }
@@ -531,10 +539,11 @@
   line-height:1.4;
   white-space:nowrap;
   text-decoration:none;
-  transition:background 200ms ease,transform 200ms ease;
+  box-shadow:0 0 12px 2px rgba(255,224,53,.20),0 0 28px 6px rgba(255,199,30,.12);
+  transition:background 300ms ease,transform 300ms ease,box-shadow 450ms ease;
 }
 @media(hover:hover) and (pointer:fine) {
-  .workCta:hover { background:#292929; }
+  .workCta:hover { background:#292929; box-shadow:0 0 16px 3px rgba(255,224,53,.29),0 0 32px 7px rgba(255,199,30,.17); }
 }
 .workCta:active { transform:scale(.97); }
 @media(prefers-reduced-motion:reduce) {

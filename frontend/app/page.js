@@ -313,7 +313,7 @@ function GlassCta({href, children, className=""}) {
   const activate = () => {
     clearTimeout(release.current);
     setPressed(true);
-    release.current = setTimeout(() => setPressed(false), 700);
+    release.current = setTimeout(() => setPressed(false), 950);
   };
   return (
     <a href={href} className={styles.glassCta+" "+className}
