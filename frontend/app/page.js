@@ -139,15 +139,19 @@ function StudioShowreel() {
     const mobile = window.matchMedia("(max-width:767px)");
     let frame = 0, inView = true, resume = false;
     const slot = el.querySelector("[data-reel-slot]");
+    const viewport = slot?.firstElementChild;
     const heading = el.querySelector("h2");
-    if (!slot || !heading) return;
+    if (!slot || !viewport || !heading) return;
     const update = () => {
       frame = 0;
-      // Measure only stable, normal-flow boxes. Resizing the player never
-      // changes the document height or feeds back into the scroll progress.
-      const h = slot.clientHeight, w = slot.clientWidth;
-      const progress = Math.max(0, Math.min(1, -slot.getBoundingClientRect().top / Math.max(1,h*.82)));
-      const ease = motion.matches ? 0 : progress*progress*(3-2*progress);
+      // Consume exactly the resize distance, then release into normal flow.
+      // No sticky/fixed positioning, scroll locking, or post-resize hold.
+      const h = viewport.clientHeight, w = viewport.clientWidth;
+      const distance = Math.max(1,slot.clientHeight-h);
+      const travelled = Math.max(0,Math.min(distance,-slot.getBoundingClientRect().top));
+      const progress = motion.matches ? 0 : travelled/distance;
+      const ease = progress*progress*(3-2*progress);
+      el.style.setProperty("--reel-travel", (motion.matches ? 0 : travelled)+"px");
       const ratio = media.videoWidth && media.videoHeight ? media.videoWidth/media.videoHeight : 16/9;
       const endW = Math.min(w*(mobile.matches?.80:.62),h*.66*ratio);
       const endH = endW/ratio;
@@ -155,8 +159,7 @@ function StudioShowreel() {
       el.style.setProperty("--reel-height", (h+(endH-h)*ease)+"px");
       el.style.setProperty("--reel-radius", (ease*(mobile.matches?18:36))+"px");
 
-      // Flip late, when the statement itself enters the viewport.
-      // No pinned hold, extra runway, or scroll interception.
+      // The statement enters naturally after the video reaches its final size.
       const vh = window.innerHeight;
       const t = motion.matches ? 1 : Math.max(0, Math.min(1,(vh*.68-heading.getBoundingClientRect().top)/Math.max(1,vh*.35)));
       const flip = t*t*(3-2*t);
@@ -184,6 +187,7 @@ function StudioShowreel() {
     const onMotion = () => { if (motion.matches) media.pause(); schedule(); };
     const resizeObserver = new ResizeObserver(schedule);
     resizeObserver.observe(slot);
+    resizeObserver.observe(viewport);
     resizeObserver.observe(heading);
     media.addEventListener("loadedmetadata", schedule);
     window.addEventListener("scroll", schedule, {passive:true});
@@ -213,6 +217,7 @@ function StudioShowreel() {
       <div className={styles.showreelStage}>
         <div className={styles.showreelGroup}>
         <div className={styles.showreelSlot} data-reel-slot>
+        <div className={styles.showreelViewport}>
         <div className={styles.showreelPlayer}>
           <video
             ref={video}
@@ -229,6 +234,7 @@ function StudioShowreel() {
             onPause={()=>setPlaying(false)}
             aria-label={playing?"Pause studio introduction video":"Play studio introduction video"}
           />
+        </div>
         </div>
         </div>
         <StudioStatement />

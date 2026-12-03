@@ -342,7 +342,10 @@
 .showreelRunway { position:relative; overflow-anchor:none; }
 .showreelStage { position:relative; width:100%; padding:0; }
 .showreelGroup { width:100%; display:flex; flex-direction:column; align-items:center; }
-.showreelSlot { width:100%; height:100svh; display:flex; justify-content:center; align-items:flex-end; position:relative; }
+.showreelSlot { --reel-resize-distance:clamp(220px,48svh,520px); width:100%; height:calc(100svh + var(--reel-resize-distance)); position:relative; }
+.showreelViewport { width:100%; height:100svh; display:flex; justify-content:center; align-items:flex-end; transform:translate3d(0,var(--reel-travel,0px),0); }
+@media(max-width:767px) { .showreelSlot { --reel-resize-distance:clamp(140px,36svh,320px); } }
+@media(prefers-reduced-motion:reduce) { .showreelSlot { --reel-resize-distance:0px; } .showreelViewport { transform:none; } }
 .showreelPlayer { flex:none; position:relative; width:var(--reel-width,100%); height:var(--reel-height,100svh); isolation:isolate; overflow:hidden; border-radius:var(--reel-radius,0px); background:#111; box-shadow:0 2px 5px rgba(0,0,0,.09),0 12px 28px rgba(0,0,0,.13),0 28px 56px rgba(0,0,0,.09); }
 .showreelPlayer video { display:block; width:100%; height:100%; object-fit:cover; object-position:center; cursor:pointer; }
 .showreelPlayer video:focus-visible { outline:2px solid white; outline-offset:-5px; }
