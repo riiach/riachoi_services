@@ -152,6 +152,131 @@ function FrequentlyAskedQuestions() {
   );
 }
 
+function StudioShowreel() {
+  const runway = useRef(null);
+  const player = useRef(null);
+  const video = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const [ratio, setRatio] = useState(16/9);
+  const [expanded, setExpanded] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+
+  useEffect(() => {
+    const el = runway.current, media = video.current;
+    if (!el || !media) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mobile = window.matchMedia("(max-width:767px)");
+    let frame = 0, inView = true, resume = false;
+    const update = () => {
+      frame = 0;
+      const span = Math.max(1, el.offsetHeight - el.firstElementChild.offsetHeight);
+      const progress = Math.max(0, Math.min(1, -el.getBoundingClientRect().top/span));
+      const ease = progress*progress*(3-2*progress);
+      const scale = motion.matches ? 1 : 1-(mobile.matches?.20:.38)*ease;
+      el.style.setProperty("--reel-scale", scale.toFixed(4));
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const playIfAllowed = () => {
+      if (!motion.matches && inView) media.play().catch(() => {});
+    };
+    media.muted = true;
+    playIfAllowed();
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      if (!inView && !document.fullscreenElement && !media.webkitDisplayingFullscreen) {
+        resume = !media.paused;
+        if (resume) media.pause();
+      } else if (inView && resume) {
+        resume = false;
+        playIfAllowed();
+      }
+    });
+    observer.observe(el);
+    const onMotion = () => { if (motion.matches) media.pause(); schedule(); };
+    const onFullscreen = () => setFullscreen(document.fullscreenElement === player.current);
+    document.addEventListener("fullscreenchange", onFullscreen);
+    window.addEventListener("scroll", schedule, {passive:true});
+    window.addEventListener("resize", schedule);
+    motion.addEventListener("change", onMotion);
+    update();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      document.removeEventListener("fullscreenchange", onFullscreen);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      motion.removeEventListener("change", onMotion);
+      media.pause();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const old = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = e => { if (e.key === "Escape") setExpanded(false); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = old; window.removeEventListener("keydown", onKey); };
+  }, [expanded]);
+
+  const togglePlay = () => {
+    const el = video.current;
+    if (!el) return;
+    if (el.paused) el.play().catch(() => {});
+    else el.pause();
+  };
+  const toggleSound = () => {
+    const el = video.current;
+    if (!el) return;
+    el.muted = !el.muted;
+    setMuted(el.muted);
+  };
+  const toggleFullscreen = async () => {
+    const el = player.current, media = video.current;
+    if (!el || !media) return;
+    if (expanded) { setExpanded(false); return; }
+    if (document.fullscreenElement === el) { await document.exitFullscreen(); return; }
+    try {
+      if (el.requestFullscreen && document.fullscreenEnabled) { await el.requestFullscreen(); return; }
+      if (media.webkitEnterFullscreen) { media.webkitEnterFullscreen(); return; }
+    } catch {}
+    setExpanded(true);
+  };
+  return (
+    <div ref={runway} className={styles.showreelRunway} aria-label="Studio showreel" style={{"--reel-ratio":ratio}}>
+      <div className={styles.showreelStage}>
+        <div ref={player} className={styles.showreelPlayer} data-expanded={expanded} data-paused={!playing}>
+          <video
+            ref={video}
+            src={base + "/videos/Render.mp4"}
+            muted={muted}
+            playsInline
+            loop
+            preload="auto"
+            onLoadedMetadata={e => { const v=e.currentTarget; if(v.videoWidth && v.videoHeight) setRatio(v.videoWidth/v.videoHeight); }}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onEnded={() => setPlaying(false)}
+            aria-label="Ria Choi studio introduction video"
+          />
+          <div className={styles.showreelControls}>
+            <button type="button" onClick={togglePlay} aria-label={playing?"Pause video":"Play video"} title={playing?"Pause":"Play"}>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{playing?<path d="M8 5h3v14H8zm5 0h3v14h-3z"/>:<path d="M9 5v14l11-7z"/>}</svg>
+            </button>
+            <button type="button" onClick={toggleSound} aria-label={muted?"Unmute video":"Mute video"} title={muted?"Unmute":"Mute"}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>{muted?<path d="m17 9 5 6m0-6-5 6"/>:<><path d="M16 9a4 4 0 0 1 0 6"/><path d="M19 6a8 8 0 0 1 0 12"/></>}</svg>
+            </button>
+            <button type="button" onClick={toggleFullscreen} aria-label={expanded||fullscreen?"Exit full screen":"Expand video"} title={expanded||fullscreen?"Exit full screen":"Full screen"}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{expanded||fullscreen?<path d="M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6"/>:<path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/>}</svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   const track = useRef(null);
   const lastSpark = useRef({ x: -100, y: -100 });
@@ -208,6 +333,7 @@ export default function Home() {
   return (
     <main className={styles.canvas} aria-label="Ria Choi Digital Solution Studio">
       <section className={styles.introSection} aria-label="Studio introduction">
+        <StudioShowreel />
         <div className={styles.intro}>
         <GlassLogo src={base + "/new_logo_black.png"} />
         <div className={styles.introText}>
