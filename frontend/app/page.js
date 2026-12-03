@@ -382,6 +382,9 @@ export default function Home() {
       const ph = panel.offsetHeight;
       const center = Math.max(0,(vh-ph)/2);
       const startOffset = Math.min(vh*.22,ph*.38);
+      // Keep moving slowly through the pinned viewport rather than
+      // stopping at its center. Retain clearance above the card at release.
+      const endOffset = -Math.min(vh*.12,Math.max(0,center-36));
       const pinTravel = reduced.matches ? 0 : Math.max(0,Math.min(distance,-top));
       let rise = 0;
       if (!reduced.matches) {
@@ -392,7 +395,8 @@ export default function Home() {
           rise = desiredTop-top-center;
           if (top>vh) rise=12-center;
         } else {
-          rise = startOffset*(1-pinTravel/distance);
+          const progress = pinTravel/distance;
+          rise = startOffset+(endOffset-startOffset)*progress;
         }
       }
       stage.style.setProperty("--contact-pin",pinTravel+"px");
