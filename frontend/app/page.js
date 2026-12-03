@@ -465,14 +465,14 @@ function useSectionSlides(introRef, processRef, workRef) {
       root.style.overscrollBehaviorY=savedOverscroll;
     };
     const unlock = () => {
-      if(active || touch) return;
+      if(!gate || active || touch) return;
       gate=false; gesture="";
       clearTimeout(quietTimer);
       restore();
     };
     const checkQuiet = () => {
       clearTimeout(quietTimer);
-      if(active || touch) return;
+      if(!gate || active || touch) return;
       const remaining=240-(performance.now()-Math.max(lastWheel,lastTouch,lastNative));
       if(remaining<=0) unlock();
       else quietTimer=window.setTimeout(checkQuiet,remaining+8);
