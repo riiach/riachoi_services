@@ -154,17 +154,22 @@ function StudioShowreel() {
       const textHeight = heading?.offsetHeight || 0;
       const desiredGap = mobile.matches ? Math.max(160,Math.min(220,h*.24)) : Math.max(240,Math.min(320,h*.32));
       const gap = Math.min(desiredGap, Math.max(24,h-textHeight-112));
+      // Redistribute the existing space without changing the total group height.
+      // At scroll zero both spaces are zero, preserving the full-screen opening.
+      const topSpace = gap * .60;
+      const statementGap = gap - topSpace;
       const endW = Math.min(w*(mobile.matches?.80:.62), Math.max(80, Math.min(h*.72,h-textHeight-gap-32))*ratio);
       const endH = endW/ratio;
       el.style.setProperty("--reel-width", (w+(endW-w)*ease)+"px");
       el.style.setProperty("--reel-height", (h+(endH-h)*ease)+"px");
       el.style.setProperty("--reel-radius", (ease*(mobile.matches?18:36))+"px");
-      // Leave generous space between the shrinking video and the statement.
+      // Move part of the statement gap above the video as the frame shrinks.
       // All three lines share one flat flip progress.
       const t = motion.matches ? 1 : Math.max(0,Math.min(1,(progress-.80)/.20));
       const flip = t*t*(3-2*t);
       el.style.setProperty("--statement-height", (textHeight*ease)+"px");
-      el.style.setProperty("--statement-gap", (gap*ease)+"px");
+      el.style.setProperty("--reel-top-space", (topSpace*ease)+"px");
+      el.style.setProperty("--statement-gap", (statementGap*ease)+"px");
       el.style.setProperty("--flip-shift", ((flip-1)*105)+"%");
       el.style.setProperty("--flip-compression", (.2+.8*flip).toFixed(4));
       el.style.setProperty("--flip-opacity", Math.min(1,t*2.5).toFixed(4));
