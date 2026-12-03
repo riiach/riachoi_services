@@ -7,7 +7,7 @@ const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
 const cards = [
   { file: "ai.gif", label: "AI Implementation" },
   { file: "rocket.gif", label: "Startups" },
-  { file: "cart.gif", label: "E-Commerce" },
+  { file: "cart-5000341.gif", label: "E-Commerce" },
 ];
 
 const processSteps = [
