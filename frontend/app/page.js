@@ -76,14 +76,28 @@ function FrequentlyAskedQuestions() {
     let previous = -1;
     const update = () => {
       frame = 0;
-      if (manuallyControlled.current || reduced.matches) return;
+      if (reduced.matches) return;
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight;
-      // Open a single question at a time as the user scrolls through the section.
-      if (rect.top > vh * .76 || rect.bottom < vh * .12) return;
-      const distance = Math.max(0, vh * .76 - rect.top);
-      const range = Math.max(1, rect.height + vh * .64);
-      const index = Math.min(faqItems.length - 1, Math.floor(distance / range * faqItems.length));
+      if (rect.bottom <= 0 || rect.top >= vh) {
+        // Resume automatic progression on the next visit to this section.
+        manuallyControlled.current = false;
+        previous = -1;
+        return;
+      }
+      if (manuallyControlled.current) return;
+      const list = el.querySelector("."+styles.faqList);
+      const questions = Array.from(list.querySelectorAll("button"));
+      const listTop = list.getBoundingClientRect().top;
+      // Measure the collapsed row heights so accordion animations cannot
+      // move the activation thresholds and cause scroll-induced oscillation.
+      const trigger = vh * .66;
+      if (listTop > trigger) return;
+      let index = 0, top = listTop;
+      questions.forEach((button, i) => {
+        if (top <= trigger) index = i;
+        top += button.getBoundingClientRect().height + 1;
+      });
       if (index !== previous) {
         previous = index;
         setOpenIndex(index);
