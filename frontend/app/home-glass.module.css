@@ -201,13 +201,13 @@
 .glass { box-shadow: none; }
 
 /* Contact panel typography and alignment. */
-.contactPanel { background: #000; flex-direction: column; align-items: center; justify-content: center; gap: 0; text-align: center; }
-.contactPanel a { color: #aaa; font-weight: 600; line-height: 1.2; margin: 0; justify-content: center; }
-.contactPanel a:hover, .contactPanel a:focus-visible { color: #fff; }
+.contactPanel { background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.06), 0 16px 42px -10px rgba(0,0,0,.16), 0 0 0 1px rgba(0,0,0,.035); flex-direction: column; align-items: center; justify-content: center; gap: 0; text-align: center; }
+.contactPanel a { color: #666; font-weight: 600; line-height: 1.2; margin: 0; justify-content: center; }
+.contactPanel a:hover, .contactPanel a:focus-visible { color: #111; }
 
 @media (max-width: 767px) { .contactPanel { min-height: 330px; touch-action: auto; } }
 
-@media (min-width: 768px) { .contactPanel { min-height: calc(100dvh * 10 / 12); } }
+@media (min-width: 768px) { .contactPanel { min-height: clamp(280px, 58dvh, 520px); } }
 
 /* Transparent 3D brand mark and split introduction. */
 .intro { width:min(100%,1368px); margin:0 auto; min-height:100dvh; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:clamp(24px,5vw,72px); padding:clamp(24px,5vh,64px) clamp(24px,8vw,144px); }
