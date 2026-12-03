@@ -59,22 +59,41 @@ function neonSprite(image) {
     glow.drawImage(face,pad-sprite.width,pad);
   }
   glow.shadowColor = "transparent";
-  // Feather only the silhouette. Opaque lettering and highlights retain
-  // their original pixels, even where their colors change sharply.
-  const edgeWidth = Math.max(3, Math.round(Math.min(w, h) * .027));
-  for (let y = edgeWidth; y < h-edgeWidth; y++) {
-    for (let x = edgeWidth; x < w-edgeWidth; x++) {
+  // A blurred copy carries the face color across the silhouette. Keep the
+  // original face sharp in the center and feather just its perimeter.
+  const edgeWidth = Math.max(4, Math.round(Math.min(w,h) * .055));
+  const soft = document.createElement("canvas");
+  soft.width = sprite.width;
+  soft.height = sprite.height;
+  const haze = soft.getContext("2d");
+  haze.globalCompositeOperation = "lighter";
+  for (const [radius, count, weight] of [[.023,8,.45],[.056,16,.55]]) {
+    haze.globalAlpha = weight/count;
+    for (let j = 0; j < count; j++) {
+      const angle = 2*Math.PI*j/count;
+      haze.drawImage(face, pad+w*radius*Math.cos(angle), pad+h*radius*Math.sin(angle));
+    }
+  }
+  glow.globalAlpha = .72;
+  glow.drawImage(soft, 0, 0);
+  glow.globalAlpha = 1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
       const i = (y*w+x)*4;
       if (!data[i+3]) continue;
       let coverage = 0;
-      for (const stride of [1, -1, w, -w]) {
-        for (let d = 1; d <= edgeWidth; d++) coverage += original[i + 4*d*stride + 3];
+      for (let d = 1; d <= edgeWidth; d++) {
+        if (x>=d) coverage += original[i-4*d+3];
+        if (x+d<w) coverage += original[i+4*d+3];
+        if (y>=d) coverage += original[i-4*w*d+3];
+        if (y+d<h) coverage += original[i+4*w*d+3];
       }
-      data[i+3] *= coverage / (4*edgeWidth*255);
+      const t = Math.max(0, 2*coverage/(4*edgeWidth*255)-1);
+      data[i+3] *= t*t*(3-2*t);
     }
   }
-  ctx.putImageData(pixels, 0, 0);
-  glow.drawImage(face, pad, pad);
+  ctx.putImageData(pixels,0,0);
+  glow.drawImage(face,pad,pad);
   return { sprite, pad };
 }
 
