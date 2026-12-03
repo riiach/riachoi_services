@@ -163,12 +163,12 @@ export default function GlassLogo({src}){
         environment=pmrem.fromScene(room,.05);
         scene.environment=environment.texture;
         room.dispose();room=null;pmrem.dispose();pmrem=null;
-        material=new T.MeshPhysicalMaterial({color:0xc7d9e6,metalness:0,roughness:.13,transmission:.78,thickness:.45,ior:1.48,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:1.5,attenuationColor:new T.Color(0xc7d9e6),attenuationDistance:2.5});
+        material=new T.MeshPhysicalMaterial({color:0x191919,metalness:0,roughness:.15,transmission:.55,thickness:.45,ior:1.48,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:1.25,attenuationColor:new T.Color(0x242424),attenuationDistance:.85});
         mesh=new T.Mesh(geometry,material);
         mesh.rotation.set(-.12,-.40,.025);
         scene.add(mesh);
         const light=new T.DirectionalLight(0xffffff,2);light.position.set(-3,5,4);scene.add(light);
-        const rim=new T.DirectionalLight(0xc5deff,1.4);rim.position.set(4,1,-3);scene.add(rim);
+        const rim=new T.DirectionalLight(0xffffff,1.4);rim.position.set(4,1,-3);scene.add(rim);
         const resize=()=>{
           const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
           renderer.setSize(w,h,false);camera.aspect=w/h;
