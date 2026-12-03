@@ -179,3 +179,20 @@
 .stage .motifHaloWide { opacity: .58; filter: blur(22px); }
 .stage .motifHaloNear { opacity: .73; filter: blur(8px); }
 .stage .motifBase { filter: blur(1.15px); }
+
+/* Word-by-word editorial layout: vertical rules only between words. */
+.heroText h1 {
+  display: grid;
+  grid-template-columns: max-content max-content max-content;
+  justify-content: space-between;
+  align-items: stretch;
+  font-size: clamp(24px, 6.6vw, 116px);
+  line-height: 1.05;
+  letter-spacing: -.07em;
+}
+.heroText h1 > span { padding: .15em 0; border: 0; }
+.heroText h1 > span + span { border-top: 0; border-left: 1px solid #24242450; padding-left: .32em; }
+@media (max-width: 700px) {
+  .heroText h1 { font-size: clamp(18px, 6.35vw, 44px); letter-spacing: -.065em; }
+  .heroText h1 > span + span { padding-left: .24em; }
+}
