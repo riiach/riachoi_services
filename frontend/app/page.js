@@ -324,6 +324,61 @@ function GlassCta({href, children, className=""}) {
   );
 }
 
+function LandingHeader() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const header = ref.current;
+    const player = document.querySelector("[data-reel-slot] video");
+    if (!header || !player) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const h = header.getBoundingClientRect(), v = player.getBoundingClientRect();
+      // The opening video is physically above the header. Keep completely
+      // covered links out of the tab order until the video reveals them.
+      const covered = v.left <= h.left+1 && v.right >= h.right-1 &&
+        v.top <= h.top+1 && v.bottom >= h.bottom-1;
+      header.inert = covered;
+      header.dataset.covered = covered ? "true" : "false";
+    };
+    const schedule = () => { if (!frame) frame=requestAnimationFrame(update); };
+    const observer = new ResizeObserver(schedule);
+    observer.observe(player);
+    observer.observe(header);
+    window.addEventListener("scroll",schedule,{passive:true});
+    window.addEventListener("resize",schedule);
+    update();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("scroll",schedule);
+      window.removeEventListener("resize",schedule);
+    };
+  }, []);
+  const route = path => base ? "https://riachoi-services.vercel.app"+path : path;
+  return (
+    <header ref={ref} className={styles.landingHeader} data-covered="true">
+      <a className={styles.landingBrand} href="#home">Ria Choi</a>
+      <nav className={styles.landingNav} aria-label="Main navigation">
+        {[["About","/about"],["Blog","/blog"],["Portfolio","/portfolio"],["Work","/work"]].map(([label,path])=>(
+          <a key={path} href={route(path)}>{label}</a>
+        ))}
+      </nav>
+      <div className={styles.landingPlatforms} aria-label="Freelance platforms">
+        <a href="https://contra.com/ria_choi_wzmyovc8" target="_blank" rel="noopener noreferrer" aria-label="Contra" title="Contra">
+          <svg viewBox="0 0 72 72" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d="M36 0 C32 20 26 28 0 36 C26 44 32 52 36 72 C40 52 46 44 72 36 C46 28 40 20 36 0 Z M34 0 H38 V34 H72 V38 H38 V72 H34 V38 H0 V34 H34 Z"/></svg>
+        </a>
+        <a href="https://www.fiverr.com/users/riiach/portfolio" target="_blank" rel="noopener noreferrer" aria-label="Fiverr portfolio" title="Fiverr">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 9h2V7a5 5 0 0 1 5-5h3v4h-3a1 1 0 0 0-1 1v2h6v9h2v4h-8v-4h2v-5h-2v9H5v-4h2v-5H5z"/><circle cx="19.5" cy="6" r="2" fill="currentColor"/></svg>
+        </a>
+        <span className={styles.platformPending} aria-label="Upwork profile not linked" title="Upwork — profile URL not configured">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6v6c0 4 6 4 6 0V6c1 4 3 9 7 9a5 5 0 1 0-4.9-6.1L9 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
+        </span>
+      </div>
+    </header>
+  );
+}
+
 export default function Home() {
   const track = useRef(null);
   const burstHost = useRef(null);
@@ -493,7 +548,8 @@ export default function Home() {
     };
   }, []);
   return (
-    <main className={styles.canvas} aria-label="Ria Choi Digital Solution Studio">
+    <main id="home" className={styles.canvas} aria-label="Ria Choi Digital Solution Studio">
+      <LandingHeader />
       <section className={styles.introSection} aria-label="Studio introduction">
         <div ref={burstHost} className={styles.burstHost}>
           <GlassBurst host={burstHost} layer={burstLayer} tray={burstTray} barrier={introReveal} glowTarget={contact} launch={launchBurst} base={base} />
