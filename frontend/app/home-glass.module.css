@@ -291,3 +291,22 @@
 .faqAnswer p { margin:0; padding:0 20px 24px 0; color:#777; font-size:clamp(14px,1.15vw,16px); line-height:1.6; letter-spacing:-.015em; }
 @media(max-width:767px){ .faqInner { min-height:auto; grid-template-columns:1fr; gap:32px; padding:64px 24px; } .faqIntro { position:static; } .faqIntro h2 { font-size:36px; } .faqQuestion { font-size:17px; padding:20px 0; } }
 @media(prefers-reduced-motion:reduce){ .faqArrow,.faqAnswer { transition:none; } }
+
+/* Native sticky pin, with a separate scroll runway for all seven FAQ steps. */
+.canvas { overflow:visible; overflow-x:clip; }
+.faqSection { position:relative; }
+.faqSection::after { content:""; display:block; height:var(--faq-travel,0px); pointer-events:none; }
+.faqInner { position:sticky; top:var(--faq-pin-top,0px); min-height:100svh; align-content:center; padding-block:clamp(32px,7vh,88px); }
+.faqIntro { position:static; }
+.faqQuestion { padding-block:clamp(15px,2.4vh,24px); }
+@media(max-width:767px) {
+  .faqInner { min-height:100svh; gap:24px; padding:32px 24px; }
+  .faqIntro h2 { font-size:clamp(28px,7.6vw,36px); }
+  .faqIntro p { margin-top:10px; font-size:14px; }
+  .faqQuestion { padding-block:12px; font-size:16px; gap:12px; }
+  .faqAnswer p { padding-bottom:16px; font-size:14px; line-height:1.45; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .faqSection::after { display:none; }
+  .faqInner { position:static; min-height:auto; }
+}

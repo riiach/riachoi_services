@@ -66,53 +66,72 @@ const faqItems = [
 function FrequentlyAskedQuestions() {
   const section = useRef(null);
   const [openIndex, setOpenIndex] = useState(-1);
-  const manuallyControlled = useRef(false);
+  const panel = useRef(null);
 
   useEffect(() => {
-    const el = section.current;
-    if (!el) return;
+    const el = section.current, inner = panel.current;
+    if (!el || !inner) return;
+    const list = inner.querySelector("."+styles.faqList);
+    const questions = Array.from(list.querySelectorAll("button"));
+    const answers = Array.from(list.querySelectorAll("."+styles.faqAnswerInner));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    let previous = -1;
+    let frame = 0, previous = -2, pinTop = 0, step = 200, delay = 40;
     const update = () => {
       frame = 0;
       if (reduced.matches) return;
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      if (rect.bottom <= 0 || rect.top >= vh) {
-        // Resume automatic progression on the next visit to this section.
-        manuallyControlled.current = false;
-        previous = -1;
-        return;
-      }
-      if (manuallyControlled.current) return;
-      const list = el.querySelector("."+styles.faqList);
-      const questions = Array.from(list.querySelectorAll("button"));
-      const listTop = list.getBoundingClientRect().top;
-      // Measure the collapsed row heights so accordion animations cannot
-      // move the activation thresholds and cause scroll-induced oscillation.
-      const trigger = vh * .66;
-      if (listTop > trigger) return;
-      let index = 0, top = listTop;
-      questions.forEach((button, i) => {
-        if (top <= trigger) index = i;
-        top += button.getBoundingClientRect().height + 1;
-      });
+      const distance = pinTop - el.getBoundingClientRect().top;
+      // No automatic expansion until the entire panel has reached its pin.
+      const index = distance < delay ? -1 : Math.min(faqItems.length - 1, Math.floor((distance-delay)/step));
       if (index !== previous) {
         previous = index;
         setOpenIndex(index);
       }
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-    schedule();
-    window.addEventListener("scroll", schedule, {passive:true});
-    window.addEventListener("resize", schedule);
-    return () => { window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); cancelAnimationFrame(frame); };
+    const measure = () => {
+      if (reduced.matches) {
+        el.style.removeProperty("--faq-travel");
+        el.style.removeProperty("--faq-pin-top");
+        list.style.removeProperty("min-height");
+        previous = -2;
+        return;
+      }
+      // Reserve the tallest answer's space so opening a row never changes
+      // the pin distance or causes the page to jump.
+      const collapsedHeight = 1 + questions.reduce((sum,b) => sum+b.getBoundingClientRect().height+1,0);
+      const answerHeight = Math.max(0,...answers.map(a => a.scrollHeight));
+      list.style.minHeight = Math.ceil(collapsedHeight+answerHeight)+"px";
+      const vh = window.innerHeight;
+      pinTop = Math.min(0, vh - inner.getBoundingClientRect().height);
+      step = Math.round(Math.max(180,Math.min(300,vh*.32)));
+      delay = Math.round(Math.max(32,vh*.06));
+      el.style.setProperty("--faq-pin-top",pinTop+"px");
+      // One scroll interval per answer, including the final answer before release.
+      el.style.setProperty("--faq-travel",(delay+step*faqItems.length)+"px");
+      schedule();
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(inner);
+    questions.forEach(q=>observer.observe(q));
+    measure();
+    window.addEventListener("scroll",schedule,{passive:true});
+    window.addEventListener("resize",measure);
+    reduced.addEventListener("change",measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll",schedule);
+      window.removeEventListener("resize",measure);
+      reduced.removeEventListener("change",measure);
+      cancelAnimationFrame(frame);
+      list.style.removeProperty("min-height");
+      el.style.removeProperty("--faq-travel");
+      el.style.removeProperty("--faq-pin-top");
+    };
   }, []);
 
   return (
     <section ref={section} className={styles.faqSection} aria-labelledby="faq-heading">
-      <div className={styles.faqInner}>
+      <div ref={panel} className={styles.faqInner}>
         <div className={styles.faqIntro}>
           <h2 id="faq-heading">Frequently asked<br />questions.</h2>
           <p>A few things you might want to know before we start working together.</p>
@@ -123,7 +142,7 @@ function FrequentlyAskedQuestions() {
             return (
               <div key={question} className={styles.faqItem}>
                 <h3>
-                  <button id={"faq-question-"+i} className={styles.faqQuestion} type="button" aria-expanded={expanded} aria-controls={"faq-answer-"+i} onClick={() => { manuallyControlled.current = true; setOpenIndex(current => current === i ? -1 : i); }}>
+                  <button id={"faq-question-"+i} className={styles.faqQuestion} type="button" aria-expanded={expanded} aria-controls={"faq-answer-"+i} onClick={() => setOpenIndex(current => current === i ? -1 : i)}>
                     <span>{question}</span>
                     <svg className={styles.faqArrow} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 3.5v13M4.5 11l5.5 5.5 5.5-5.5"/></svg>
                   </button>
