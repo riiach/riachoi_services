@@ -262,9 +262,7 @@ function StudioStatement() {
         const top = row.getBoundingClientRect().top;
         const progress = reduced.matches ? 1 : Math.max(0, Math.min(1, (h*.96-top)/(h*.39)));
         const eased = progress*progress*(3-2*progress);
-        row.style.setProperty("--flip-angle", ((1-eased)*-88)+"deg");
-        row.style.setProperty("--flip-shift", ((1-eased)*48)+"%");
-        row.style.setProperty("--flip-opacity", Math.min(1,progress*3).toFixed(3));
+        row.style.setProperty("--flip-shift", ((1-eased)*110)+"%");
       }
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };

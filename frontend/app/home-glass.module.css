@@ -333,10 +333,10 @@
 @media(max-width:767px) { .showreelRunway { min-height:calc(100dvh + clamp(100px,28svh,240px)); } }
 @media(prefers-reduced-motion:reduce) { .showreelRunway { min-height:0; } .showreelStage { position:relative; } }
 
-/* Editorial statement below the showreel, with individually scrubbed 3D line flips. */
+/* Flat, clipped vertical line reveal, scrubbed by scrolling. */
 .studioStatement { width:100%; min-height:85svh; display:grid; place-items:center; padding:clamp(100px,18svh,200px) clamp(16px,5vw,80px) clamp(120px,22svh,240px); background:#fff; color:#111; }
-.statementHeading { width:100%; max-width:1440px; margin:0; display:flex; flex-direction:column; align-items:center; gap:.12em; font-family:var(--font-inter),Inter,sans-serif; font-weight:400; font-size:clamp(30px,7.1vw,108px); line-height:1.14; letter-spacing:-.065em; text-align:center; }
-.statementLine { display:block; width:100%; perspective:900px; overflow:clip; padding:.065em 0 .12em; }
-.statementLine > span { display:block; white-space:nowrap; transform-origin:center bottom; transform:translateY(var(--flip-shift,0%)) rotateX(var(--flip-angle,0deg)); opacity:var(--flip-opacity,1); backface-visibility:hidden; }
-@media(max-width:767px) { .studioStatement { min-height:66svh; padding:100px 12px 120px; } .statementHeading { font-size:clamp(20px,7.3vw,54px); gap:.25em; } }
-@media(prefers-reduced-motion:reduce) { .statementLine > span { transform:none; opacity:1; } }
+.statementHeading { width:100%; max-width:1440px; margin:0; display:flex; flex-direction:column; align-items:center; gap:.12em; font-family:var(--font-inter),Inter,sans-serif; font-weight:400; font-size:clamp(26px,5.2vw,76px); line-height:1.14; letter-spacing:-.08em; text-align:center; }
+.statementLine { display:block; width:100%; overflow:hidden; padding:.065em 0 .12em; }
+.statementLine > span { display:block; white-space:nowrap; transform:translateY(var(--flip-shift,0%)); }
+@media(max-width:767px) { .studioStatement { min-height:66svh; padding:100px 12px 120px; } .statementHeading { font-size:clamp(18px,5.7vw,42px); gap:.18em; } }
+@media(prefers-reduced-motion:reduce) { .statementLine > span { transform:none; } }
