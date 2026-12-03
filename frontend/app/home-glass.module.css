@@ -293,11 +293,11 @@
 @media(prefers-reduced-motion:reduce){ .faqArrow,.faqAnswer { transition:none; } }
 
 /* Natural page scrolling: only the FAQ introduction stays sticky.
-   Each question owns its scroll interval rather than pinning the whole panel. */
+   Closed questions occupy only their header height. */
 .canvas { overflow:visible; overflow-x:clip; }
 .faqInner { position:relative; min-height:auto; align-items:start; padding-block:clamp(64px,12vh,144px); }
 .faqIntro { position:sticky; top:clamp(48px,12vh,120px); }
-.faqItem { min-height:var(--faq-row-height,clamp(180px,36vh,320px)); }
+.faqItem { min-height:0; }
 .faqQuestion { padding-block:clamp(15px,2.4vh,24px); }
 @media(max-width:767px) {
   .faqInner { gap:32px; padding:64px 24px; }
@@ -308,3 +308,10 @@
   .faqAnswer p { padding-bottom:20px; font-size:14px; line-height:1.5; }
 }
 @media(prefers-reduced-motion:reduce) { .faqItem { min-height:0; } }
+
+/* Compact FAQ accordion: never reserve the answer's space while closed. */
+.faqSection { overflow-anchor:none; }
+.faqInner { padding-bottom:clamp(100px,23vh,240px); }
+.faqAnswer[data-expanded="false"] { grid-template-rows:0fr; opacity:0; visibility:hidden; }
+.faqAnswerInner { min-height:0; min-width:0; overflow:hidden; }
+@media(max-width:767px) { .faqInner { padding-bottom:clamp(80px,16vh,140px); } }

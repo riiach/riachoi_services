@@ -71,19 +71,21 @@ function FrequentlyAskedQuestions() {
   useEffect(() => {
     const el = section.current, inner = panel.current;
     if (!el || !inner) return;
-    const rows = Array.from(inner.querySelectorAll("."+styles.faqItem));
+    const list = inner.querySelector("."+styles.faqList);
+    const buttons = Array.from(list.querySelectorAll("button"));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0, previous = -2;
+    let frame = 0, previous = -1, thresholds = [];
     const update = () => {
       frame = 0;
       if (reduced.matches) return;
-      const trigger = window.innerHeight * .56;
+      const vh = window.innerHeight;
+      // Let the compact, fully closed list enter the viewport before
+      // opening the first answer. Only scroll moves the active index.
+      const distance = vh * .48 - list.getBoundingClientRect().top;
       let index = -1;
-      for (let i=0;i<rows.length;i++) {
-        if (rows[i].getBoundingClientRect().top <= trigger) index=i;
+      for (let i=0;i<thresholds.length;i++) {
+        if (distance >= thresholds[i]) index=i;
       }
-      // Each row has a reserved scroll interval. Opening the answer
-      // does not move the next row or alter its activation point.
       if (index !== previous) {
         previous = index;
         setOpenIndex(index);
@@ -91,34 +93,32 @@ function FrequentlyAskedQuestions() {
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const measure = () => {
-      previous=-2;
-      if (reduced.matches) {
-        rows.forEach(row=>row.style.removeProperty("--faq-row-height"));
-        return;
-      }
-      const interval = Math.max(180, Math.min(320, window.innerHeight*.36));
-      rows.forEach(row=>{
-        const button = row.querySelector("button");
-        const answer = row.querySelector("."+styles.faqAnswerInner);
-        const content = answer.querySelector("p");
-        const height = Math.max(interval, button.getBoundingClientRect().height + content.getBoundingClientRect().height + 32);
-        row.style.setProperty("--faq-row-height", Math.ceil(height)+"px");
+      let offset = 0;
+      // Measure question headers only. Expanded answers never change the
+      // activation thresholds, nor do closed rows reserve answer space.
+      thresholds = buttons.map(button => {
+        const at = offset;
+        offset += Math.max(64, button.getBoundingClientRect().height + 1);
+        return at;
       });
-      schedule();
+    };
+    const onMotionChange = () => {
+      previous = -1;
+      setOpenIndex(-1);
+      measure();
     };
     const observer = new ResizeObserver(measure);
-    rows.forEach(row=>{observer.observe(row.querySelector("button"));observer.observe(row.querySelector("p"));});
+    buttons.forEach(button => observer.observe(button));
     measure();
     window.addEventListener("scroll",schedule,{passive:true});
     window.addEventListener("resize",measure);
-    reduced.addEventListener("change",measure);
+    reduced.addEventListener("change",onMotionChange);
     return () => {
       observer.disconnect();
       window.removeEventListener("scroll",schedule);
       window.removeEventListener("resize",measure);
-      reduced.removeEventListener("change",measure);
+      reduced.removeEventListener("change",onMotionChange);
       cancelAnimationFrame(frame);
-      rows.forEach(row=>row.style.removeProperty("--faq-row-height"));
     };
   }, []);
 
