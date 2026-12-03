@@ -270,6 +270,24 @@ function StudioStatement() {
   );
 }
 
+function GlassCta({href, children, className=""}) {
+  const [pressed, setPressed] = useState(false);
+  const release = useRef(null);
+  useEffect(() => () => clearTimeout(release.current), []);
+  const activate = () => {
+    clearTimeout(release.current);
+    setPressed(true);
+    release.current = setTimeout(() => setPressed(false), 700);
+  };
+  return (
+    <a href={href} className={styles.glassCta+" "+className}
+      data-pressed={pressed?"true":undefined} onClick={activate}>
+      <span className={styles.glassCtaLight} aria-hidden="true" />
+      <span className={styles.glassCtaLabel}>{children}</span>
+    </a>
+  );
+}
+
 export default function Home() {
   const track = useRef(null);
   const burstHost = useRef(null);
@@ -450,7 +468,7 @@ export default function Home() {
         <div className={styles.introText}>
           <h1>Thoughtful Digital Solutions.</h1>
           <p>As a computer science student, I build professional websites from initial design to secure implementation, delivering engineering solutions tailored to your business.</p>
-          <a className={styles.introLink} href="#process"><span>See how I work</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5 M4.5 3.5 H12.5 V11.5"/></svg></a>
+          <GlassCta href="#process">See how I work</GlassCta>
         </div>
         </div>
         </div>
@@ -462,7 +480,7 @@ export default function Home() {
             <h2 id="process-heading">My professional<br />process.</h2>
             <div className={styles.processIntroduction}>
               <p>From understanding your business to building a secure website, I work with you at every step.</p>
-              <a className={styles.processLink} href="#work"><span>About</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5 M4.5 3.5 H12.5 V11.5"/></svg></a>
+              <GlassCta href="#work" className={styles.processLink}>About</GlassCta>
             </div>
           </div>
           <div className={styles.processBody}>
@@ -483,7 +501,7 @@ export default function Home() {
       <div className={styles.specialties}>
       <div className={styles.specialtiesHeader}>
         <h2 id="specialties-heading" className={styles.specialtiesTitle}>What I’m specialized in.</h2>
-        <a className={styles.introLink} href={base ? "https://riachoi-services.vercel.app/portfolio" : "/portfolio"}><span>View my work</span></a>
+        <a className={styles.workCta} href={base ? "https://riachoi-services.vercel.app/portfolio" : "/portfolio"}><span>View my work</span></a>
       </div>
       <div className={styles.viewport}>
       <div ref={track} className={styles.cards} aria-label="Services">
