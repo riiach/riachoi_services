@@ -409,7 +409,7 @@ export default function GlassLogo({src}){
           inclusions.push(grass);
           if (spread) coat = grass;
           else planted.push(center);
-          if (!reduced.matches) growing.push(grass);
+          if (!reduced.matches) growing.push({ grass, started: performance.now() });
           return true;
         }
         const plantAtPointer = (event, spread) => {
@@ -453,10 +453,10 @@ export default function GlassLogo({src}){
           mesh.rotation.set(-.12+.085*Math.sin(elapsed*2*Math.PI/5.6),
             -.40-elapsed*2*Math.PI/16, .025+.078*Math.sin(elapsed*2*Math.PI/4.1));
           for (let i = growing.length - 1; i >= 0; i--) {
-            const grass = growing[i];
+            const { grass, started } = growing[i];
             const growth = grass.material.uniforms.growth;
             const duration = grass === coat ? 2.6 : .45;
-            growth.value = reduced.matches ? 1 : Math.min(1, growth.value + dt / duration);
+            growth.value = reduced.matches ? 1 : T.MathUtils.clamp((now - started) / (duration * 1000), 0, 1);
             if (growth.value === 1) growing.splice(i, 1);
           }
           renderer.render(scene,camera);
