@@ -5,16 +5,16 @@ import Matter from "matter-js";
 
 const { Bodies, Body, Composite, Constraint, Engine, Query, Sleeping, Vertices } = Matter;
 const STEP = 1000 / 120;
-const letters = ["r", "i", "a", "c", "h", "o", "i"];
 const shapes = ["flower", "heart", "star", "sparkle", "sphere", "rounded-square", "ring",
   "droplet", "triangle", "dumbbell", "half-dome", "arch", "capsule"];
-const cutouts = [
-  ...letters.map((name, i) => `letter-0${i + 1}-${name}`),
-  ...shapes.map((name, i) => `shape-${String(i + 1).padStart(2, "0")}-${name}`)
-];
+const yellowShapes = new Set(["flower", "heart", "star", "sphere", "ring", "droplet", "capsule"]);
+const cutouts = shapes.flatMap((name, i) => {
+  const file = `shape-${String(i + 1).padStart(2, "0")}-${name}`;
+  return yellowShapes.has(name) ? [{ file }, { file, yellow: true }] : [{ file }];
+});
 
 // Bake the softened alpha edge and colored bloom once at source resolution.
-function neonSprite(image) {
+function neonSprite(image, yellow) {
   const w = image.width, h = image.height;
   const face = document.createElement("canvas");
   face.width = w;
@@ -23,6 +23,16 @@ function neonSprite(image) {
   ctx.drawImage(image, 0, 0);
   const pixels = ctx.getImageData(0, 0, w, h);
   const data = pixels.data, original = data.slice();
+  if (yellow) {
+    // Remap chroma while retaining the frosted highlights and contrast.
+    for (let i = 0; i < data.length; i += 4) {
+      const high = Math.max(data[i], data[i+1], data[i+2]);
+      const low = Math.min(data[i], data[i+1], data[i+2]);
+      data[i] = high;
+      data[i+1] = low + .84*(high-low);
+      data[i+2] = low;
+    }
+  }
   let red = 0, green = 0, blue = 0, weight = 0;
   for (let y = 3; y < h - 3; y++) {
     for (let x = 3; x < w - 3; x++) {
@@ -118,7 +128,7 @@ function restoreSphere(image) {
   return canvas;
 }
 
-async function loadBlock(src) {
+async function loadBlock(src, yellow) {
   const image = new Image();
   image.src = src;
   await image.decode();
@@ -141,7 +151,7 @@ async function loadBlock(src) {
     if (right >= 0) points.push({ x: (left + .5) / 48, y: (y + .5) / 48 },
       { x: (right + .5) / 48, y: (y + .5) / 48 });
   }
-  return { image, ...neonSprite(face), hull: Vertices.hull(points) };
+  return { image, ...neonSprite(face, yellow), hull: Vertices.hull(points) };
 }
 
 export default function GlassBurst({ host, layer, tray, barrier, glowTarget, launch, base }) {
@@ -246,7 +256,7 @@ export default function GlassBurst({ host, layer, tray, barrier, glowTarget, lau
       if (blocks.length) wake();
     }
 
-    const assets = Promise.allSettled(cutouts.map(name => loadBlock(`${base}/cutouts/${name}.png`)));
+    const assets = Promise.allSettled(cutouts.map(({ file, yellow }) => loadBlock(`${base}/cutouts/${file}.png`, yellow)));
     // Reuse the exact neon colors already calculated for the block sprites.
     // No additional image downloads or canvas pixel reads for the contact card.
     assets.then(results => {
