@@ -97,37 +97,6 @@ function traceLogo(image, T) {
   return outer.map(l=>l.shape);
 }
 
-// Smooth face normals across the bevel's duplicated vertices without
-// allowing large triangulated cap faces to dominate the curved normals.
-function smoothNormals(geometry,T){
-  const p=geometry.getAttribute("position"), n=geometry.getAttribute("normal");
-  const sums=new Map(), keys=[];
-  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
-  const u=new T.Vector3(),v=new T.Vector3(),face=new T.Vector3();
-  const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].map(x=>Math.round(x*100000)).join(",");
-  for(let i=0;i<p.count;i+=3){
-    a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1);c.fromBufferAttribute(p,i+2);
-    face.crossVectors(u.subVectors(b,a),v.subVectors(c,a));
-    if(face.lengthSq()<1e-20)continue;
-    face.normalize();
-    const tri=[a,b,c];
-    for(let j=0;j<3;j++){
-      const k=key(i+j);keys[i+j]=k;
-      const weight=u.subVectors(tri[(j+1)%3],tri[j]).angleTo(v.subVectors(tri[(j+2)%3],tri[j]));
-      if(!sums.has(k))sums.set(k,new T.Vector3());
-      sums.get(k).addScaledVector(face,weight);
-    }
-  }
-  for(const value of sums.values())value.normalize();
-  for(let i=0;i<p.count;i++){
-    const normal=sums.get(keys[i]||key(i));
-    if(normal&&normal.lengthSq()>.5)n.setXYZ(i,normal.x,normal.y,normal.z);
-  }
-  n.needsUpdate=true;
-}
-
-// Find the broad, rounded regions of the original silhouette. The spheres
-// are separate opaque meshes inside a transmissive resin casting, not a decal.
 // Sample signed planar clearance from the original rounded logo paths.
 // The shell and the inset core share this field, so holes and silhouettes
 // remain aligned at every rotation angle.
@@ -145,54 +114,62 @@ function buildLogoField(shapes, center, scale, T) {
     }
     return inside;
   }
-  const segments=contours.flatMap(c=>[c.outer,...c.holes]).flatMap(poly=>poly.map((b,i)=>{
-    const a=poly[(i+poly.length-1)%poly.length],dx=b.x-a.x,dy=b.y-a.y;
-    return {x:a.x,y:a.y,dx,dy,inv:1/Math.max(1e-12,dx*dx+dy*dy)};
-  }));
+  const segments = contours.flatMap(c => [c.outer, ...c.holes]).flatMap(poly =>
+    poly.map((b, i) => {
+      const a = poly[(i + poly.length - 1) % poly.length];
+      return {a, b, length: Math.hypot(b.x - a.x, b.y - a.y)};
+    }).filter(edge => edge.length > 0)
+  );
   const n=193,extent=1.74,step=2*extent/(n-1),field=new Float32Array(n*n);
   const point=(x,y)=>[-extent+x*step,-extent+y*step];
+  let peak = 0;
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
     const [px,py]=point(x,y);
     const inside=contours.some(c=>contains(c.outer,px,py)&&!c.holes.some(h=>contains(h,px,py)));
-    let best=Infinity;
-    for(const a of segments){
-      const dx=px-a.x,dy=py-a.y,t=Math.max(0,Math.min(1,(dx*a.dx+dy*a.dy)*a.inv));
-      best=Math.min(best,(dx-t*a.dx)**2+(dy-t*a.dy)**2);
+    // Integrate 1/r³ over each line segment. sqrt(2/integral) approaches
+    // Euclidean distance at a straight boundary and stays smooth where two
+    // or more boundaries are equally close, including at branch junctions.
+    let integral = 0;
+    for (const {a, b, length} of segments) {
+      const ax = a.x - px, ay = a.y - py;
+      const bx = b.x - px, by = b.y - py;
+      const ra = Math.sqrt(ax * ax + ay * ay), rb = Math.sqrt(bx * bx + by * by);
+      const product = ra * rb;
+      const denominator = product * (product + ax * bx + ay * by);
+      integral += length * (ra + rb) / Math.max(1e-24, denominator);
     }
-    field[y*n+x]=Math.sqrt(best)*(inside?1:-1);
+    field[y*n+x]=Math.sqrt(2/integral)*(inside?1:-1);
   }
-  // Gaussian smoothing removes tiny distance-field ridges from the traced
-  // PNG and medial axes, without replacing the original logo outline.
+  // Filter residual subpixel variation from the PNG trace.
   const kernel=[1,4,6,4,1], scratch=new Float32Array(field.length);
   const clampIndex=i=>Math.max(0,Math.min(n-1,i));
-  for(let pass=0;pass<5;pass++){
-    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-      let sum=0;
-      for(let k=-2;k<=2;k++)sum+=kernel[k+2]*field[y*n+clampIndex(x+k)];
-      scratch[y*n+x]=sum/16;
-    }
-    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-      let sum=0;
-      for(let k=-2;k<=2;k++)sum+=kernel[k+2]*scratch[clampIndex(y+k)*n+x];
-      field[y*n+x]=sum/16;
-    }
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    let sum=0;
+    for(let k=-2;k<=2;k++)sum+=kernel[k+2]*field[y*n+clampIndex(x+k)];
+    scratch[y*n+x]=sum/16;
+  }
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    let sum=0;
+    for(let k=-2;k<=2;k++)sum+=kernel[k+2]*scratch[clampIndex(y+k)*n+x];
+    field[y*n+x]=sum/16;
   }
   // Derivatives of the smoothed implicit surface give continuous normals,
   // independent of irregular triangle sizes at the rounded equator.
   const gx=new Float32Array(field.length),gy=new Float32Array(field.length);
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
     const i=y*n+x;
+    peak = Math.max(peak, field[i]);
     gx[i]=(field[y*n+clampIndex(x+1)]-field[y*n+clampIndex(x-1)])/(2*step);
     gy[i]=(field[clampIndex(y+1)*n+x]-field[clampIndex(y-1)*n+x])/(2*step);
   }
-  return {field,n,point,gx,gy};
+  return {field,n,point,gx,gy,peak};
 }
 
-// A closed pill-like volume: front and rear meet at a rounded equator,
-// with an elliptical shoulder instead of a flat vertical extruded wall.
-// The core uses both an XY inset and a smaller Z radius.
-function buildRoundedVolume(layout,inset,halfDepth,shoulder,T,withColor=false){
-  const {field,n,point,gx,gy}=layout;
+// The two nested level sets satisfy z² = gain * (distance - inset).
+// Reflection about z=0 closes each skin smoothly at its own outline.
+function buildRoundedVolume(layout,inset,halfDepth,T,withColor=false){
+  const {field,n,point,gx,gy,peak}=layout;
+  const gain = halfDepth * halfDepth / (peak - inset);
   const positions=[],normals=[],indices=[],colors=[],vertexMap=new Map();
   const blue=new T.Color("#0874E8"),sky=new T.Color("#259AF8"),cyan=new T.Color("#20BCEB"),color=new T.Color();
   const node=(x,y)=>{const [px,py]=point(x,y);const i=y*n+x;return {x:px,y:py,d:field[i]-inset,gx:gx[i],gy:gy[i]};};
@@ -207,14 +184,12 @@ function buildRoundedVolume(layout,inset,halfDepth,shoulder,T,withColor=false){
     return out;
   }
   function vertex(p,side){
-    const t=Math.max(0,Math.min(1,p.d/shoulder));
-    const z=side*halfDepth*Math.sqrt(Math.max(0,1-(1-t)*(1-t)));
+    const z = side * Math.sqrt(gain * p.d);
     const key=[p.x,p.y,z].map(v=>Math.round(v*1e6)).join(",");
     if(vertexMap.has(key))return vertexMap.get(key);
     const i=positions.length/3;positions.push(p.x,p.y,z);vertexMap.set(key,i);
-    // Analytic outward normal of (1-d/shoulder)^2+(z/halfDepth)^2=1.
-    // Both sides share the same normal at z=0, avoiding a visible seam.
-    const nx=-(1-t)*p.gx/shoulder,ny=-(1-t)*p.gy/shoulder,nz=z/(halfDepth*halfDepth);
+    // Gradient of the same implicit surface, including its equator.
+    const nx = -gain * p.gx, ny = -gain * p.gy, nz = 2 * z;
     const length=Math.hypot(nx,ny,nz);
     if(length>1e-8)normals.push(nx/length,ny/length,nz/length);
     else normals.push(0,0,side);
@@ -273,9 +248,7 @@ export default function GlassLogo({src}){
         const scale=3.25/Math.max(size.x,size.y);
         const layout=buildLogoField(shapes,center,scale,T);
         // A round, continuous outer envelope and a smaller fully enclosed core.
-        // A .085 planar inset and .14 frontal clearance leave resin around
-        // the entire core, even when viewed edge-on.
-        geometry=buildRoundedVolume(layout,0,.36,.19,T);
+        geometry=buildRoundedVolume(layout,0,.43,T);
         renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});
         renderer.setClearColor(0xffffff,0);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
@@ -301,7 +274,7 @@ export default function GlassLogo({src}){
         mesh=new T.Group();
         const shell=new T.Mesh(geometry,material);
         mesh.add(shell);
-        const coreGeometry=buildRoundedVolume(layout,.085,.22,.135,T,true);
+        const coreGeometry=buildRoundedVolume(layout,.085,.28,T,true);
         const coreMaterial=new T.MeshStandardMaterial({
           color:0xffffff,vertexColors:true,roughness:.58,metalness:0,
           emissive:0x0865c8,emissiveIntensity:.065
