@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useId } from "react";
 import Link from "next/link";
 import Matter from "matter-js";
 import styles from "./daisy-home.module.css";
@@ -78,13 +78,43 @@ const paths = {
   zigzag: "M5 12 H36 L53 39 L73 12 H95 L95 88 H65 L49 61 L29 88 H5 Z",
 };
 
+// A stable, fine spray-brush tile; no animated noise or new texture downloads.
+const sprayDots = (() => {
+  let seed = 73129;
+  const next = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  return Array.from({length: 210}, () => ({
+    x: next() * 28, y: next() * 28,
+    r: .10 + next() * .38,
+    opacity: .24 + next() * .72,
+  }));
+})();
+
 function Motif({kind}) {
   const path = paths[kind] || paths.round;
+  const id = "spray-" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const tile = id + "-tile";
+  const fade = id + "-fade";
+  const edge = id + "-edge";
   return (
     <svg className={styles.motif} viewBox="-12 -12 124 124" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <pattern id={tile} width="28" height="28" patternUnits="userSpaceOnUse">
+          {sprayDots.map((dot, i) => <circle key={i} cx={dot.x} cy={dot.y} r={dot.r} fill="white" opacity={dot.opacity}/>)}
+        </pattern>
+        <filter id={fade} x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
+          <feGaussianBlur stdDeviation="3.2"/>
+        </filter>
+        <mask id={edge} x="-12" y="-12" width="124" height="124" maskUnits="userSpaceOnUse" style={{maskType:"alpha"}}>
+          <path d={path} fill="none" stroke="white" strokeWidth="12" strokeLinejoin="round" filter={"url(#" + fade + ")"}/>
+        </mask>
+      </defs>
       <path d={path} fillRule="evenodd" className={styles.motifHaloWide}/>
       <path d={path} fillRule="evenodd" className={styles.motifHaloNear}/>
       <path d={path} fillRule="evenodd" className={styles.motifBase}/>
+      <path d={path} fillRule="evenodd" fill={"url(#" + tile + ")"} mask={"url(#" + edge + ")"} opacity=".92"/>
     </svg>
   );
 }
