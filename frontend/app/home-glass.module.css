@@ -193,7 +193,7 @@
 @media (max-width: 767px) { .hero { padding: 24px 0; overflow: hidden; } .contactSection { padding: 16px 20px 40px; } .contactPanel { flex-direction: column; gap: 22px; align-items: flex-start; padding: 36px; border-radius: 28px; } }
 
 /* Single clipping contour, including Safari's composited moving GIF layer. */
-.glass { overflow: hidden; clip-path: inset(0 round 17%); }
+.glass { overflow: visible; clip-path: inset(0 round 17%); }
 .item { filter: none; }
 .glass img { border-radius: 0; }
 .glass::after { box-shadow: inset 0 0 0 .5px #fff, inset 0 0 5px rgba(255,255,255,.07); }
@@ -348,7 +348,7 @@
 .showreelViewport { width:100%; height:100svh; display:flex; justify-content:center; align-items:flex-end; transform:translate3d(0,var(--reel-travel,0px),0); }
 @media(max-width:767px) { .showreelSlot { --reel-resize-distance:clamp(140px,36svh,320px); --reel-extra-top:clamp(36px,7svh,64px); } }
 @media(prefers-reduced-motion:reduce) { .showreelSlot { --reel-resize-distance:0px; --reel-extra-top:0px; } .showreelViewport { transform:none; } }
-.showreelPlayer { flex:none; position:relative; width:var(--reel-width,100%); height:var(--reel-height,100svh); isolation:isolate; overflow:hidden; border-radius:var(--reel-radius,0px); background:#111; box-shadow:0 2px 5px rgba(0,0,0,.09),0 12px 28px rgba(0,0,0,.13),0 28px 56px rgba(0,0,0,.09); }
+.showreelPlayer { flex:none; position:relative; width:var(--reel-width,100%); height:var(--reel-height,100svh); isolation:isolate; overflow:visible; border-radius:var(--reel-radius,0px); background:#111; box-shadow:0 2px 5px rgba(0,0,0,.09),0 12px 28px rgba(0,0,0,.13),0 28px 56px rgba(0,0,0,.09); }
 .showreelPlayer video { display:block; width:100%; height:100%; object-fit:cover; object-position:center; cursor:pointer; }
 .showreelPlayer video:focus-visible { outline:2px solid white; outline-offset:-5px; }
 /* No sticky stage or artificially extended scroll runway. */
@@ -728,21 +728,27 @@
 }
 
 
-/* Curved U-shaped glow: a clear upper-center opening, colored curved
-   lower sides and a white highlight following the rounded lower rim. */
-.specialties .glass::after {
-  background:
-    radial-gradient(ellipse 110% 106% at 50% -10%,
-      transparent 80%,
-      rgba(var(--card-shadow-rgb,130,100,220),.12) 85%,
-      rgba(var(--card-shadow-rgb,130,100,220),.52) 91%,
-      rgba(var(--card-shadow-rgb,130,100,220),.76) 95%,
-      rgba(255,255,255,.60) 99%,
-      rgba(255,255,255,.92) 103%,
-      rgba(255,255,255,.96) 109%),
-    radial-gradient(ellipse 100% 22% at 50% -8%,rgba(255,255,255,.16),transparent 100%);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.94),
-    inset 0 -10px 15px -5px rgba(255,255,255,.86),
-    inset 0 0 6px rgba(255,255,255,.10);
+/* Clip the composited video directly so its corners follow the player
+   through every resize. A soft inset reflection follows the same curve. */
+.showreelPlayer video {
+  border-radius: inherit;
+}
+.showreelPlayer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 3px rgba(255,255,255,.18);
 }
 
+.specialties .glass::after {
+  background: radial-gradient(ellipse 110% 106% at 50% -10%,
+    rgba(var(--card-shadow-rgb,130,100,220),0) 80%,
+    rgba(var(--card-shadow-rgb,130,100,220),.08) 85%,
+    rgba(var(--card-shadow-rgb,130,100,220),.29) 91%,
+    rgba(var(--card-shadow-rgb,130,100,220),.57) 97%,
+    rgba(var(--card-shadow-rgb,130,100,220),.80) 105%);
+  box-shadow: inset 0 -2px 4px -1px rgba(255,255,255,.38),
+    inset 0 0 3px rgba(255,255,255,.16);
+}
