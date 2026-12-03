@@ -195,7 +195,7 @@ export default function GlassLogo({src}){
           wasReduced=false;
           elapsed+=dt;
           mesh.position.y=.13*Math.sin(elapsed*2*Math.PI/4.8);
-          mesh.rotation.y=-.40+elapsed*2*Math.PI/16;
+          mesh.rotation.y=-.40-elapsed*2*Math.PI/16;
           mesh.rotation.x=-.12+.055*Math.sin(elapsed*2*Math.PI/7);
           mesh.rotation.z=.025+.025*Math.sin(elapsed*2*Math.PI/6);
           renderer.render(scene,camera);
