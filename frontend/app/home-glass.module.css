@@ -7,7 +7,6 @@
   background: #fff;
   isolation: isolate;
 }
-.canvas > div { width: min(100%, 870px); }
 .cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -36,22 +35,14 @@
   box-shadow: inset 0 1px 1px rgba(255,255,255,.45), inset 1px 0 1px rgba(255,255,255,.12), inset -1px 0 1px rgba(255,255,255,.12);
 }
 
-@media (max-width: 600px) {
-  .canvas { padding: 16px; }
-}
 
-.dots { display: none; }
+.item { margin: 0; min-width: 0; }
+.caption { margin-top: 10px; text-align: center; font-size: 12px; line-height: 1.4; font-weight: 400; color: #333; }
 @media (max-width: 767px) {
-  .canvas { padding: 24px 16px; overflow: hidden; }
-  .cards { position: relative; display: block; margin-inline: auto; width: min(76vw, 340px); aspect-ratio: 9 / 16; margin-top: 32px; touch-action: pan-y; }
-  .glass { position: absolute; inset: 0; width: 100%; border-radius: 32px; transform-origin: center center; transition: transform .42s cubic-bezier(.22,.75,.25,1); }
-  .glass[data-depth="0"] { z-index: 3; transform: translateY(0) scale(1); cursor: grab; }
-  .glass[data-depth="1"] { z-index: 2; transform: translateY(-9%) rotate(-3deg) scale(.93); }
-  .glass[data-depth="2"] { z-index: 1; transform: translateY(-17%) rotate(4deg) scale(.85); }
-  .glass[data-depth="0"][data-dragging="true"] { transition: none; transform: translateX(var(--drag, 0px)) rotate(var(--tilt, 0deg)); cursor: grabbing; }
-  .dots { display: flex; justify-content: center; gap: 0; margin-top: 40px; }
-  .dots button { width: 17px; height: 24px; border: 0; background: transparent; padding: 0; display: grid; place-items: center; cursor: pointer; }
-  .dots button::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: rgba(165, 165, 165, .45); }
-  .dots button[aria-current="true"]::before { background: #ffffff; box-shadow: 0 0 0 0.5px #d6d6d6; }
+  .canvas { padding: 24px 0; overflow: hidden; }
+  .cards { display: flex; width: 100%; max-width: 100vw; gap: 14px; padding: 0 8vw; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 8vw; scrollbar-width: none; overscroll-behavior-x: contain; box-sizing: border-box; }
+  .cards::-webkit-scrollbar { display: none; }
+  .item { flex: 0 0 min(82vw, 43dvh); scroll-snap-align: center; }
+  .glass { border-radius: 28px; }
+  .caption { margin-top: 10px; }
 }
-@media (prefers-reduced-motion: reduce) { .glass { transition: none; } }
