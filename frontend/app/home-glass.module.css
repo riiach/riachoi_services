@@ -203,7 +203,7 @@
 .glass { box-shadow: none; }
 
 /* Contact panel typography and alignment. */
-.contactPanel { background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.06), 0 16px 42px -10px rgba(0,0,0,.16), 0 0 0 1px rgba(0,0,0,.035); flex-direction: column; align-items: center; justify-content: center; gap: 0; text-align: center; }
+.contactPanel { background: #fff; box-shadow:none; flex-direction: column; align-items: center; justify-content: center; gap: 0; text-align: center; }
 .contactPanel a { color: #666; font-size:clamp(19px,2.25vw,28px); font-weight: 600; line-height: 1.25; margin: 0; justify-content: center; }
 .contactPanel a:hover, .contactPanel a:focus-visible { color: #111; }
 
@@ -381,17 +381,18 @@
    heights prevent scroll-linked layout feedback; no extra hold after reveal. */
 .contactSection { --contact-reveal-distance:clamp(180px,30svh,320px); position:relative; box-sizing:border-box; min-height:calc(100svh + var(--contact-reveal-distance)); padding:0; margin-bottom:clamp(80px,12svh,144px); overflow-anchor:none; }
 .contactStage { box-sizing:border-box; position:relative; height:100svh; padding:0 clamp(24px,8vw,144px); display:grid; align-items:center; overflow:clip; transform:translate3d(0,var(--contact-pin,0px),0); }
-.contactStage .contactPanel { box-sizing:border-box; transform:translate3d(0,var(--contact-rise,0px),0); }
-.contactStage .contactPanel:has(:focus-visible) { transform:none; }
+.contactFrame { position:relative; isolation:isolate; width:66.6667%; max-width:720px; min-width:0; margin:auto; border-radius:32px; transform:translate3d(0,var(--contact-rise,0px),0); }
+.contactFrame:has(:focus-visible) { transform:none; }
+.contactFrame .contactPanel { box-sizing:border-box; width:100%; margin:0; max-width:none; z-index:1; }
 @media(max-width:767px) {
   .contactSection { --contact-reveal-distance:clamp(120px,23svh,240px); margin-bottom:clamp(48px,8svh,80px); }
   .contactStage { padding:0 20px; }
-  .contactStage .contactPanel { width:100%; }
+  .contactFrame { width:100%; border-radius:28px; }
 }
 @media(prefers-reduced-motion:reduce) {
   .contactSection { min-height:0; }
   .contactStage { position:relative; height:auto; padding-block:24px 64px; overflow:visible; transform:none; }
-  .contactStage .contactPanel { transform:none; }
+  .contactFrame { transform:none; }
 }
 
 /* Portfolio CTA directly beneath the specialties title. */
@@ -407,4 +408,35 @@
   .introReveal { margin-top:calc(-1 * var(--intro-overlap)); }
   .introReveal .introSurface { transform:translate3d(0,calc(var(--intro-overlap) - var(--intro-lift,0px)),0); transition:none; }
   .introReveal:has(:focus-visible) .introSurface { transform:none; }
+}
+
+/* Diffuse colored light lives outside the white card and follows its rise.
+   Reuse the glass-block palette when it becomes available. */
+.contactFrame::before {
+  content:""; position:absolute; inset:-5px; z-index:0; pointer-events:none;
+  border-radius:inherit;
+  background:var(--contact-neon-gradient,linear-gradient(115deg,#ff7ac8,#a28cff,#72caff,#72e6d1,#e3fa83,#ffc18a,#ff7ac8));
+  background-size:320% 320%; background-position:0% 50%;
+  filter:blur(26px); opacity:.24;
+  animation:contactNeonDrift 20s ease-in-out infinite alternate;
+}
+.contactFrame::after {
+  content:""; position:absolute; inset:-1px; z-index:0; pointer-events:none;
+  border-radius:inherit;
+  background:var(--contact-neon-gradient,linear-gradient(115deg,#ff7ac8,#a28cff,#72caff,#72e6d1,#e3fa83,#ffc18a,#ff7ac8));
+  background-size:280% 280%; background-position:100% 50%;
+  filter:blur(10px); opacity:.13;
+  animation:contactNeonDrift 16s ease-in-out infinite alternate-reverse;
+}
+@keyframes contactNeonDrift {
+  0% { background-position:0% 35%; }
+  50% { background-position:60% 85%; }
+  100% { background-position:100% 15%; }
+}
+@media(max-width:767px) {
+  .contactFrame::before { filter:blur(19px); opacity:.20; }
+  .contactFrame::after { filter:blur(8px); opacity:.11; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .contactFrame::before,.contactFrame::after { animation:none; }
 }

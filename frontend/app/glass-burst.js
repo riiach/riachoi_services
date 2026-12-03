@@ -94,7 +94,7 @@ function neonSprite(image) {
   }
   ctx.putImageData(pixels,0,0);
   glow.drawImage(face,pad,pad);
-  return { sprite, pad };
+  return { sprite, pad, neonColor: rgb };
 }
 
 // Restore the chipped upper-left arc with the intact opposite rim.
@@ -144,7 +144,7 @@ async function loadBlock(src) {
   return { image, ...neonSprite(face), hull: Vertices.hull(points) };
 }
 
-export default function GlassBurst({ host, layer, tray, barrier, launch, base }) {
+export default function GlassBurst({ host, layer, tray, barrier, glowTarget, launch, base }) {
   useEffect(() => {
     const area = host.current;
     const canvas = layer.current;
@@ -247,6 +247,17 @@ export default function GlassBurst({ host, layer, tray, barrier, launch, base })
     }
 
     const assets = Promise.allSettled(cutouts.map(name => loadBlock(`${base}/cutouts/${name}.png`)));
+    // Reuse the exact neon colors already calculated for the block sprites.
+    // No additional image downloads or canvas pixel reads for the contact card.
+    assets.then(results => {
+      if (disposed || !glowTarget?.current) return;
+      const colors = [...new Set(results.filter(r=>r.status==="fulfilled")
+        .map(r=>r.value.neonColor).filter(Boolean))];
+      if (!colors.length) return;
+      const stops = colors.map(color=>`rgb(${color})`);
+      glowTarget.current.style.setProperty("--contact-neon-gradient",
+        `linear-gradient(115deg,${[...stops,stops[0]].join(",")})`);
+    });
     launch.current = async (origin, playerWidth) => {
       if (started) return;
       started = true;
@@ -384,7 +395,7 @@ export default function GlassBurst({ host, layer, tray, barrier, launch, base })
       Composite.clear(world, false);
       Engine.clear(engine);
     };
-  }, [host, layer, tray, barrier, launch, base]);
+  }, [host, layer, tray, barrier, glowTarget, launch, base]);
 
   return null;
 }
