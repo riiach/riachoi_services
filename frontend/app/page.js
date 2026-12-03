@@ -282,7 +282,7 @@ function StudioStatement() {
   return (
     <section ref={section} className={styles.studioStatement} aria-labelledby="studio-statement-heading">
       <h2 id="studio-statement-heading" className={styles.statementHeading}>
-        {["High-quality Design","Seamless Experiences","Built for Business"].map(line => (
+        {["High Quality","Seamless Experiences","Built for Business"].map(line => (
           <span key={line} className={styles.statementLine} data-flip-line><span>{line}</span></span>
         ))}
       </h2>
