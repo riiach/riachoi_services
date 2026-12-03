@@ -198,18 +198,26 @@ function StudioShowreel({ onSmallest }) {
         // Only the exit flips, using scroll distance in both directions.
         const ratio = media.videoWidth && media.videoHeight ? media.videoWidth/media.videoHeight : 16/9;
         el.style.setProperty("--mobile-reel-ratio",String(ratio));
+        // Exit early enough that the text is still visible below the video
+        // and is not already behind the fixed header or rising intro surface.
+        // Use the stable section scroll position instead of the moving text
+        // crossing a threshold near the top of the screen.
         const vh = window.innerHeight;
-        const headerBottom = document.querySelector("header[data-covered]")?.getBoundingClientRect().bottom || 0;
-        const end = Math.max(vh*.18,headerBottom+8);
-        const start = end+Math.max(70,vh*.23);
-        // Keep the text fully visible at the top of the page, even on
-        // short screens. Fold it away just before it reaches the header.
         const scrolled = Math.max(0,-el.getBoundingClientRect().top);
-        const exit = motion.matches ? 0 : Math.max(0,Math.min(1,scrolled/70,(start-heading.getBoundingClientRect().top)/(start-end)));
-        const flip = exit*exit*(3-2*exit);
-        el.style.setProperty("--flip-shift",(-105*flip)+"%");
-        el.style.setProperty("--flip-compression",(1-.8*flip).toFixed(4));
-        el.style.setProperty("--flip-opacity",Math.min(1,(1-exit)*2.5).toFixed(4));
+        const headerBottom = document.querySelector("header[data-covered]")?.getBoundingClientRect().bottom || 0;
+        const restingTop = heading.getBoundingClientRect().top + scrolled;
+        const end = Math.max(48,Math.min(vh*.28,restingTop-headerBottom-32));
+        const start = Math.min(24,end*.12);
+        const exit = motion.matches ? 0 : Math.max(0,Math.min(1,(scrolled-start)/Math.max(1,end-start)));
+        // Each line folds upward in sequence. Direct values avoid relying on
+        // CSS arithmetic inside a 3D transform on mobile Safari.
+        for (const [i,line] of Array.from(heading.querySelectorAll("[data-flip-line]")).entries()) {
+          const progress = Math.max(0,Math.min(1,(exit-i*.1)/.8));
+          const flip = progress*progress*(3-2*progress);
+          line.style.setProperty("--exit-angle",(-95*flip)+"deg");
+          line.style.setProperty("--exit-shift",(-72*flip)+"%");
+          line.style.setProperty("--exit-opacity",String(Math.max(0,Math.min(1,(1-progress)*4))));
+        }
         if (!burstSent && onSmallest.current) {
           const frameBounds = player.getBoundingClientRect();
           const originBounds = el.getBoundingClientRect();

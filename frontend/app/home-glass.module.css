@@ -639,9 +639,16 @@
     flex:1 1 auto; min-height:0; margin-top:0;
     align-items:center; padding:12px 12px 20px;
   }
-  /* Use the shared flip variables for the scroll-driven exit only. */
-  @media(prefers-reduced-motion:reduce) {
-    .burstHost .statementLine > span { transform:none; opacity:1; }
+  /* Each line starts completely flat, then turns upward in 3D on exit.
+     Keep this independent of the desktop entry animation variables. */
+  .burstHost .statementLine { perspective:480px; }
+  .burstHost .statementLine > span {
+    transform-origin:center top;
+    transform:translate3d(0,var(--exit-shift,0%),0) rotateX(var(--exit-angle,0deg));
+    opacity:var(--exit-opacity,1);
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    will-change:transform,opacity;
   }
   .burstHost .burstTray { height:var(--mobile-tray-height); }
   .landingHeader[data-covered="true"] { opacity:1; visibility:visible; pointer-events:auto; }
@@ -682,4 +689,8 @@
   .processGrid .processStep { --step-tilt:6deg; --step-travel:clamp(64px,23vw,120px); }
   .processGrid .processStep:nth-child(even) { --step-tilt:-6deg; }
   .processGrid[data-reveal="entered"] .processStep { animation-delay:calc(var(--step-index,0) * 120ms); }
+}
+
+@media(max-width:767px) and (prefers-reduced-motion:reduce) {
+  .burstHost .statementLine > span { transform:none; opacity:1; will-change:auto; }
 }
