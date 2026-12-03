@@ -180,13 +180,20 @@
   background-repeat: no-repeat;
   background-size: 400% 300%;
   z-index:0;
-  animation: stickerTrail 1250ms ease-out forwards;
+  transform: translate(-50%,-50%) rotate(var(--turn));
+  animation: stickerTrail 1900ms linear forwards;
 }
+.contactSticker[data-contact-sticker="tap"] { animation:stickerStamp 140ms cubic-bezier(.2,.8,.3,1) both; }
 
+@keyframes stickerStamp {
+  0% { opacity:1; transform:translate(-50%,-50%) rotate(var(--turn)) scale(1.13); }
+  100% { opacity:1; transform:translate(-50%,-50%) rotate(var(--turn)) scale(1); }
+}
 @keyframes stickerTrail {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(.45) rotate(var(--turn)); }
-  20% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(var(--turn)); }
-  100% { opacity: 0; transform: translate(-50%, -95%) scale(.75) rotate(calc(var(--turn) + 12deg)); }
+  0% { opacity:1; transform:translate(-50%,-50%) rotate(var(--turn)) scale(1.13); }
+  7% { opacity:1; transform:translate(-50%,-50%) rotate(var(--turn)) scale(1); }
+  82% { opacity:1; transform:translate(-50%,-50%) rotate(var(--turn)) scale(1); }
+  100% { opacity:0; transform:translate(-50%,-50%) rotate(var(--turn)) scale(1); }
 }
 
 @media (max-width: 767px) { .hero { padding: 24px 0; overflow: hidden; } .contactSection { padding: 16px 20px 40px; } .contactPanel { flex-direction: column; gap: 22px; align-items: flex-start; padding: 36px; border-radius: 28px; } }
@@ -367,5 +374,5 @@
 
 @media(max-width:767px) { .studioStatement { margin-top:clamp(96px,calc(9.6svh + 32px),120px); padding-bottom:24px; } }
 
-@keyframes stickerStill { 0%,75% { opacity:1; transform:translate(-50%,-50%); } 100% { opacity:0; transform:translate(-50%,-50%); } }
-@media(prefers-reduced-motion:reduce) { .contactSticker { animation:stickerStill 1100ms linear forwards; } }
+@keyframes stickerStill { 0%,85% { opacity:1; } 100% { opacity:0; } }
+@media(prefers-reduced-motion:reduce) { .contactSticker { animation:stickerStill 1900ms linear forwards; } .contactSticker[data-contact-sticker="tap"] { animation:none; } }

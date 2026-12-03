@@ -277,26 +277,24 @@ export default function Home() {
     if (!tap && event.type === "pointermove" &&
         (now - previous.time < 100 || Math.hypot(x-previous.x,y-previous.y)<42)) return;
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const count = tap && !reduced ? 3 : 1;
-    let index = previous.index;
-    for (let n=0; n<count; n++) {
-      let next = Math.floor(Math.random()*(index<0?12:11));
-      if (index>=0 && next>=index) next++;
-      index=next;
-      const sticker=document.createElement("span");
-      sticker.className=styles.contactSticker;
-      sticker.setAttribute("aria-hidden","true");
-      const angle = n * Math.PI * 2 / count + Math.PI/4;
-      const spread = count>1 ? 28 : 0;
-      sticker.style.left=Math.max(24,Math.min(rect.width-24,x+Math.cos(angle)*spread))+"px";
-      sticker.style.top=Math.max(24,Math.min(rect.height-24,y+Math.sin(angle)*spread))+"px";
-      sticker.style.backgroundImage='url("'+base+'/stickers/contact-blocks.svg")';
-      sticker.style.backgroundPosition=(index%4*100/3)+"% "+(Math.floor(index/4)*50)+"%";
-      sticker.style.setProperty("--turn",(Math.random()*24-12)+"deg");
-      sticker.addEventListener("animationend",()=>sticker.remove(),{once:true});
-      panel.appendChild(sticker);
+    // One randomly chosen block per interaction. Touch stickers remain
+    // attached until the next tap; hover stickers stay at their origin.
+    if (tap) {
+      panel.querySelectorAll("[data-contact-sticker]").forEach(node=>node.remove());
     }
+    let index = Math.floor(Math.random()*(previous.index<0?12:11));
+    if (previous.index>=0 && index>=previous.index) index++;
+    const sticker=document.createElement("span");
+    sticker.className=styles.contactSticker;
+    sticker.setAttribute("aria-hidden","true");
+    sticker.dataset.contactSticker=tap?"tap":"hover";
+    sticker.style.left=x+"px";
+    sticker.style.top=y+"px";
+    sticker.style.backgroundImage='url("'+base+'/stickers/contact-blocks.svg")';
+    sticker.style.backgroundPosition=(index%4*100/3)+"% "+(Math.floor(index/4)*50)+"%";
+    sticker.style.setProperty("--turn",(Math.random()*24-12)+"deg");
+    if (!tap) sticker.addEventListener("animationend",()=>sticker.remove(),{once:true});
+    panel.appendChild(sticker);
     lastSticker.current={x,y,time:now,index};
   };
   useEffect(() => {
