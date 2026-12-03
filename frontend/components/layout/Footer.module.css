@@ -1,7 +1,7 @@
 /* Illustrated homepage variant; the original blog footer is unchanged. */
-.plain { position:relative; isolation:isolate; overflow:hidden; width:100%; min-height:clamp(520px,52vw,780px); padding:clamp(44px,5vw,80px) clamp(24px,6vw,96px) 32px; display:flex; flex-direction:column; justify-content:space-between; gap:clamp(100px,20vw,300px); color:#111; background:transparent; border:0; border-radius:0; box-shadow:none; backdrop-filter:none; font-family:var(--font-inter),Inter,sans-serif; font-size:14px; line-height:1.5; }
-.illustration { position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; object-position:center bottom; pointer-events:none; }
-.plain::before { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(to bottom,rgba(255,255,255,.86) 0%,rgba(255,255,255,.58) 21%,rgba(255,255,255,0) 53%,rgba(255,255,255,0) 79%,rgba(255,255,255,.62) 100%); pointer-events:none; }
+.plain { position:relative; isolation:isolate; overflow:hidden; width:100%; min-height:clamp(600px,56vw,840px); padding:clamp(160px,19vw,300px) clamp(24px,6vw,96px) 32px; display:flex; flex-direction:column; justify-content:flex-end; gap:clamp(48px,7vw,100px); color:#111; background:transparent; border:0; border-radius:0; box-shadow:none; backdrop-filter:none; font-family:var(--font-inter),Inter,sans-serif; font-size:14px; line-height:1.5; }
+.illustration { position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; object-position:center bottom; -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 30%); mask-image:linear-gradient(to bottom,transparent 0%,#000 30%); pointer-events:none; }
+.plain::before { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(to bottom,transparent 0%,transparent 78%,rgba(255,255,255,.50) 100%); pointer-events:none; }
 .plain a { color:inherit; text-decoration:none; }
 .plain a:hover { opacity:.6; }
 .plain a:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
@@ -25,5 +25,5 @@
 .address { grid-column:1; }
 .details { grid-column:1; }
 .copyright { grid-column:2; grid-row:1 / span 2; text-align:right; }
-@media(max-width:767px) { .plain { min-height:680px; padding:36px 24px 28px; gap:120px; } .columns { grid-template-columns:1fr; gap:30px; } .siteMap { width:100%; justify-self:start; } .logo { font-size:32px; } .bottom { display:block; } .details { margin-top:4px; } .copyright { margin-top:12px; text-align:left; } .plain::before { background:linear-gradient(to bottom,rgba(255,255,255,.88),rgba(255,255,255,.72) 42%,transparent 70%,rgba(255,255,255,.65)); } }
+@media(max-width:767px) { .plain { min-height:720px; padding:150px 24px 28px; gap:48px; } .columns { grid-template-columns:1fr; gap:30px; } .siteMap { width:100%; justify-self:start; } .logo { font-size:32px; } .bottom { display:block; } .details { margin-top:4px; } .copyright { margin-top:12px; text-align:left; }  }
 @media(prefers-reduced-motion:no-preference) { .plain a { transition:opacity 200ms ease; } }
