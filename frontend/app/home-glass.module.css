@@ -529,16 +529,17 @@
 @media(max-width:767px) { .cards { padding-block:16px 36px; } .item::before { box-shadow:0 20px 26px -16px rgba(var(--card-shadow-rgb,75,75,85),.42),0 8px 14px -9px rgba(var(--card-shadow-rgb,75,75,85),.20); } }
 
 
-/* Minimal gallery-style navigation, beneath the opening film but above
-   the regular page sections. No pill, border, glass, or drop shadow. */
+/* Minimal gallery-style navigation: above the video, revealed when
+   the shrinking film clears the navigation height. */
 .landingHeader {
-  position:fixed; top:0; left:0; right:0; z-index:5;
+  position:fixed; top:0; left:0; right:0; z-index:10;
   display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
   box-sizing:border-box; gap:clamp(28px,4vw,64px); padding:16px clamp(20px,2.4vw,44px);
   min-height:64px; background:#fff; color:#111;
   font-family:var(--font-inter),Inter,sans-serif;
 }
-.landingHeader[data-covered="true"] { visibility:hidden; pointer-events:none; }
+.landingHeader { opacity:1; visibility:visible; transition:opacity 240ms ease,visibility 240ms; }
+.landingHeader[data-covered="true"] { opacity:0; visibility:hidden; pointer-events:none; }
 .landingHeader a { color:inherit; text-decoration:none; }
 .landingBrand { justify-self:start; font-family:inherit; font-size:clamp(18px,1.55vw,23px); font-weight:500; letter-spacing:-.035em; line-height:1; white-space:nowrap; }
 .landingNav { display:flex; justify-content:flex-start; align-items:center; gap:clamp(20px,2.5vw,40px); font-family:inherit; font-size:14px; font-weight:400; white-space:nowrap; }
@@ -566,3 +567,29 @@
   .landingPlatforms > * { width:30px; height:30px; }
 }
 @media(prefers-reduced-motion:reduce) { .landingHeader a { transition:none; } }
+
+/* Paired diagonal arrows trade places on hover, without moving the label
+   or changing the current silver-frosted button treatment. */
+.glassCta { gap:12px; padding-inline:27px; }
+.glassCta.processLink { gap:12px; }
+.glassCtaArrow { position:relative; z-index:2; flex:none; width:16px; height:16px; overflow:hidden; }
+.glassCtaArrow svg { position:absolute; inset:0; width:100%; height:100%; transition:transform 360ms cubic-bezier(.22,1,.36,1); }
+.glassCtaArrow svg:nth-child(2) { transform:translate(-115%,115%); }
+@media(hover:hover) and (pointer:fine) {
+  .glassCta:hover .glassCtaArrow svg:first-child { transform:translate(115%,-115%); }
+  .glassCta:hover .glassCtaArrow svg:nth-child(2) { transform:translate(0,0); }
+}
+.glassCta:is(:active,[data-pressed="true"]) .glassCtaArrow svg:first-child { transform:translate(115%,-115%); }
+.glassCta:is(:active,[data-pressed="true"]) .glassCtaArrow svg:nth-child(2) { transform:translate(0,0); }
+
+/* Larger-than-tablet desktop: expand the process copy and service cards.
+   Keep the original 3-column layout and heading/label font sizes.
+   At 1840px+ the square width is 1.7x the previous maximum (315px). */
+@media(min-width:1367px) and (hover:hover) and (pointer:fine) {
+  .processIntroduction { width:100%; max-width:480px; }
+  .hero { padding-inline:clamp(24px,2.5vw,60px); }
+  .specialties { width:min(100%,1840px); }
+  .specialties .viewport { width:100%; }
+  .specialties .cards { gap:clamp(76px,5.2vw,116px); grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(prefers-reduced-motion:reduce) { .glassCtaArrow svg,.landingHeader { transition:none; } }

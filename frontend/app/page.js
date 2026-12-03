@@ -271,7 +271,7 @@ function StudioShowreel({ onSmallest }) {
         <div className={styles.showreelPlayer}>
           <video
             ref={video}
-            src={base + "/videos/Render.mp4"}
+            src={base + "/videos/Render_Web.mp4"}
             muted
             playsInline
             loop
@@ -320,6 +320,9 @@ function GlassCta({href, children, className=""}) {
       data-pressed={pressed?"true":undefined} onClick={activate}>
       <span className={styles.glassCtaLight} aria-hidden="true" />
       <span className={styles.glassCtaLabel}>{children}</span>
+      <span className={styles.glassCtaArrow} aria-hidden="true">
+        {[0,1].map(i=><svg key={i} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 12.5 12.5 3.5 M4.5 3.5 H12.5 V11.5"/></svg>)}
+      </span>
     </a>
   );
 }
@@ -334,10 +337,9 @@ function LandingHeader() {
     const update = () => {
       frame = 0;
       const h = header.getBoundingClientRect(), v = player.getBoundingClientRect();
-      // The opening video is physically above the header. Keep completely
-      // covered links out of the tab order until the video reveals them.
-      const covered = v.left <= h.left+1 && v.right >= h.right-1 &&
-        v.top <= h.top+1 && v.bottom >= h.bottom-1;
+      // Reveal only after the video moves below the header's full height,
+      // or after it has completely scrolled off the top of the viewport.
+      const covered = v.top < h.bottom+8 && v.bottom > 0;
       header.inert = covered;
       header.dataset.covered = covered ? "true" : "false";
     };
