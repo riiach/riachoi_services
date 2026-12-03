@@ -533,9 +533,11 @@ export default function GlassLogo({src}){
           if (pointerId !== null && event.cancelable) event.preventDefault();
         };
         const startDrag = event => {
-          if (!event.isPrimary || event.button !== 0 || pointerId !== null) return;
-          if (event.pointerType === "touch" && !planted) return;
-          if (!hitLogo(...pointerPosition(event))) return;
+          if (!event.isPrimary || (event.pointerType !== "touch" && event.button !== 0) || pointerId !== null) return;
+          const position = pointerPosition(event);
+          if (!planted) {
+            if (!plant(...position)) return;
+          } else if (!hitLogo(...position)) return;
           pointerId = event.pointerId;
           previousX = event.clientX;
           previousY = event.clientY;
@@ -552,6 +554,8 @@ export default function GlassLogo({src}){
             dragTravel.y -= (event.clientY - previousY) * scale;
             previousX = event.clientX;
             previousY = event.clientY;
+          } else if (!planted && event.isPrimary && event.pointerType === "touch" && event.buttons) {
+            startDrag(event);
           } else if (event.pointerType === "mouse" && !event.buttons) {
             if (!planted) plant(...pointerPosition(event), true);
           }
