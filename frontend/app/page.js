@@ -184,10 +184,22 @@ function StudioShowreel({ onSmallest }) {
     const update = () => {
       frame = 0;
       if (mobile.matches) {
-        // Mobile starts at the finished, centered video size. No resizing
-        // runway or statement flip: the whole hero is one stable viewport.
+        // Mobile starts at the finished video size with visible text.
+        // Only the exit flips, using scroll distance in both directions.
         const ratio = media.videoWidth && media.videoHeight ? media.videoWidth/media.videoHeight : 16/9;
         el.style.setProperty("--mobile-reel-ratio",String(ratio));
+        const vh = window.innerHeight;
+        const headerBottom = document.querySelector("header[data-covered]")?.getBoundingClientRect().bottom || 0;
+        const end = Math.max(vh*.18,headerBottom+8);
+        const start = end+Math.max(70,vh*.23);
+        // Keep the text fully visible at the top of the page, even on
+        // short screens. Fold it away just before it reaches the header.
+        const scrolled = Math.max(0,-el.getBoundingClientRect().top);
+        const exit = motion.matches ? 0 : Math.max(0,Math.min(1,scrolled/70,(start-heading.getBoundingClientRect().top)/(start-end)));
+        const flip = exit*exit*(3-2*exit);
+        el.style.setProperty("--flip-shift",(-105*flip)+"%");
+        el.style.setProperty("--flip-compression",(1-.8*flip).toFixed(4));
+        el.style.setProperty("--flip-opacity",Math.min(1,(1-exit)*2.5).toFixed(4));
         if (!burstSent && onSmallest.current) {
           const frameBounds = player.getBoundingClientRect();
           const originBounds = el.getBoundingClientRect();

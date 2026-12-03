@@ -625,7 +625,10 @@
     flex:1 1 auto; min-height:0; margin-top:0;
     align-items:center; padding:12px 12px 20px;
   }
-  .burstHost .statementLine > span { transform:none; opacity:1; }
+  /* Use the shared flip variables for the scroll-driven exit only. */
+  @media(prefers-reduced-motion:reduce) {
+    .burstHost .statementLine > span { transform:none; opacity:1; }
+  }
   .burstHost .burstTray { height:var(--mobile-tray-height); }
   .landingHeader[data-covered="true"] { opacity:1; visibility:visible; pointer-events:auto; }
 }
