@@ -228,3 +228,10 @@
 .specialties { width:min(100%,1080px); min-width:0; }
 .specialtiesTitle { margin:0 0 clamp(32px,5vw,64px); text-align:center; font-family:var(--font-inter),Inter,sans-serif; font-size:clamp(28px,4vw,56px); font-weight:600; letter-spacing:-.055em; line-height:1.12; color:#111; }
 @media(max-width:767px){ .specialtiesTitle { margin:0 20px 20px; font-size:clamp(26px,7vw,36px); } }
+
+/* Tablet-sized touch screens: keep the existing three-column gaps while
+   reducing each square by 12px and adding 18px of breathing room per side. */
+@media (min-width: 768px) and (max-width: 1366px) and (any-pointer: coarse) {
+  .specialties .viewport { width: calc(100% - 36px); margin-inline: auto; }
+  .specialties .caption { font-size: clamp(15px, calc(1.5vw - 1px), 19px); }
+}
