@@ -247,6 +247,49 @@ function StudioShowreel() {
   );
 }
 
+function StudioStatement() {
+  const section = useRef(null);
+  useEffect(() => {
+    const el = section.current;
+    if (!el) return;
+    const rows = Array.from(el.querySelectorAll("[data-flip-line]"));
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const h = window.innerHeight;
+      for (const row of rows) {
+        const top = row.getBoundingClientRect().top;
+        const progress = reduced.matches ? 1 : Math.max(0, Math.min(1, (h*.96-top)/(h*.39)));
+        const eased = progress*progress*(3-2*progress);
+        row.style.setProperty("--flip-angle", ((1-eased)*-88)+"deg");
+        row.style.setProperty("--flip-shift", ((1-eased)*48)+"%");
+        row.style.setProperty("--flip-opacity", Math.min(1,progress*3).toFixed(3));
+      }
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", schedule, {passive:true});
+    window.addEventListener("resize", schedule);
+    reduced.addEventListener("change", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      reduced.removeEventListener("change", schedule);
+    };
+  }, []);
+  return (
+    <section ref={section} className={styles.studioStatement} aria-labelledby="studio-statement-heading">
+      <h2 id="studio-statement-heading" className={styles.statementHeading}>
+        {["High Quality","Web Experience","Built for your Business"].map(line => (
+          <span key={line} className={styles.statementLine} data-flip-line><span>{line}</span></span>
+        ))}
+      </h2>
+    </section>
+  );
+}
+
 export default function Home() {
   const track = useRef(null);
   const lastSpark = useRef({ x: -100, y: -100 });
@@ -304,6 +347,7 @@ export default function Home() {
     <main className={styles.canvas} aria-label="Ria Choi Digital Solution Studio">
       <section className={styles.introSection} aria-label="Studio introduction">
         <StudioShowreel />
+        <StudioStatement />
         <div className={styles.intro}>
         <GlassLogo src={base + "/new_logo_black.png"} />
         <div className={styles.introText}>
