@@ -15,7 +15,7 @@ const cutouts = [
 
 // Bake the softened alpha edge and colored bloom once at source resolution.
 function neonSprite(image) {
-  const w = image.naturalWidth, h = image.naturalHeight;
+  const w = image.width, h = image.height;
   const face = document.createElement("canvas");
   face.width = w;
   face.height = h;
@@ -46,14 +46,14 @@ function neonSprite(image) {
   const channels = [red,green,blue].map(value => value / (weight || 1));
   const low = Math.min(...channels), range = Math.max(1,Math.max(...channels)-low);
   const rgb = channels.map(value => Math.round(28+227*(value-low)/range)).join(",");
-  const pad = Math.ceil(Math.max(w,h)*.24);
+  const pad = Math.ceil(Math.max(w,h)*.55);
   const sprite = document.createElement("canvas");
   sprite.width = w+2*pad;
   sprite.height = h+2*pad;
   const glow = sprite.getContext("2d");
   // Draw only the shadows here so translucent edge pixels don't accumulate.
   glow.shadowOffsetX = sprite.width;
-  for (const [blur,alpha] of [[.125,.62],[.046,.9]]) {
+  for (const [blur,alpha] of [[.32,.22],[.19,.36],[.095,.48]]) {
     glow.shadowBlur = w*blur;
     glow.shadowColor = "rgba("+rgb+","+alpha+")";
     glow.drawImage(face,pad-sprite.width,pad);
@@ -63,15 +63,37 @@ function neonSprite(image) {
   return { sprite, pad };
 }
 
+// Restore the chipped upper-left arc with the intact opposite rim.
+function restoreSphere(image) {
+  const canvas = document.createElement("canvas");
+  const w = canvas.width = image.naturalWidth, h = canvas.height = image.naturalHeight;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(image, 0, 0);
+  const pixels = ctx.getImageData(0, 0, w, h);
+  const original = pixels.data.slice();
+  for (let y = 0; y < h * .31; y++) {
+    for (let x = 0; x < w * .46; x++) {
+      const blend = Math.min(1, (w*.46-x)/16, (h*.31-y)/16);
+      const index = 4*(y*w+x), mirror = 4*(y*w+w-1-x);
+      for (let channel = 0; channel < 4; channel++) {
+        pixels.data[index+channel] += blend*(original[mirror+channel]-original[index+channel]);
+      }
+    }
+  }
+  ctx.putImageData(pixels, 0, 0);
+  return canvas;
+}
+
 async function loadBlock(src) {
   const image = new Image();
   image.src = src;
   await image.decode();
+  const face = src.endsWith("/shape-05-sphere.png") ? restoreSphere(image) : image;
   const mask = document.createElement("canvas");
   mask.width = 48;
   mask.height = 48;
   const context = mask.getContext("2d");
-  context.drawImage(image, 0, 0, 48, 48);
+  context.drawImage(face, 0, 0, 48, 48);
   const pixels = context.getImageData(0, 0, 48, 48).data;
   const points = [];
   // Keep the outside contour of each transparent cutout for its collision body.
@@ -85,7 +107,7 @@ async function loadBlock(src) {
     if (right >= 0) points.push({ x: (left + .5) / 48, y: (y + .5) / 48 },
       { x: (right + .5) / 48, y: (y + .5) / 48 });
   }
-  return { image, ...neonSprite(image), hull: Vertices.hull(points) };
+  return { image, ...neonSprite(face), hull: Vertices.hull(points) };
 }
 
 export default function GlassBurst({ host, layer, tray, launch, base }) {
@@ -105,7 +127,7 @@ export default function GlassBurst({ host, layer, tray, launch, base }) {
     const { world } = engine;
 
     function draw() {
-      context.clearRect(0, 0, width, floor + 10);
+      context.clearRect(0, 0, width, floor + 40);
       for (const { body, sprite, padding, w, h, center } of blocks) {
         context.save();
         context.translate(body.position.x, body.position.y);
@@ -161,8 +183,8 @@ export default function GlassBurst({ host, layer, tray, launch, base }) {
       width = nextWidth;
       floor = nextFloor;
       canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round((floor + 10) * ratio);
-      canvas.style.height = `${floor + 10}px`;
+      canvas.height = Math.round((floor + 40) * ratio);
+      canvas.style.height = `${floor + 40}px`;
       context.scale(ratio, ratio);
       if (blocks.length) wake();
     }
