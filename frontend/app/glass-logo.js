@@ -185,6 +185,82 @@ function placeInclusions(shapes, center, scale, T) {
   return placed.sort((a,b)=>b.y-a.y||a.x-b.x);
 }
 
+// Object-local Z gradients remain attached to the casting as it rotates.
+// A soft color halo bridges the solid inclusions and the surrounding resin.
+function applyResinDepth(material, placements, colors, T, halfDepth) {
+  const centers=Array.from({length:4},(_,i)=>{
+    const p=placements[i];
+    return new T.Vector4(p?.x??0,p?.y??0,i%2===0?.025:-.025,p?.r??0);
+  });
+  const palette=Array.from({length:4},(_,i)=>new T.Color(colors[i%colors.length]));
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.resinCenters={value:centers};
+    shader.uniforms.resinColors={value:palette};
+    shader.uniforms.resinHalfDepth={value:halfDepth};
+    shader.vertexShader=shader.vertexShader
+      .replace("#include <common>","#include <common>\nvarying vec3 vResinLocal;")
+      .replace("#include <begin_vertex>","#include <begin_vertex>\nvResinLocal = position;");
+    shader.fragmentShader=shader.fragmentShader
+      .replace("#include <common>",`#include <common>
+        varying vec3 vResinLocal;
+        uniform vec4 resinCenters[4];
+        uniform vec3 resinColors[4];
+        uniform float resinHalfDepth;`)
+      .replace("#include <color_fragment>",`#include <color_fragment>
+        float resinDepth = smoothstep(0.0, 1.0, abs(vResinLocal.z) / resinHalfDepth);
+        float resinWeight = 0.0;
+        vec3 resinTint = vec3(0.0);
+        for (int i = 0; i < 4; i++) {
+          float radius = resinCenters[i].w;
+          if (radius > 0.001) {
+            vec3 delta = vResinLocal - resinCenters[i].xyz;
+            float radial = length(delta.xy) / (radius * 1.85);
+            float axial = abs(delta.z) / resinHalfDepth;
+            float halo = exp(-2.2 * radial * radial - 0.65 * axial * axial);
+            resinTint += resinColors[i] * halo;
+            resinWeight += halo;
+          }
+        }
+        float tintStrength = min(0.58, resinWeight * mix(0.67, 0.34, resinDepth));
+        vec3 tintColor = resinTint / max(resinWeight, 0.0001);
+        diffuseColor.rgb = mix(diffuseColor.rgb, tintColor, tintStrength);
+      `)
+      .replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
+        // Clear sidewalls, softly frosted front/back faces over the inclusions.
+        roughnessFactor = mix(0.18, 0.43, resinDepth);
+        roughnessFactor += 0.065 * clamp(resinWeight, 0.0, 1.0);
+      `);
+  };
+  material.customProgramCacheKey=()=> "resin-depth-halo-v1";
+}
+
+// Soften the sphere's projected edge in addition to its front/back Z gradient.
+// The sphere stays opaque so it remains visible in the transmission render pass.
+function applyInclusionDepth(material, radius, T) {
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.inclusionRadius={value:radius};
+    shader.uniforms.inclusionMist={value:new T.Color("#c9e7f9")};
+    shader.vertexShader=shader.vertexShader
+      .replace("#include <common>","#include <common>\nvarying vec3 vInclusionLocal;")
+      .replace("#include <begin_vertex>","#include <begin_vertex>\nvInclusionLocal = position;");
+    shader.fragmentShader=shader.fragmentShader
+      .replace("#include <common>",`#include <common>
+        varying vec3 vInclusionLocal;
+        uniform float inclusionRadius;
+        uniform vec3 inclusionMist;`)
+      .replace("#include <color_fragment>",`#include <color_fragment>
+        float zFade = smoothstep(0.15, 1.0, abs(vInclusionLocal.z) / inclusionRadius);
+        diffuseColor.rgb = mix(diffuseColor.rgb, inclusionMist, zFade * 0.16);
+      `)
+      .replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
+        float facing = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
+        float softRim = 1.0 - smoothstep(0.05, 0.8, facing);
+        diffuseColor.rgb = mix(diffuseColor.rgb, inclusionMist, softRim * 0.72);
+      `);
+  };
+  material.customProgramCacheKey=()=> "inclusion-depth-rim-v1";
+}
+
 export default function GlassLogo({src}){
   const host=useRef(null);
   const [ready,setReady]=useState(false);
@@ -227,9 +303,9 @@ export default function GlassLogo({src}){
         scene.environment=environment.texture;
         room.dispose();room=null;pmrem.dispose();pmrem=null;
         material=new T.MeshPhysicalMaterial({
-          color:0xf5faff,metalness:0,roughness:.32,
-          transmission:1,thickness:.30,ior:1.46,
-          clearcoat:.30,clearcoatRoughness:.19,envMapIntensity:1.05,
+          color:0xf5faff,metalness:0,roughness:.38,
+          transmission:1,thickness:.48,ior:1.44,
+          clearcoat:.22,clearcoatRoughness:.24,envMapIntensity:1.05,
           attenuationColor:new T.Color("#eff7ff"),attenuationDistance:5
         });
         // Keep the original outline and holes. Only the casting's depth is
@@ -238,9 +314,12 @@ export default function GlassLogo({src}){
         const shell=new T.Mesh(geometry,material);
         mesh.add(shell);
         const colors=[0x288cf4,0x70e3ef,0x429ffc,0x7ba6ed];
-        placeInclusions(shapes,center,scale,T).forEach((p,i)=>{
+        const placements=placeInclusions(shapes,center,scale,T);
+        applyResinDepth(material,placements,colors,T,size.z/2);
+        placements.forEach((p,i)=>{
           const g=new T.SphereGeometry(p.r,48,32);
-          const m=new T.MeshStandardMaterial({color:colors[i%colors.length],roughness:.46,metalness:0});
+          const m=new T.MeshStandardMaterial({color:colors[i%colors.length],roughness:.58,metalness:0});
+          applyInclusionDepth(m,p.r,T);
           const ball=new T.Mesh(g,m);
           ball.position.set(p.x,p.y,i%2===0?.025:-.025);
           mesh.add(ball);
