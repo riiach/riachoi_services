@@ -56,15 +56,18 @@ function neonSprite(image, yellow) {
   const channels = [red,green,blue].map(value => value / (weight || 1));
   const low = Math.min(...channels), range = Math.max(1,Math.max(...channels)-low);
   const rgb = channels.map(value => Math.round(28+227*(value-low)/range)).join(",");
-  const pad = Math.ceil(Math.max(w,h)*.95);
+  const glowSize = Math.max(w, h);
+  const pad = Math.ceil(glowSize * 1.1);
   const sprite = document.createElement("canvas");
   sprite.width = w+2*pad;
   sprite.height = h+2*pad;
   const glow = sprite.getContext("2d");
   // Draw only the shadows here so translucent edge pixels don't accumulate.
   glow.shadowOffsetX = sprite.width;
-  for (const [blur,alpha] of [[.66,.26],[.41,.30],[.22,.32],[.095,.30]]) {
-    glow.shadowBlur = w*blur;
+  // Build a bright rim with progressively wider, softer layers of light.
+  const bloomLayers = [[.86, .29], [.52, .42], [.28, .50], [.12, .46]];
+  for (const [blur, alpha] of bloomLayers) {
+    glow.shadowBlur = glowSize * blur;
     glow.shadowColor = "rgba("+rgb+","+alpha+")";
     glow.drawImage(face,pad-sprite.width,pad);
   }
@@ -84,7 +87,7 @@ function neonSprite(image, yellow) {
       haze.drawImage(face, pad+w*radius*Math.cos(angle), pad+h*radius*Math.sin(angle));
     }
   }
-  glow.globalAlpha = .72;
+  glow.globalAlpha = .83;
   glow.drawImage(soft, 0, 0);
   glow.globalAlpha = 1;
   for (let y = 0; y < h; y++) {
