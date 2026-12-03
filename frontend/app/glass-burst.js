@@ -59,7 +59,22 @@ function neonSprite(image) {
     glow.drawImage(face,pad-sprite.width,pad);
   }
   glow.shadowColor = "transparent";
-  glow.drawImage(face,pad,pad);
+  // Average offset copies in premultiplied color space for a soft interior
+  // and a feathered transition across the silhouette, including on Safari.
+  const diffuse = document.createElement("canvas");
+  diffuse.width = w + 2*pad;
+  diffuse.height = h + 2*pad;
+  const light = diffuse.getContext("2d");
+  light.globalCompositeOperation = "lighter";
+  const rings = [[0, 1, .09], [.032, 8, .29], [.07, 14, .37], [.12, 20, .25]];
+  for (const [radius, samples, weight] of rings) {
+    light.globalAlpha = weight / samples;
+    for (let i = 0; i < samples; i++) {
+      const angle = 2*Math.PI*i/samples + radius*17;
+      light.drawImage(face, pad + w*radius*Math.cos(angle), pad + h*radius*Math.sin(angle));
+    }
+  }
+  glow.drawImage(diffuse, 0, 0);
   return { sprite, pad };
 }
 
