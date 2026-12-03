@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Matter from "matter-js";
 
 const { Bodies, Body, Composite, Constraint, Engine, Query, Sleeping, Vertices } = Matter;
@@ -154,6 +154,15 @@ async function loadBlock(src, yellow) {
   return { image, ...neonSprite(face, yellow), hull: Vertices.hull(points) };
 }
 
+// Both piles share the original decoded cutouts and baked frosted neon sprites.
+const blockAssetCache = new Map();
+function getBlockAssets(base) {
+  if (!blockAssetCache.has(base)) {
+    blockAssetCache.set(base, Promise.allSettled(cutouts.map(({file,yellow})=>loadBlock(`${base}/cutouts/${file}.png`,yellow))));
+  }
+  return blockAssetCache.get(base);
+}
+
 export default function GlassBurst({ host, layer, tray, barrier, glowTarget, launch, base }) {
   useEffect(() => {
     const area = host.current;
@@ -256,7 +265,7 @@ export default function GlassBurst({ host, layer, tray, barrier, glowTarget, lau
       if (blocks.length) wake();
     }
 
-    const assets = Promise.allSettled(cutouts.map(({ file, yellow }) => loadBlock(`${base}/cutouts/${file}.png`, yellow)));
+    const assets = getBlockAssets(base);
     // Reuse the exact neon colors already calculated for the block sprites.
     // No additional image downloads or canvas pixel reads for the contact card.
     assets.then(results => {
@@ -408,4 +417,92 @@ export default function GlassBurst({ host, layer, tray, barrier, glowTarget, lau
   }, [host, layer, tray, barrier, glowTarget, launch, base]);
 
   return null;
+}
+
+
+// A separate decorative, naturally settled pile at the bottom of the footer.
+// Keep hero physics untouched; simulate only once the footer approaches view.
+export function FooterGlassPile({base}) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    let disposed=false, near=false, loaded=null, frame=0, engine=null;
+    let lastWidth=0,lastHeight=0;
+    const settle = () => {
+      if (!near || !loaded?.length || disposed) return;
+      const width=canvas.clientWidth,height=canvas.clientHeight;
+      if (!width || !height || (width===lastWidth && height===lastHeight)) return;
+      lastWidth=width; lastHeight=height;
+      cancelAnimationFrame(frame);
+      if(engine) { Composite.clear(engine.world,false); Engine.clear(engine); }
+      engine=Engine.create({enableSleeping:true,positionIterations:10});
+      engine.gravity.y=1.25;
+      const dpr=Math.min(window.devicePixelRatio||1,1.5);
+      const floor=height-14;
+      canvas.width=Math.round(width*dpr);
+      canvas.height=Math.round(height*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      const size=2*Math.min(112,Math.max(42,width*.13));
+      const columns=Math.max(2,Math.floor((width-12)/(size+3)));
+      const bodies=loaded.map(({value:{image,sprite,pad,hull}},i)=>{
+        const w=size*(.83+((i*37)%23)/100);
+        const h=w*image.naturalHeight/image.naturalWidth;
+        const vertices=hull.map(({x,y})=>({x:x*w,y:y*h}));
+        const center=Vertices.centre(vertices);
+        const column=i%columns,row=Math.floor(i/columns);
+        const x=(column+.5)*width/columns + Math.sin(i*2.31)*size*.06;
+        const y=floor-size*.7-row*size*.95;
+        const body=Bodies.fromVertices(x,y,[vertices],{restitution:.16,friction:.55,frictionAir:.035});
+        Body.setAngle(body,Math.sin(i*1.93)*.52);
+        return {body,sprite,w,h,center,padding:pad*w/image.naturalWidth};
+      });
+      Composite.add(engine.world,[
+        Bodies.rectangle(width/2,floor+30,width+120,60,{isStatic:true}),
+        Bodies.rectangle(-30,floor/2,60,height*4,{isStatic:true}),
+        Bodies.rectangle(width+30,floor/2,60,height*4,{isStatic:true}),
+        ...bodies.map(({body})=>body)
+      ]);
+      const draw=()=>{
+        ctx.clearRect(0,0,width,height);
+        for(const {body,sprite,padding,w,h,center} of bodies) {
+          ctx.save();
+          ctx.translate(body.position.x,body.position.y);
+          ctx.rotate(body.angle);
+          ctx.drawImage(sprite,-center.x-padding,-center.y-padding,w+2*padding,h+2*padding);
+          ctx.restore();
+        }
+      };
+      // Pre-settle in short chunks to avoid a long main-thread task.
+      let steps=0;
+      const simulate=()=>{
+        if(disposed) return;
+        for(let i=0;i<20;i++) Engine.update(engine,STEP);
+        steps+=20;
+        if(steps<300) frame=requestAnimationFrame(simulate);
+        else { frame=0; draw(); }
+      };
+      frame=requestAnimationFrame(simulate);
+    };
+    const resize=new ResizeObserver(settle);
+    resize.observe(canvas);
+    const visibility=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting) return;
+      near=true;
+      visibility.disconnect();
+      getBlockAssets(base).then(results=>{
+        if(disposed) return;
+        loaded=results.filter(r=>r.status==="fulfilled");
+        settle();
+      });
+    },{rootMargin:"600px 0px"});
+    visibility.observe(canvas);
+    return ()=>{
+      disposed=true; cancelAnimationFrame(frame);
+      visibility.disconnect(); resize.disconnect();
+      if(engine) { Composite.clear(engine.world,false); Engine.clear(engine); }
+    };
+  },[base]);
+  return <canvas ref={ref} aria-hidden="true" style={{display:"block",width:"100%",height:"100%"}} />;
 }

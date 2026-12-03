@@ -6,7 +6,7 @@ import Link from "next/link";
 import Social from "../ui/Social";
 import styles from "./Footer.module.css";
 
-const Footer = ({ plain = false } = {}) => {
+const Footer = ({ plain = false, art = null } = {}) => {
   const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
   const hrefFor = href => plain && base && href !== "/" && href !== "/#contact" ? "https://riachoi-services.vercel.app" + href : href;
   const cls = (original, simple) => plain ? simple : original;
@@ -15,17 +15,16 @@ const Footer = ({ plain = false } = {}) => {
   return (
     <footer
       id="footer"
-      style={{ "--foreground": plain ? "#ffffff" : "#111111" }}
+      style={{ "--foreground": "#111111" }}
       className={cls("text-foreground w-full rounded-[2rem] border border-white/45 bg-white/35 p-6 shadow-[0_12px_48px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-xl sm:p-8 dark:text-white", styles.plain)}
     >
-      {plain && <img className={styles.illustration} src={base + "/Plastic%20Daisy%20BG.png"} alt="" loading="lazy" decoding="async" aria-hidden="true" />}
       <div className={cls("flex h-auto w-full flex-col items-start justify-between gap-6 md:flex-row", styles.columns)}>
         <div className={cls("flex w-full min-w-0 flex-col items-start gap-4 md:flex-1", styles.brand)}>
           <Link
             href="/"
             className={cls("text-foreground flex flex-row text-3xl font-bold tracking-tight", styles.logo)}
           >
-            {plain ? <><img src={base + "/new_logo_white.png"} alt="" width={42} height={42}/><span>Ria Choi</span></> : <Logo className="text-4xl sm:text-5xl md:text-2xl lg:text-4xl" h={42} w={42} />}
+            {plain ? <><img src={base + "/new_logo_black.png"} alt="" width={42} height={42}/><span>Ria Choi</span></> : <Logo className="text-4xl sm:text-5xl md:text-2xl lg:text-4xl" h={42} w={42} />}
           </Link>
           <p>
             <span className={cls("font-doto font-bold", styles.studioName)}>
@@ -38,6 +37,7 @@ const Footer = ({ plain = false } = {}) => {
           </p>
         </div>
         <nav aria-label="Footer site map" className={cls("w-full min-w-0 text-sm md:w-2/5 md:shrink-0", styles.siteMap)}>
+          {plain && <div aria-label="Social links" className={styles.social}><Social /></div>}
           <h2 className={cls("mb-4 text-base font-semibold", styles.siteMapTitle)}>Site map</h2>
           <ul className={cls("grid grid-cols-2 gap-x-6 gap-y-3", styles.siteMapList)}>
             {[
@@ -48,7 +48,6 @@ const Footer = ({ plain = false } = {}) => {
               { href: "/#contact", label: "Contact" },
             ].map(({ href, label }) => <li key={href}><Link href={hrefFor(href)} className={cls("inline-block rounded-sm transition-opacity duration-200 hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 motion-reduce:transition-none", styles.siteLink)}>{label}</Link></li>)}
           </ul>
-          {plain && <div aria-label="Social links" className={styles.social}><Social /></div>}
         </nav>
       </div>
       {!plain && (
@@ -69,6 +68,7 @@ const Footer = ({ plain = false } = {}) => {
         © {new Date().getFullYear()} Ria Choi. All rights reserved.
       </p>
       </div>
+      {plain && art && <div className={styles.blockPile} aria-hidden="true">{art}</div>}
     </footer>
   );
 };

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./home-glass.module.css";
 import GlassLogo from "./glass-logo";
-import GlassBurst from "./glass-burst";
+import GlassBurst, { FooterGlassPile } from "./glass-burst";
 import Footer from "../components/layout/Footer";
 
 const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
@@ -651,7 +651,7 @@ export default function Home() {
         </div>
         </div>
       </section>
-      <Footer plain />
+      <Footer plain art={<FooterGlassPile base={base} />} />
     </main>
   );
 }
