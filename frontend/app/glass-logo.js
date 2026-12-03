@@ -238,22 +238,44 @@ function sampleGrassSurface(shell, MeshSurfaceSampler, T) {
   return samples;
 }
 
+// Blend two noise scales for ragged pink patches. Compute the color fields
+// once per blade in local coordinates rather than every rendered frame.
+function meadowNoise(x, y, z) {
+  const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+  const fade = t => t*t*(3 - 2*t);
+  const tx = fade(x - ix), ty = fade(y - iy), tz = fade(z - iz);
+  function hash(a, b, c) {
+    let n = Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(c, 2147483647);
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+  }
+  const row = (b, c) => hash(ix, b, c) * (1 - tx) + hash(ix + 1, b, c) * tx;
+  const lower = row(iy, iz) * (1 - ty) + row(iy + 1, iz) * ty;
+  const upper = row(iy, iz + 1) * (1 - ty) + row(iy + 1, iz + 1) * ty;
+  return lower * (1 - tz) + upper * tz;
+}
+
 function createGrass(samples, center, normal, T, spread = false) {
-  const roots = [], directions = [], seeds = [];
-  const radius = .19 + Math.random() * .035;
+  const roots = [], directions = [], seeds = [], patterns = [];
+  const radius = .27 + Math.random() * .065;
   for (let i = 0; i < samples.length; i += 6) {
-    // Cap the full-logo coat at 84,000 blades for mobile rendering.
-    if (spread && i % 30 >= 12) continue;
+    // Use just over half of the surface samples for the mobile coat.
+    if (spread && (i / 6) % 15 >= 8) continue;
     if (!spread) {
       const dx = samples[i] - center.x;
       const dy = samples[i + 1] - center.y;
       const dz = samples[i + 2] - center.z;
-      const edge = radius * (.91 + .16 * Math.sin(dx * 48 + dy * 16) * Math.cos(dz * 42 - dy * 24));
+      const edge = radius * (.92 + .13 * Math.sin(dx * 27 + dy * 18)
+        + .10 * Math.sin(dy * 49 + dz * 31 + center.x * 7));
       if (dx*dx + dy*dy + dz*dz > edge*edge) continue;
       const alignment = samples[i + 3]*normal.x + samples[i + 4]*normal.y + samples[i + 5]*normal.z;
-      if (alignment < .24) continue;
+      if (alignment < .05) continue;
     }
-    roots.push(samples[i], samples[i + 1], samples[i + 2]);
+    const x = samples[i], y = samples[i + 1], z = samples[i + 2];
+    roots.push(x, y, z);
+    patterns.push(meadowNoise(x*3.3 + 6.2, y*3.3 + 2.7, z*3.3 + 9.1),
+      .73*meadowNoise(x*4.1 + 1.4, y*4.1 + 8.1, z*4.1 + 3.3)
+      + .27*meadowNoise(x*10.5 + 12.1, y*10.5 + 1.4, z*10.5 + 4.5));
     directions.push(samples[i + 3], samples[i + 4], samples[i + 5]);
     seeds.push(Math.random());
   }
@@ -265,6 +287,7 @@ function createGrass(samples, center, normal, T, spread = false) {
   geometry.setAttribute("root", new T.InstancedBufferAttribute(new Float32Array(roots), 3));
   geometry.setAttribute("direction", new T.InstancedBufferAttribute(new Float32Array(directions), 3));
   geometry.setAttribute("seed", new T.InstancedBufferAttribute(new Float32Array(seeds), 1));
+  geometry.setAttribute("pattern", new T.InstancedBufferAttribute(new Float32Array(patterns), 2));
   geometry.instanceCount = seeds.length;
   const material = new T.ShaderMaterial({
     side: T.DoubleSide,
@@ -276,12 +299,12 @@ function createGrass(samples, center, normal, T, spread = false) {
     vertexShader: `
       attribute vec3 root, direction;
       attribute float seed;
+      attribute vec2 pattern;
       uniform float growth, spread;
       uniform vec3 origin;
       varying vec3 tint;
       void main() {
         float t = position.y;
-        float meadowBand = sin(root.y*4.5 + root.x*2.0 + sin(root.z*4.0 + root.x*2.8));
         float patchGrowth = smoothstep(seed*.24, .76 + seed*.24, growth);
         float distanceFromTap = length(root - origin);
         float arrival = min(.75, distanceFromTap*.22) + seed*.055;
@@ -297,9 +320,9 @@ function createGrass(samples, center, normal, T, spread = false) {
         vec2 across = vec2(-axis.y, axis.x) + .001*vec2(cos(seed*6.28),sin(seed*6.28));
         base.xy += normalize(across)*position.x*(.0029 + seed*.0018)*grow;
         gl_Position = projectionMatrix*base;
-        vec3 sage = vec3(.21,.32,.12), straw = vec3(.66,.53,.23), blush = vec3(.76,.42,.40);
-        vec3 hue = mix(sage, straw, smoothstep(-.65,.35,meadowBand));
-        hue = mix(hue, blush, smoothstep(.28,.9,meadowBand));
+        vec3 sage = vec3(.21,.32,.12), straw = vec3(.66,.53,.23), blush = vec3(.83,.41,.43);
+        vec3 hue = mix(sage, straw, smoothstep(.23,.76,pattern.x));
+        hue = mix(hue, blush, smoothstep(.43,.70,pattern.y));
         tint = hue*(.43 + .57*t)*(.78 + .28*seed)*(.78 + .22*n.y);
         float ivory = step(.78, fract(seed*17.67));
         tint = mix(tint, mix(vec3(.45,.44,.39), vec3(.99,.97,.91), t), ivory);
@@ -413,7 +436,7 @@ export default function GlassLogo({src}){
           const [hit] = ray.intersectObject(shell, false);
           if (!hit) return false;
           const center = shell.worldToLocal(hit.point);
-          if (!spread && planted.some(point => point.distanceToSquared(center) < .25 ** 2)) return false;
+          if (!spread && planted.some(point => point.distanceToSquared(center) < .23 ** 2)) return false;
           samples ??= sampleGrassSurface(shell, MeshSurfaceSampler, T);
           const grass = createGrass(samples, center, hit.normal, T, spread);
           grass.material.uniforms.growth.value = Number(reduced.matches);
