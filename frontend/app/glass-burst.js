@@ -110,18 +110,20 @@ async function loadBlock(src) {
   return { image, ...neonSprite(face), hull: Vertices.hull(points) };
 }
 
-export default function GlassBurst({ host, layer, tray, launch, base }) {
+export default function GlassBurst({ host, layer, tray, barrier, launch, base }) {
   useEffect(() => {
     const area = host.current;
     const canvas = layer.current;
     const landing = tray.current;
+    const surface = barrier.current?.firstElementChild;
     const context = canvas?.getContext("2d");
     if (!area || !canvas || !landing || !context) return;
 
     const engine = Engine.create({ enableSleeping: true, positionIterations: 8 });
     engine.gravity.y = 1.15;
     let disposed = false, started = false, blocks = [], boundaries = [];
-    let width = 0, floor = 0, frame = 0, previous = 0, accumulator = 0;
+    let width = 0, floor = 0, liveFloor = 0, frame = 0, previous = 0, accumulator = 0;
+    let surfaceMoving = false;
     let grab, pointerId = null;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const { world } = engine;
@@ -137,8 +139,27 @@ export default function GlassBurst({ host, layer, tray, launch, base }) {
       }
     }
 
+    // The section's top edge is a moving physical floor, not a new burst.
+    // Preserve body identities, rotations and sprites; lift bodies contacting it.
+    function followSurface() {
+      if (!surface || !boundaries.length) return;
+      const next = Math.max(48, Math.min(floor, surface.getBoundingClientRect().top-area.getBoundingClientRect().top-12));
+      if (Math.abs(next-liveFloor)<.1) return;
+      Body.setPosition(boundaries[0], {x:width/2,y:next+24});
+      for (const {body} of blocks) {
+        const overlap=body.bounds.max.y-next;
+        if (overlap>0) {
+          Body.setPosition(body,{x:body.position.x,y:body.position.y-overlap});
+          if (body.velocity.y>0) Body.setVelocity(body,{x:body.velocity.x,y:0});
+        }
+        Sleeping.set(body,false);
+      }
+      liveFloor=next;
+    }
+
     function tick(now) {
       frame = 0;
+      followSurface();
       accumulator += previous ? Math.min(40, now - previous) : STEP;
       previous = now;
       while (accumulator >= STEP) {
@@ -146,7 +167,7 @@ export default function GlassBurst({ host, layer, tray, launch, base }) {
         accumulator -= STEP;
       }
       draw();
-      if (grab || blocks.some(({ body }) => !body.isSleeping)) wake();
+      if (surfaceMoving || grab || blocks.some(({ body }) => !body.isSleeping)) wake();
       else {
         previous = 0;
         accumulator = 0;
@@ -182,6 +203,8 @@ export default function GlassBurst({ host, layer, tray, launch, base }) {
       }
       width = nextWidth;
       floor = nextFloor;
+      liveFloor = nextFloor;
+      followSurface();
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round((floor + 40) * ratio);
       canvas.style.height = `${floor + 40}px`;
@@ -220,6 +243,11 @@ export default function GlassBurst({ host, layer, tray, launch, base }) {
         return { body, sprite, padding: pad*w/image.naturalWidth, w, h, center };
       });
       Composite.add(world, blocks.map(({ body }) => body));
+      // A late asset load must also respect the already-raised surface.
+      for (const {body} of blocks) {
+        const overlap=body.bounds.max.y-liveFloor;
+        if (overlap>0) Body.setPosition(body,{x:body.position.x,y:body.position.y-overlap});
+      }
       if (motion.matches) {
         for (let i = 0; i < 180; i++) Engine.update(engine, STEP);
       }
@@ -264,6 +292,17 @@ export default function GlassBurst({ host, layer, tray, launch, base }) {
       pointercancel: release, lostpointercapture: release };
     for (const [name, handler] of Object.entries(listeners)) area.addEventListener(name, handler);
     area.addEventListener("touchmove", stopTouchScroll, { passive: false });
+    const onSurfaceRun = event => {
+      if (event.target===surface && event.propertyName==="transform") { surfaceMoving=true; wake(); }
+    };
+    const onSurfaceEnd = event => {
+      if (event.target===surface && event.propertyName==="transform") { surfaceMoving=false; wake(); }
+    };
+    const onScroll = () => { if (blocks.length) wake(); };
+    surface?.addEventListener("transitionrun",onSurfaceRun);
+    surface?.addEventListener("transitionend",onSurfaceEnd);
+    surface?.addEventListener("transitioncancel",onSurfaceEnd);
+    window.addEventListener("scroll",onScroll,{passive:true});
     const observer = new ResizeObserver(resize);
     observer.observe(area);
     observer.observe(landing);
@@ -272,6 +311,10 @@ export default function GlassBurst({ host, layer, tray, launch, base }) {
       disposed = true;
       launch.current = null;
       observer.disconnect();
+      surface?.removeEventListener("transitionrun",onSurfaceRun);
+      surface?.removeEventListener("transitionend",onSurfaceEnd);
+      surface?.removeEventListener("transitioncancel",onSurfaceEnd);
+      window.removeEventListener("scroll",onScroll);
       cancelAnimationFrame(frame);
       area.removeEventListener("touchmove", stopTouchScroll);
       for (const [name, handler] of Object.entries(listeners)) area.removeEventListener(name, handler);
@@ -280,7 +323,7 @@ export default function GlassBurst({ host, layer, tray, launch, base }) {
       Composite.clear(world, false);
       Engine.clear(engine);
     };
-  }, [host, layer, tray, launch, base]);
+  }, [host, layer, tray, barrier, launch, base]);
 
   return null;
 }

@@ -400,10 +400,12 @@
 @media(max-width:767px) { .specialtiesHeader { gap:20px; margin-bottom:24px; padding-inline:20px; } }
 
 /* Reveal the complete intro surface without changing its flow height. */
-.introReveal { position:relative; width:100%; z-index:4; }
+.introReveal { position:relative; width:100%; z-index:4; --intro-overlap:clamp(250px,29vw,340px); }
+@media(max-width:767px) { .introReveal { --intro-overlap:clamp(200px,56vw,260px); } }
 .introSurface { position:relative; width:100%; background:#fff; box-shadow:0 -8px 24px -16px rgba(0,0,0,.045),0 -24px 60px -34px rgba(0,0,0,.09); }
 @media(prefers-reduced-motion:no-preference) {
-  .introReveal[data-reveal="waiting"] .introSurface { transform:translate3d(0,clamp(48px,10svh,96px),0); }
+  .introReveal { margin-top:calc(-1 * var(--intro-overlap)); }
+  .introReveal[data-reveal="waiting"] .introSurface { transform:translate3d(0,var(--intro-overlap),0); }
   .introReveal[data-reveal="entered"] .introSurface { transform:translate3d(0,0,0); transition:transform 850ms cubic-bezier(.22,1,.36,1); }
   .introReveal:focus-within .introSurface { transform:none; }
 }

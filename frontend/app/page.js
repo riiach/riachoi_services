@@ -280,21 +280,30 @@ export default function Home() {
   const introReveal = useRef(null);
   useEffect(() => {
     const el = introReveal.current;
-    if (!el || !("IntersectionObserver" in window)) return;
+    if (!el) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduced.matches || el.getBoundingClientRect().top <= window.innerHeight*.8) return;
-    el.dataset.reveal = "waiting";
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (reduced.matches || el.getBoundingClientRect().top <= window.innerHeight*.8) {
+        el.dataset.reveal = "entered";
+        window.removeEventListener("scroll",schedule);
+      }
+    };
+    const schedule = () => { if (!frame) frame=requestAnimationFrame(update); };
+    if (!reduced.matches && el.getBoundingClientRect().top > window.innerHeight*.8) {
+      el.dataset.reveal = "waiting";
+      window.addEventListener("scroll",schedule,{passive:true});
+    } else {
       el.dataset.reveal = "entered";
-      observer.disconnect();
-    }, {rootMargin:"0px 0px -20% 0px", threshold:0});
-    observer.observe(el);
-    const onMotion = () => { if (reduced.matches) { el.dataset.reveal="entered"; observer.disconnect(); } };
-    reduced.addEventListener("change",onMotion);
+    }
+    window.addEventListener("resize",schedule);
+    reduced.addEventListener("change",schedule);
     return () => {
-      observer.disconnect();
-      reduced.removeEventListener("change",onMotion);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll",schedule);
+      window.removeEventListener("resize",schedule);
+      reduced.removeEventListener("change",schedule);
       delete el.dataset.reveal;
     };
   }, []);
@@ -416,7 +425,7 @@ export default function Home() {
     <main className={styles.canvas} aria-label="Ria Choi Digital Solution Studio">
       <section className={styles.introSection} aria-label="Studio introduction">
         <div ref={burstHost} className={styles.burstHost}>
-          <GlassBurst host={burstHost} layer={burstLayer} tray={burstTray} launch={launchBurst} base={base} />
+          <GlassBurst host={burstHost} layer={burstLayer} tray={burstTray} barrier={introReveal} launch={launchBurst} base={base} />
           <StudioShowreel onSmallest={launchBurst} />
           <div ref={burstTray} className={styles.burstTray} aria-hidden="true" />
           <canvas ref={burstLayer} className={styles.burstLayer} aria-hidden="true" />
@@ -461,7 +470,7 @@ export default function Home() {
       <div className={styles.specialties}>
       <div className={styles.specialtiesHeader}>
         <h2 id="specialties-heading" className={styles.specialtiesTitle}>What I’m specialized in.</h2>
-        <a className={styles.introLink} href={base ? "https://riachoi-services.vercel.app/portfolio" : "/portfolio"}><span>View my work</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5 M4.5 3.5 H12.5 V11.5"/></svg></a>
+        <a className={styles.introLink} href={base ? "https://riachoi-services.vercel.app/portfolio" : "/portfolio"}><span>View my work</span></a>
       </div>
       <div className={styles.viewport}>
       <div ref={track} className={styles.cards} aria-label="Services">
