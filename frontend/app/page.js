@@ -293,20 +293,16 @@ export default function Home() {
       return firstEndVisible && flipComplete;
     };
     let frame = 0;
+    // Re-evaluate both scroll directions against the unchanged first section.
+    // Returning above the trigger restores the full first-section surface.
     const update = () => {
       frame = 0;
-      if (reduced.matches || ready()) {
-        el.dataset.reveal = "entered";
-        window.removeEventListener("scroll",schedule);
-      }
+      const next = reduced.matches || ready() ? "entered" : "waiting";
+      if (el.dataset.reveal !== next) el.dataset.reveal = next;
     };
     const schedule = () => { if (!frame) frame=requestAnimationFrame(update); };
-    if (!reduced.matches && !ready()) {
-      el.dataset.reveal = "waiting";
-      window.addEventListener("scroll",schedule,{passive:true});
-    } else {
-      el.dataset.reveal = "entered";
-    }
+    update();
+    window.addEventListener("scroll",schedule,{passive:true});
     window.addEventListener("resize",schedule);
     reduced.addEventListener("change",schedule);
     return () => {
