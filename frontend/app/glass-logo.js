@@ -182,7 +182,53 @@ function placeInclusions(shapes, center, scale, T) {
     if(placed.length===4)break;
   }
   // Fixed local coordinates make every inclusion rotate with the logo.
-  return placed.sort((a,b)=>b.y-a.y||a.x-b.x);
+  return { placements:placed.sort((a,b)=>b.y-a.y||a.x-b.x), field, n, spacing, point };
+}
+
+// One continuous, rounded inner core. The signed clearance field keeps
+// the connectors inside the original silhouette (including its cutouts).
+// Clip every grid triangle against the inset contour and round its Z profile.
+function buildConnectedCore(layout,T) {
+  const {placements,field,n,point}=layout;
+  const positions=[], indices=[], vertexMap=new Map();
+  const inset=.045;
+  const node=(x,y)=>{const [px,py]=point(x,y);return {x:px,y:py,d:field[y*n+x]-inset};};
+  const lerp=(a,b)=>{const t=a.d/(a.d-b.d);return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,d:0};};
+  function clip(tri){
+    const out=[];
+    for(let i=0;i<3;i++){
+      const a=tri[i],b=tri[(i+1)%3];
+      if(a.d>=0)out.push(a);
+      if((a.d>=0)!==(b.d>=0))out.push(lerp(a,b));
+    }
+    return out;
+  }
+  function vertex(p,side){
+    const lobe=placements.reduce((a,c)=>Math.max(a,Math.exp(-((p.x-c.x)**2+(p.y-c.y)**2)/(.14+c.r*c.r))),0);
+    // Narrow necks taper softly, while the original bead positions remain bulbous.
+    const height=(.115+.105*lobe)*Math.sqrt(Math.max(0,Math.min(1,p.d/.19)));
+    const z=side*height;
+    const key=[p.x,p.y,z].map(v=>Math.round(v*1e6)).join(",");
+    if(vertexMap.has(key))return vertexMap.get(key);
+    const i=positions.length/3;positions.push(p.x,p.y,z);vertexMap.set(key,i);return i;
+  }
+  function emit(tri){
+    const polygon=clip(tri);
+    if(polygon.length<3)return;
+    const front=polygon.map(p=>vertex(p,1)),back=polygon.map(p=>vertex(p,-1));
+    for(let j=1;j<polygon.length-1;j++){
+      if(new Set([front[0],front[j],front[j+1]]).size===3)indices.push(front[0],front[j],front[j+1]);
+      if(new Set([back[0],back[j],back[j+1]]).size===3)indices.push(back[0],back[j+1],back[j]);
+    }
+  }
+  for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++){
+    const a=node(x,y),b=node(x+1,y),c=node(x+1,y+1),d=node(x,y+1);
+    emit([a,b,c]);emit([a,c,d]);
+  }
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();
+  return geometry;
 }
 
 // Object-local Z gradients remain attached to the casting as it rotates.
@@ -239,7 +285,7 @@ function applyResinDepth(material, placements, colors, T, halfDepth) {
 function applyInclusionDepth(material, radius, T) {
   material.onBeforeCompile=shader=>{
     shader.uniforms.inclusionRadius={value:radius};
-    shader.uniforms.inclusionMist={value:new T.Color("#c9e7f9")};
+    shader.uniforms.inclusionMist={value:new T.Color("#d7efff")};
     shader.vertexShader=shader.vertexShader
       .replace("#include <common>","#include <common>\nvarying vec3 vInclusionLocal;")
       .replace("#include <begin_vertex>","#include <begin_vertex>\nvInclusionLocal = position;");
@@ -313,18 +359,15 @@ export default function GlassLogo({src}){
         mesh=new T.Group();
         const shell=new T.Mesh(geometry,material);
         mesh.add(shell);
-        const colors=[0x288cf4,0x70e3ef,0x429ffc,0x7ba6ed];
-        const placements=placeInclusions(shapes,center,scale,T);
-        applyResinDepth(material,placements,colors,T,size.z/2);
-        placements.forEach((p,i)=>{
-          const g=new T.SphereGeometry(p.r,48,32);
-          const m=new T.MeshStandardMaterial({color:colors[i%colors.length],roughness:.58,metalness:0});
-          applyInclusionDepth(m,p.r,T);
-          const ball=new T.Mesh(g,m);
-          ball.position.set(p.x,p.y,i%2===0?.025:-.025);
-          mesh.add(ball);
-          inclusions.push(ball);
-        });
+        const colors=[0x91d7ff,0x9de4ff,0x91d7ff,0xa6e2ff];
+        const layout=placeInclusions(shapes,center,scale,T);
+        applyResinDepth(material,layout.placements,colors,T,size.z/2);
+        const coreGeometry=buildConnectedCore(layout,T);
+        const coreMaterial=new T.MeshStandardMaterial({color:0x8ed6ff,roughness:.62,metalness:0});
+        applyInclusionDepth(coreMaterial,.22,T);
+        const core=new T.Mesh(coreGeometry,coreMaterial);
+        mesh.add(core);
+        inclusions.push(core);
         mesh.rotation.set(-.12,-.40,.025);
         scene.add(mesh);
         const light=new T.DirectionalLight(0xffffff,2);light.position.set(-3,5,4);scene.add(light);
