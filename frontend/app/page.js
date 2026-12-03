@@ -6,7 +6,7 @@ import GlassLogo from "./glass-logo";
 const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
 const cards = [
   { file: "ai.gif", label: "AI Implementation" },
-  { file: "dashboard.gif", label: "Startups" },
+  { file: "rocket.gif", label: "Startups" },
   { file: "cart.gif", label: "E-Commerce" },
 ];
 
