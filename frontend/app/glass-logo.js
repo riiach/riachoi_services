@@ -149,7 +149,7 @@ function buildLogoField(shapes, center, scale, T) {
     const a=poly[(i+poly.length-1)%poly.length],dx=b.x-a.x,dy=b.y-a.y;
     return {x:a.x,y:a.y,dx,dy,inv:1/Math.max(1e-12,dx*dx+dy*dy)};
   }));
-  const n=161,extent=1.74,step=2*extent/(n-1),field=new Float32Array(n*n);
+  const n=193,extent=1.74,step=2*extent/(n-1),field=new Float32Array(n*n);
   const point=(x,y)=>[-extent+x*step,-extent+y*step];
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
     const [px,py]=point(x,y);
@@ -161,18 +161,42 @@ function buildLogoField(shapes, center, scale, T) {
     }
     field[y*n+x]=Math.sqrt(best)*(inside?1:-1);
   }
-  return {field,n,point};
+  // Gaussian smoothing removes tiny distance-field ridges from the traced
+  // PNG and medial axes, without replacing the original logo outline.
+  const kernel=[1,4,6,4,1], scratch=new Float32Array(field.length);
+  const clampIndex=i=>Math.max(0,Math.min(n-1,i));
+  for(let pass=0;pass<5;pass++){
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      let sum=0;
+      for(let k=-2;k<=2;k++)sum+=kernel[k+2]*field[y*n+clampIndex(x+k)];
+      scratch[y*n+x]=sum/16;
+    }
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      let sum=0;
+      for(let k=-2;k<=2;k++)sum+=kernel[k+2]*scratch[clampIndex(y+k)*n+x];
+      field[y*n+x]=sum/16;
+    }
+  }
+  // Derivatives of the smoothed implicit surface give continuous normals,
+  // independent of irregular triangle sizes at the rounded equator.
+  const gx=new Float32Array(field.length),gy=new Float32Array(field.length);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const i=y*n+x;
+    gx[i]=(field[y*n+clampIndex(x+1)]-field[y*n+clampIndex(x-1)])/(2*step);
+    gy[i]=(field[clampIndex(y+1)*n+x]-field[clampIndex(y-1)*n+x])/(2*step);
+  }
+  return {field,n,point,gx,gy};
 }
 
 // A closed pill-like volume: front and rear meet at a rounded equator,
 // with an elliptical shoulder instead of a flat vertical extruded wall.
 // The core uses both an XY inset and a smaller Z radius.
 function buildRoundedVolume(layout,inset,halfDepth,shoulder,T,withColor=false){
-  const {field,n,point}=layout;
-  const positions=[],indices=[],colors=[],vertexMap=new Map();
+  const {field,n,point,gx,gy}=layout;
+  const positions=[],normals=[],indices=[],colors=[],vertexMap=new Map();
   const blue=new T.Color("#2099F5"),sky=new T.Color("#49B7FF"),cyan=new T.Color("#39D8F7"),color=new T.Color();
-  const node=(x,y)=>{const [px,py]=point(x,y);return {x:px,y:py,d:field[y*n+x]-inset};};
-  const intersection=(a,b)=>{const t=a.d/(a.d-b.d);return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,d:0};};
+  const node=(x,y)=>{const [px,py]=point(x,y);const i=y*n+x;return {x:px,y:py,d:field[i]-inset,gx:gx[i],gy:gy[i]};};
+  const intersection=(a,b)=>{const t=a.d/(a.d-b.d);return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,d:0,gx:a.gx+(b.gx-a.gx)*t,gy:a.gy+(b.gy-a.gy)*t};};
   function clip(tri){
     const out=[];
     for(let i=0;i<3;i++){
@@ -188,6 +212,12 @@ function buildRoundedVolume(layout,inset,halfDepth,shoulder,T,withColor=false){
     const key=[p.x,p.y,z].map(v=>Math.round(v*1e6)).join(",");
     if(vertexMap.has(key))return vertexMap.get(key);
     const i=positions.length/3;positions.push(p.x,p.y,z);vertexMap.set(key,i);
+    // Analytic outward normal of (1-d/shoulder)^2+(z/halfDepth)^2=1.
+    // Both sides share the same normal at z=0, avoiding a visible seam.
+    const nx=-(1-t)*p.gx/shoulder,ny=-(1-t)*p.gy/shoulder,nz=z/(halfDepth*halfDepth);
+    const length=Math.hypot(nx,ny,nz);
+    if(length>1e-8)normals.push(nx/length,ny/length,nz/length);
+    else normals.push(0,0,side);
     if(withColor){
       const lower=Math.exp(-((p.x+.32)**2+(p.y+1.0)**2)/.75);
       const right=Math.exp(-((p.x-1.0)**2+(p.y-.35)**2)/.95);
@@ -214,7 +244,7 @@ function buildRoundedVolume(layout,inset,halfDepth,shoulder,T,withColor=false){
   geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
   if(withColor)geometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));
   geometry.setIndex(indices);
-  geometry.computeVertexNormals();
+  geometry.setAttribute("normal",new T.Float32BufferAttribute(normals,3));
   geometry.computeBoundingSphere();
   return geometry;
 }
@@ -263,10 +293,10 @@ export default function GlassLogo({src}){
         scene.environment=environment.texture;
         room.dispose();room=null;pmrem.dispose();pmrem=null;
         material=new T.MeshPhysicalMaterial({
-          color:0xf7fbff,metalness:0,roughness:.36,
-          transmission:1,thickness:.38,ior:1.43,
-          clearcoat:.14,clearcoatRoughness:.32,envMapIntensity:1.0,
-          attenuationColor:new T.Color("#eaf6ff"),attenuationDistance:4
+          color:0xffffff,metalness:0,roughness:.44,
+          transmission:.89,thickness:.38,ior:1.40,
+          clearcoat:.08,clearcoatRoughness:.40,envMapIntensity:.95,
+          attenuationColor:new T.Color("#ffffff"),attenuationDistance:5
         });
         mesh=new T.Group();
         const shell=new T.Mesh(geometry,material);
