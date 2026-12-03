@@ -280,18 +280,28 @@ export default function Home() {
   const introReveal = useRef(null);
   useEffect(() => {
     const el = introReveal.current;
-    if (!el) return;
+    const firstSection = burstHost.current;
+    if (!el || !firstSection) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const statement = firstSection.querySelector("#studio-statement-heading");
+    // Measure the actual end of the first section, including its block tray.
+    // The next section's negative overlap must never advance the trigger.
+    const ready = () => {
+      const vh = window.innerHeight;
+      const firstEndVisible = firstSection.getBoundingClientRect().bottom <= vh*.8;
+      const flipComplete = !statement || statement.getBoundingClientRect().top <= vh*.33;
+      return firstEndVisible && flipComplete;
+    };
     let frame = 0;
     const update = () => {
       frame = 0;
-      if (reduced.matches || el.getBoundingClientRect().top <= window.innerHeight*.8) {
+      if (reduced.matches || ready()) {
         el.dataset.reveal = "entered";
         window.removeEventListener("scroll",schedule);
       }
     };
     const schedule = () => { if (!frame) frame=requestAnimationFrame(update); };
-    if (!reduced.matches && el.getBoundingClientRect().top > window.innerHeight*.8) {
+    if (!reduced.matches && !ready()) {
       el.dataset.reveal = "waiting";
       window.addEventListener("scroll",schedule,{passive:true});
     } else {
