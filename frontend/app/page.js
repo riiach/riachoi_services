@@ -17,7 +17,7 @@ export default function Home() {
     let timer;
     let frame = 0;
     const clear = () => {
-      for (const item of el.children) item.removeAttribute("data-gliding");
+      for (const item of el.children) item.style.removeProperty("--morph");
     };
     const scroll = () => {
       if (!window.matchMedia("(max-width: 767px)").matches) return;
@@ -27,14 +27,13 @@ export default function Home() {
         const center = rect.left + rect.width / 2;
         for (const item of el.children) {
           const box = item.getBoundingClientRect();
-          const distance = Math.abs(box.left + box.width / 2 - center);
-          item.toggleAttribute("data-near", distance < box.width);
-          if (distance < box.width) item.setAttribute("data-gliding", "true");
-          else item.removeAttribute("data-gliding");
+          const distance = Math.abs(box.left + box.width / 2 - center) / (box.width + 24);
+          const morph = Math.sin(Math.PI * Math.min(1, distance));
+          item.style.setProperty("--morph", morph.toFixed(3));
         }
       });
       clearTimeout(timer);
-      timer = setTimeout(clear, 130);
+      timer = setTimeout(clear, 140);
     };
     el.addEventListener("scroll", scroll, {passive:true});
     return () => {
