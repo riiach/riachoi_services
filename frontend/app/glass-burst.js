@@ -273,14 +273,16 @@ export default function GlassBurst({ host, layer, tray, barrier, launch, base })
       const bounds = area.getBoundingClientRect();
       return { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
     };
-    const down = event => {
-      if (!event.isPrimary || event.button !== 0 || grab || event.target.closest("video")) return;
-      const at = point(event);
+    let finger = null;
+    const begin = (input, event) => {
+      if (grab || !blocks.length || event.target.closest?.("video, a, button")) return false;
+      const bounds = canvas.getBoundingClientRect();
+      if (input.clientX < bounds.left || input.clientX > bounds.right ||
+          input.clientY < bounds.top || input.clientY > bounds.bottom) return false;
+      const at = point(input);
       const body = Query.point(blocks.map(block => block.body), at).at(-1);
-      if (!body) return;
+      if (!body) return false;
       event.preventDefault();
-      pointerId = event.pointerId;
-      area.setPointerCapture(pointerId);
       area.dataset.blockGrab = "";
       Sleeping.set(body, false);
       grab = Constraint.create({
@@ -289,24 +291,49 @@ export default function GlassBurst({ host, layer, tray, barrier, launch, base })
       });
       Composite.add(world, grab);
       wake();
+      return true;
+    };
+    const finish = () => {
+      if (grab) Composite.remove(world, grab);
+      grab = null;
+      finger = null;
+      pointerId = null;
+      delete area.dataset.blockGrab;
+    };
+    const down = event => {
+      if (event.pointerType === "touch" || !event.isPrimary || event.button !== 0) return;
+      if (begin(event, event)) {
+        pointerId = event.pointerId;
+        area.setPointerCapture(pointerId);
+      }
     };
     const move = event => {
       if (event.pointerId === pointerId && grab) grab.pointA = point(event);
     };
-    const release = event => {
-      if (event.pointerId !== pointerId) return;
-      Composite.remove(world, grab);
-      grab = null;
-      pointerId = null;
-      delete area.dataset.blockGrab;
+    const release = event => { if (event.pointerId === pointerId) finish(); };
+    const touchStart = event => {
+      const touch = event.changedTouches[0];
+      if (event.touches.length === 1 && begin(touch, event)) finger = touch.identifier;
     };
-    const stopTouchScroll = event => {
-      if (grab && event.cancelable) event.preventDefault();
+    const touchMove = event => {
+      if (finger === null || !grab) return;
+      if (event.cancelable) event.preventDefault();
+      const touch = Array.from(event.touches).find(t => t.identifier === finger);
+      if (touch) grab.pointA = point(touch);
     };
+    const touchEnd = event => {
+      if (finger !== null && Array.from(event.changedTouches).some(t => t.identifier === finger)) finish();
+    };
+    const wheel = event => { if (grab && event.cancelable) event.preventDefault(); };
+    // The transparent part of the sliding intro can sit above the canvas.
+    // Capture on the document and hit-test the visible blocks before native panning starts.
     const listeners = { pointerdown: down, pointermove: move, pointerup: release,
-      pointercancel: release, lostpointercapture: release };
-    for (const [name, handler] of Object.entries(listeners)) area.addEventListener(name, handler);
-    area.addEventListener("touchmove", stopTouchScroll, { passive: false });
+      pointercancel: release, lostpointercapture: release, touchstart: touchStart,
+      touchmove: touchMove, touchend: touchEnd, touchcancel: touchEnd, wheel };
+    for (const [name, handler] of Object.entries(listeners)) {
+      document.addEventListener(name, handler, { capture: true, passive: false });
+    }
+    window.addEventListener("blur", finish);
     const onSurfaceRun = event => {
       if (event.target===surface && event.propertyName==="transform") { surfaceMoving=true; wake(); }
     };
@@ -331,8 +358,8 @@ export default function GlassBurst({ host, layer, tray, barrier, launch, base })
       surface?.removeEventListener("transitioncancel",onSurfaceEnd);
       window.removeEventListener("scroll",onScroll);
       cancelAnimationFrame(frame);
-      area.removeEventListener("touchmove", stopTouchScroll);
-      for (const [name, handler] of Object.entries(listeners)) area.removeEventListener(name, handler);
+      window.removeEventListener("blur", finish);
+      for (const [name, handler] of Object.entries(listeners)) document.removeEventListener(name, handler, true);
       if (pointerId !== null && area.hasPointerCapture(pointerId)) area.releasePointerCapture(pointerId);
       delete area.dataset.blockGrab;
       Composite.clear(world, false);
