@@ -491,11 +491,25 @@ export default function GlassLogo({src}){
           // The original shell remains the hit target under the grown grass.
           return ray.intersectObject(shell, false)[0];
         }
-        function plant(x, y) {
+        // A pointer can enter through a gap in the rotating mark. Start the
+        // wave on the nearest projected surface in that case.
+        function hoverOrigin(x, y) {
+          const positions = geometry.getAttribute("position");
+          const local = new T.Vector3(), projected = new T.Vector3();
+          let best = Infinity, nearest = 0;
+          for (let i = 0; i < positions.count; i++) {
+            local.fromBufferAttribute(positions, i);
+            projected.copy(local).applyMatrix4(shell.matrixWorld).project(camera);
+            const distance = ((projected.x - x) * camera.aspect) ** 2 + (projected.y - y) ** 2;
+            if (distance < best) { best = distance; nearest = i; }
+          }
+          return local.fromBufferAttribute(positions, nearest);
+        }
+        function plant(x, y, hover = false) {
           if (planted) return false;
           const hit = hitLogo(x, y);
-          if (!hit) return false;
-          const center = shell.worldToLocal(hit.point);
+          if (!hit && !hover) return false;
+          const center = hit ? shell.worldToLocal(hit.point) : hoverOrigin(x, y);
           const samples = sampleGrassSurface(shell, MeshSurfaceSampler, T);
           const grass = createGrass(samples, center, growth, wind, T);
           const ground = createMeadowGround(geometry, center, growth, T);
@@ -539,7 +553,7 @@ export default function GlassLogo({src}){
             previousX = event.clientX;
             previousY = event.clientY;
           } else if (event.pointerType === "mouse" && !event.buttons) {
-            plantAtPointer(event);
+            if (!planted) plant(...pointerPosition(event), true);
           }
         };
         const endDrag = event => {
@@ -568,6 +582,9 @@ export default function GlassLogo({src}){
           click:plantAtPointer, keydown
         };
         for (const [name, handler] of Object.entries(listeners)) el.addEventListener(name, handler);
+        if (window.matchMedia("(hover: hover)").matches && el.matches(":hover")) {
+          plant(0, 0, true);
+        }
         // Keep this listener in place before a gesture begins so the browser
         // can wait for it before starting native touch scrolling.
         el.addEventListener("touchmove", preventDragScroll, { passive: false });
