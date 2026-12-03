@@ -70,8 +70,8 @@ export default function Home() {
         <div className={styles.intro}>
         <GlassLogo src={base + "/new_logo_black.png"} />
         <div className={styles.introText}>
-          <h1>Studying Computer Science.</h1>
-          <p>I build professional websites from initial design to secure implementation, delivering engineering solutions tailored to your business.</p>
+          <h1>Thoughtful Digital Solutions.</h1>
+          <p>As a computer science student, I build professional websites from initial design to secure implementation, delivering engineering solutions tailored to your business.</p>
           <AnimatedButton text="See how I work" href="#work" />
         </div>
         </div>
