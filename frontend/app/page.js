@@ -427,7 +427,10 @@ export default function Home() {
       </section>
       <section className={styles.hero} id="work" aria-labelledby="specialties-heading">
       <div className={styles.specialties}>
-      <h2 id="specialties-heading" className={styles.specialtiesTitle}>What I’m specialized in.</h2>
+      <div className={styles.specialtiesHeader}>
+        <h2 id="specialties-heading" className={styles.specialtiesTitle}>What I’m specialized in.</h2>
+        <a className={styles.introLink} href={base ? "https://riachoi-services.vercel.app/portfolio" : "/portfolio"}><span>View my work</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5 M4.5 3.5 H12.5 V11.5"/></svg></a>
+      </div>
       <div className={styles.viewport}>
       <div ref={track} className={styles.cards} aria-label="Services">
         {cards.map(({file,label}) => (

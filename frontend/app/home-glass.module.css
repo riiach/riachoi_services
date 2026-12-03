@@ -400,3 +400,8 @@
   .contactStage { position:relative; height:auto; padding-block:24px 64px; overflow:visible; }
   .contactStage .contactPanel { transform:none; }
 }
+
+/* Portfolio CTA directly beneath the specialties title. */
+.specialtiesHeader { display:flex; flex-direction:column; align-items:center; gap:16px; margin-bottom:clamp(32px,5vw,64px); }
+.specialtiesHeader .specialtiesTitle { margin:0; }
+@media(max-width:767px) { .specialtiesHeader { gap:14px; margin-bottom:24px; padding-inline:20px; } }
