@@ -150,7 +150,8 @@ function StudioShowreel() {
       const ratio = media.videoWidth && media.videoHeight ? media.videoWidth/media.videoHeight : 16/9;
       const heading = stage.querySelector("h2");
       const textHeight = heading?.offsetHeight || 0;
-      const gap = mobile.matches ? Math.max(90,Math.min(140,h*.15)) : Math.max(140,Math.min(200,h*.20));
+      const desiredGap = mobile.matches ? Math.max(160,Math.min(220,h*.24)) : Math.max(240,Math.min(320,h*.32));
+      const gap = Math.min(desiredGap, Math.max(24,h-textHeight-112));
       const endW = Math.min(w*(mobile.matches?.80:.62), Math.max(80, Math.min(h*.72,h-textHeight-gap-32))*ratio);
       const endH = endW/ratio;
       el.style.setProperty("--reel-width", (w+(endW-w)*ease)+"px");
@@ -158,7 +159,7 @@ function StudioShowreel() {
       el.style.setProperty("--reel-radius", (ease*(mobile.matches?18:36))+"px");
       // Leave generous space between the shrinking video and the statement.
       // All three lines share one flat flip progress.
-      const t = motion.matches ? 1 : Math.max(0,Math.min(1,(progress-.12)/.88));
+      const t = motion.matches ? 1 : Math.max(0,Math.min(1,(progress-.48)/.52));
       const flip = t*t*(3-2*t);
       el.style.setProperty("--statement-height", (textHeight*ease)+"px");
       el.style.setProperty("--statement-gap", (gap*ease)+"px");
