@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import styles from "./home-glass.module.css";
 import GlassLogo from "./glass-logo";
+import AnimatedButton from "../components/ui/AnimatedButton";
 
 const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
 const cards = [
@@ -65,11 +66,17 @@ export default function Home() {
   }, []);
   return (
     <main className={styles.canvas} aria-label="Ria Choi Digital Solution Studio">
-      <section className={styles.intro} aria-label="Studio introduction">
+      <section className={styles.introSection} aria-label="Studio introduction">
+        <div className={styles.intro}>
         <GlassLogo src={base + "/new_logo_black.png"} />
-        <div className={styles.introText}><h1>Ria Choi</h1><p>Digital Solution Studio</p></div>
+        <div className={styles.introText}>
+          <h1>Built around your business.</h1>
+          <p>I take the time to understand your business and research what makes it unique before building a solution. Explore my work below.</p>
+          <AnimatedButton text="See my work" href="#work" />
+        </div>
+        </div>
       </section>
-      <section className={styles.hero}>
+      <section className={styles.hero} id="work">
       <div className={styles.viewport}>
       <div ref={track} className={styles.cards} aria-label="Services">
         {cards.map(({file,label}) => (

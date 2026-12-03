@@ -204,3 +204,22 @@
 .introText h1 { margin:0; font-size:clamp(36px,6vw,84px); line-height:1.02; font-weight:600; letter-spacing:-.065em; }
 .introText p { margin:12px 0 0; font-size:clamp(15px,1.8vw,24px); letter-spacing:-.035em; color:#888; }
 @media(max-width:767px){ .intro { grid-template-columns:1fr; min-height:100dvh; align-content:center; gap:12px; padding:32px 24px; text-align:center; } .logoStage { width:min(100%,380px); margin:auto; } .introText p { margin-top:8px; } }
+
+/* Match the blog's light-mode canvas and shared black raised button. */
+.introSection { background:#F3F3F3; }
+.introText h1 { font-size:clamp(34px,4.4vw,68px); line-height:1.06; letter-spacing:-.055em; text-wrap:balance; }
+.introText p { max-width:36rem; margin:22px 0 28px; font-size:clamp(15px,1.35vw,19px); line-height:1.6; letter-spacing:-.02em; color:#666; }
+.introText :global(.animated-button) { --button-top:#404040; --button-bottom:#111111; --button-ink:#fff; --button-edge:#080808; --button-highlight:rgb(255 255 255 / 28%); position:relative; display:inline-flex; width:fit-content; align-items:center; justify-content:center; overflow:hidden; border-radius:9999px; padding:16px 24px; white-space:nowrap; cursor:pointer; font-size:15px; font-weight:500; line-height:1.25; text-decoration:none; color:var(--button-ink); background:linear-gradient(180deg,var(--button-top),var(--button-bottom)); border:1px solid var(--button-edge); box-shadow:inset 0 1px 1px var(--button-highlight),inset 0 -2px 3px rgb(0 0 0 / 15%),0 3px 0 var(--button-edge),0 5px 9px rgb(0 0 0 / 16%); transition:transform 700ms cubic-bezier(.22,1,.36,1),box-shadow 700ms ease-out,opacity 700ms ease-out; }
+.introText :global(.animated-label), .introText :global(.animated-replacement) { transition:transform 700ms cubic-bezier(.76,0,.24,1); }
+.introText :global(.animated-replacement) { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; transform:translateY(150%); }
+@media (hover:hover) and (pointer:fine) {
+  .introText :global(.animated-button:hover .animated-label) { transform:translateY(-150%); }
+  .introText :global(.animated-button:hover .animated-replacement) { transform:translateY(0); }
+}
+.introText :global(.animated-button:active), .introText :global(.animated-button[data-touch-pressed="true"]) { transform:translateY(1px) scale(.96); }
+.introText :global(.animated-button[data-touch-pressed="true"] .animated-label) { transform:translateY(-150%); }
+.introText :global(.animated-button[data-touch-pressed="true"] .animated-replacement) { transform:translateY(0); }
+.introText :global(.animated-button:focus-visible) { outline:2px solid #777; outline-offset:5px; }
+@media(max-width:767px){ .introText p { margin:16px auto 24px; } .introText :global(.animated-button) { padding-inline:16px; } }
+@media(prefers-reduced-motion:no-preference){ :global(html) { scroll-behavior:smooth; } }
+@media(prefers-reduced-motion:reduce){ .introText :global(.animated-button), .introText :global(.animated-label), .introText :global(.animated-replacement) { transition:none; } }
