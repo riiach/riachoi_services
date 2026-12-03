@@ -248,7 +248,7 @@
 .processGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(10px,1.4vw,22px); list-style:none; padding:0; margin:0; align-items:stretch; }
 .processStep { background:#F3F3F3; border:0; border-radius:0; min-width:0; padding:clamp(18px,2.1vw,30px); }
 .processNumber { display:block; font-size:11px; font-weight:500; }
-.processDiagram { width:clamp(92px,11vw,150px); height:auto; display:block; margin:clamp(26px,4vh,48px) 0 20px; color:#555; }
+.processDiagram { width:100%; max-width:210px; aspect-ratio:1; height:auto; object-fit:contain; display:block; margin:clamp(20px,3vh,36px) auto 20px; }
 .processStep h3 { margin:0 0 12px; font-size:clamp(16px,1.65vw,25px); line-height:1.18; font-weight:400; letter-spacing:-.045em; }
 .processStep p { max-width:23ch; margin:0; font-size:clamp(12px,1.03vw,15px); line-height:1.45; letter-spacing:-.015em; color:#555; }
 @media(max-width:767px) {
@@ -259,7 +259,7 @@
   .processLink { margin-top:24px; }
   .processGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
   .processStep { padding:18px 14px; }
-  .processDiagram { margin:22px 0 14px; width:100px; max-width:100%; }
+  .processDiagram { margin:18px auto 14px; width:100%; max-width:150px; }
   .processStep h3 { font-size:18px; }
   .processStep p { font-size:13px; }
 }
@@ -335,8 +335,8 @@
 
 /* Synchronized, flat vertical text flip: one scroll progress for every line. */
 .studioStatement { width:100%; min-height:85svh; display:grid; place-items:center; padding:clamp(100px,18svh,200px) clamp(16px,5vw,80px) clamp(120px,22svh,240px); background:#fff; color:#111; }
-.statementHeading { width:100%; max-width:1440px; margin:0; display:flex; flex-direction:column; align-items:center; gap:0; font-family:var(--font-inter),Inter,sans-serif; font-weight:400; font-size:clamp(22px,3.7vw,54px); line-height:1.06; letter-spacing:-.08em; text-align:center; }
+.statementHeading { width:100%; max-width:1440px; margin:0; display:flex; flex-direction:column; align-items:center; gap:0; font-family:var(--font-inter),Inter,sans-serif; font-weight:700; font-size:clamp(20px,2.8vw,40px); line-height:1.06; letter-spacing:-.08em; text-align:center; }
 .statementLine { display:block; width:100%; overflow:hidden; padding:.015em 0 .035em; }
 .statementLine > span { display:block; white-space:nowrap; transform-origin:center center; transform:translateY(var(--flip-shift,0%)) scaleY(var(--flip-compression,1)); opacity:var(--flip-opacity,1); }
-@media(max-width:767px) { .studioStatement { min-height:66svh; padding:100px 12px 120px; } .statementHeading { font-size:clamp(19px,4.7vw,34px); gap:0; } }
+@media(max-width:767px) { .studioStatement { min-height:66svh; padding:100px 12px 120px; } .statementHeading { font-size:clamp(16px,4vw,28px); gap:0; } }
 @media(prefers-reduced-motion:reduce) { .statementLine > span { transform:none; opacity:1; } }
