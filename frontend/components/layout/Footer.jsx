@@ -30,14 +30,15 @@ const Footer = ({ plain = false, art = null } = {}) => {
             <span className={cls("font-doto font-bold", styles.studioName)}>
               RIA CHOI DIGITAL SOLUTION STUDIO
             </span>
-            <br />
+            <br className={plain ? styles.studioNameBreak : undefined} />
             Provides high-quality web solutions.
             <br />
             Building meaningful experiences.
           </p>
+          {plain && <div aria-label="Social links" className={styles.desktopSocial + " " + styles.social}><Social /></div>}
         </div>
         <nav aria-label="Footer site map" className={cls("w-full min-w-0 text-sm md:w-2/5 md:shrink-0", styles.siteMap)}>
-          {plain && <div aria-label="Social links" className={styles.social}><Social /></div>}
+          {plain && <div aria-label="Social links" className={styles.mobileSocial + " " + styles.social}><Social /></div>}
           <h2 className={cls("mb-4 text-base font-semibold", styles.siteMapTitle)}>Site map</h2>
           <ul className={cls("grid grid-cols-2 gap-x-6 gap-y-3", styles.siteMapList)}>
             {[
@@ -68,6 +69,12 @@ const Footer = ({ plain = false, art = null } = {}) => {
         © {new Date().getFullYear()} Ria Choi. All rights reserved.
       </p>
       </div>
+      {plain && (
+        <div className={styles.wordmark} aria-label="Ria Choi Digital Solution Studio">
+          <img src={base + "/new_logo_black.png"} alt="" width={200} height={200} />
+          <span>Ria Choi Digital<br />Solution Studio</span>
+        </div>
+      )}
       {plain && art && <div className={styles.blockPile} aria-hidden="true">{art}</div>}
     </footer>
   );
