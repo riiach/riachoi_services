@@ -97,8 +97,8 @@ function DaisyPhysics() {
     const { Engine, Bodies, Body, Composite, Constraint } = Matter;
     const items = Array.from(el.querySelectorAll("[data-shape]"));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const engine = Engine.create({ enableSleeping: true });
-    engine.gravity.y = 0.92;
+    const engine = Engine.create({ enableSleeping: false });
+    engine.gravity.y = 0; // The patterned landing points provide a soft downward pull.
     let bodies = [], walls = [], active = null, frame = 0, previous = 0;
     let width = 0, height = 0;
     const release = () => {
@@ -115,8 +115,12 @@ function DaisyPhysics() {
       width = w; height = h;
       release();
       Composite.clear(engine.world, false);
-      const size = Math.max(48, Math.min(174, width / (width < 600 ? 4.8 : 8.7), height / 2.8));
-      const floor = height - 10;
+      const columns = width < 600 ? 4 : width < 950 ? 5 : 7;
+      const rows = Math.ceil(items.length / columns);
+      const cellW = width / columns;
+      const cellH = (height - 30) / rows;
+      const size = Math.min(186, cellW * .89, cellH * .91);
+      const floor = height + 8;
       walls = [
         Bodies.rectangle(width / 2, floor + 40, width + 200, 80, { isStatic: true }),
         Bodies.rectangle(-40, height / 2, 80, height * 5, { isStatic: true }),
@@ -124,19 +128,26 @@ function DaisyPhysics() {
       ];
       bodies = items.map((item, i) => {
         const kind = item.dataset.shape;
-        const s = size * (0.83 + (i % 4) * 0.11);
-        const vw = kind === "capsule" ? s * 1.38 : s;
-        const vh = kind === "capsule" ? s * 0.65 : s;
-        const columns = width < 600 ? 5 : 8;
-        const x = (i % columns + 0.5) * width / columns;
-        const y = reduced.matches ? floor - s * (0.6 + Math.floor(i / columns)) : -s * (0.65 + Math.floor(i / columns) * 1.1) - (i % 3) * s * 0.25;
+        const row = Math.floor(i / columns);
+        const col = i % columns;
+        const count = Math.min(columns, items.length - row * columns);
+        const scales = [1, .78, .94, .85, 1, .82, .96, .88, 1, .78, .95, .83, .9, .8];
+        const s = size * scales[i % scales.length];
+        const vw = kind === "capsule" ? s * 1.20 : s;
+        const vh = kind === "capsule" ? s * .72 : s;
+        const homeX = width / 2 + (col - (count - 1) / 2) * cellW;
+        const homeY = 22 + (row + .5) * cellH + ((i % 3) - 1) * cellH * .065;
+        const x = homeX;
+        const y = reduced.matches ? homeY : -s * (.55 + row * .75) - (i % 4) * 14;
         const options = { restitution: 0.28, friction: 0.32, frictionAir: 0.022, density: 0.0016 };
         let body;
         if (["round", "ring", "daisy", "clover", "spark", "diamond", "wave", "offset", "arch", "zigzag"].includes(kind)) body = Bodies.circle(x, y, s * 0.37, options);
         else if (kind === "triangle") body = Bodies.polygon(x, y, 3, s * 0.54, options);
         else body = Bodies.rectangle(x, y, vw * 0.91, vh * 0.91, { ...options, chamfer: { radius: kind === "capsule" ? vh * 0.43 : s * 0.13 } });
         body.visualWidth = vw; body.visualHeight = vh;
-        Body.setAngle(body, (i % 5 - 2) * 0.23);
+        body.home = { x: homeX, y: homeY };
+        body.homeAngle = [0, .12, -.13, .08, -.10, .16, -.08][i % 7];
+        Body.setAngle(body, body.homeAngle);
         item.style.width = vw + "px"; item.style.height = vh + "px";
         return body;
       });
@@ -156,7 +167,7 @@ function DaisyPhysics() {
         const offset = Matter.Vector.sub(p, body.position);
         const joint = Constraint.create({ pointA: p, bodyB: body, pointB: offset, stiffness: 0.18, damping: 0.12, length: 0 });
         Composite.add(engine.world, joint);
-        active = { joint, pointerId: event.pointerId };
+        active = { joint, body, pointerId: event.pointerId };
         item.setPointerCapture(event.pointerId);
       };
       const move = event => {
@@ -178,6 +189,22 @@ function DaisyPhysics() {
     const tick = time => {
       const dt = previous ? Math.min(25, time - previous) : 16.67;
       previous = time;
+      // A gentle restoring force makes the composition settle into its designed rhythm.
+      // Dragging releases an individual shape from that pattern until pointer-up.
+      for (const body of bodies) {
+        if (active?.body === body) continue;
+        const dx = body.home.x - body.position.x;
+        const dy = body.home.y - body.position.y;
+        const strength = reduced.matches ? .00024 : .000095;
+        Body.applyForce(body, body.position, { x: dx * body.mass * strength, y: dy * body.mass * strength });
+        Body.setVelocity(body, { x: body.velocity.x * .88, y: body.velocity.y * .88 });
+        const angleDelta = Math.atan2(Math.sin(body.homeAngle - body.angle), Math.cos(body.homeAngle - body.angle));
+        Body.setAngularVelocity(body, body.angularVelocity * .75 + angleDelta * .022);
+        if (reduced.matches && Math.hypot(dx, dy) < 1) {
+          Body.setPosition(body, body.home);
+          Body.setVelocity(body, { x: 0, y: 0 });
+        }
+      }
       Engine.update(engine, dt);
       paint();
       frame = requestAnimationFrame(tick);
