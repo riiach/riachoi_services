@@ -154,8 +154,8 @@
 .hero { display: flex; flex-direction: column; justify-content: flex-start; min-height: 0; gap: 0; }
 .heroText { padding: clamp(24px, 4vh, 54px) 0 0; display: block; }
 .heroText h1 { margin: 0; font-weight: 600; font-size: clamp(64px, 11.8vw, 205px); letter-spacing: -.085em; line-height: .98; text-wrap: initial; }
-.heroText h1 > span { display: block; white-space: nowrap; border-top: 1px solid #24242450; padding: .10em 0 .13em; }
-.heroText h1 > span:last-child { border-bottom: 1px solid #24242450; }
+.heroText h1 > span { display: block; white-space: nowrap; padding: .10em 0 .13em; }
+.heroText h1 > span + span { border-top: 1px solid #24242450; }
 .playground { margin-inline: -32px; flex: 0 0 auto; display: block; }
 .stage { min-height: 0; height: clamp(430px, 65svh, 800px); background: none; overflow: hidden; }
 .shape { isolation: isolate; }

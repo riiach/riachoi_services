@@ -220,7 +220,7 @@ export default function Home() {
       <main>
         <section className={styles.hero} aria-labelledby="hero-heading">
           <div className={styles.heroText}>
-            <h1 id="hero-heading"><span>Thoughtful</span><span>digital solutions.</span></h1>
+            <h1 id="hero-heading"><span>Thoughtful</span>{" "}<span>digital</span>{" "}<span>solutions.</span></h1>
           </div>
           <div className={styles.playground}>
             <DaisyPhysics />
