@@ -243,7 +243,7 @@ export default function Home() {
       </section>
       <section className={styles.hero} id="work" aria-labelledby="specialties-heading">
       <div className={styles.specialties}>
-      <h2 id="specialties-heading" className={styles.specialtiesTitle}>What I’m specialized in</h2>
+      <h2 id="specialties-heading" className={styles.specialtiesTitle}>What I’m specialized in.</h2>
       <div className={styles.viewport}>
       <div ref={track} className={styles.cards} aria-label="Services">
         {cards.map(({file,label}) => (
