@@ -597,7 +597,7 @@ export default function Home() {
       <div className={styles.specialties}>
       <div className={styles.specialtiesHeader}>
         <h2 id="specialties-heading" className={styles.specialtiesTitle}>What I’m specialized in.</h2>
-        <a className={styles.workCta} href={base ? "https://riachoi-services.vercel.app/portfolio" : "/portfolio"}><span>See My Work</span></a>
+        <GlassCta href={base ? "https://riachoi-services.vercel.app/portfolio" : "/portfolio"}>See My Work</GlassCta>
       </div>
       <div className={styles.viewport}>
       <div ref={track} className={styles.cards} aria-label="Services">
