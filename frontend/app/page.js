@@ -7,45 +7,55 @@ import Footer from "../components/layout/Footer";
 
 const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
 const cards = [
-  { file: "ai.gif", label: "AI Implementation" },
-  { file: "rocket.gif", label: "Startups" },
-  { file: "cart-5000341.gif", label: "E-Commerce" },
+  { file: "ai.gif", label: "AI Implementation", shadow: "139, 102, 222" },
+  { file: "rocket.gif", label: "Startups", shadow: "235, 139, 76" },
+  { file: "cart-5000341.gif", label: "E-Commerce", shadow: "76, 175, 165" },
 ];
 
-// Sample a small representative image of each GIF once. Ignore black
-// backgrounds and white highlights so the actual content hue drives the glow.
+// GIFs can begin on a black frame. Accumulate chromatic pixels from
+// several frames, then use the dominant hue for the lower shadow.
+// Keep the colored per-card fallback if sampling is unavailable.
+const shadowSampling = new WeakSet();
 function setCardShadow(event) {
   const img = event.currentTarget;
   const card = img.closest("figure");
-  if (!card) return;
-  try {
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 64;
-    const ctx = canvas.getContext("2d", {willReadFrequently:true});
-    if (!ctx) return;
-    ctx.drawImage(img,0,0,64,64);
-    const pixels = ctx.getImageData(0,0,64,64).data;
-    const bins = Array.from({length:12},()=>({score:0,r:0,g:0,b:0}));
-    for (let i=0;i<pixels.length;i+=4) {
-      const [r,g,b,a]=[pixels[i],pixels[i+1],pixels[i+2],pixels[i+3]];
-      const hi=Math.max(r,g,b),lo=Math.min(r,g,b),delta=hi-lo;
-      if (a<128 || hi<45 || delta<20) continue;
-      let h=hi===r?(g-b)/delta:hi===g?(b-r)/delta+2:(r-g)/delta+4;
-      h=(h+6)%6;
-      const bin=bins[Math.floor(h*2)%12];
-      const score=(delta/255)**1.5*(hi/255)*a/255;
-      bin.score+=score; bin.r+=r*score; bin.g+=g*score; bin.b+=b*score;
+  if (!card || shadowSampling.has(img)) return;
+  shadowSampling.add(img);
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  const ctx = canvas.getContext("2d", {willReadFrequently:true});
+  if (!ctx) return;
+  const bins = Array.from({length:12},()=>({score:0,r:0,g:0,b:0}));
+  const sample = () => {
+    if (!img.isConnected) return;
+    try {
+      ctx.clearRect(0,0,64,64);
+      ctx.drawImage(img,0,0,64,64);
+      const pixels = ctx.getImageData(0,0,64,64).data;
+      for (let i=0;i<pixels.length;i+=4) {
+        const r=pixels[i],g=pixels[i+1],b=pixels[i+2],a=pixels[i+3];
+        const hi=Math.max(r,g,b),lo=Math.min(r,g,b),delta=hi-lo;
+        if (a<128 || hi<45 || delta<16 || delta/hi<.13) continue;
+        let h=hi===r?(g-b)/delta:hi===g?(b-r)/delta+2:(r-g)/delta+4;
+        h=(h+6)%6;
+        const bin=bins[Math.floor(h*2)%12];
+        const score=(delta/255)**1.4*(hi/255)*a/255;
+        bin.score+=score; bin.r+=r*score; bin.g+=g*score; bin.b+=b*score;
+      }
+      const best=bins.reduce((a,b)=>b.score>a.score?b:a);
+      if(best.score<1) return;
+      const rgb=[best.r,best.g,best.b].map(c=>c/best.score);
+      const high=Math.max(...rgb),low=Math.min(...rgb);
+      if(high-low<16) return;
+      // Lift dark source colors while keeping their hue for a colored glow.
+      const lift=Math.max(1,165/Math.max(1,high));
+      card.style.setProperty("--card-shadow-rgb",rgb.map(c=>Math.min(255,Math.round(c*lift))).join(", "));
+    } catch {
+      // Keep the per-card colored fallback; never replace it with gray.
     }
-    const best=bins.reduce((a,b)=>b.score>a.score?b:a);
-    if(best.score<1) {
-      card.style.setProperty("--card-shadow-rgb","75, 75, 85");
-      return;
-    }
-    const rgb=[best.r,best.g,best.b].map(c=>Math.round(c/best.score));
-    card.style.setProperty("--card-shadow-rgb",rgb.join(", "));
-  } catch {
-    // The default neutral shadow remains if canvas sampling is unavailable.
-  }
+  };
+  sample();
+  for(const delay of [250,650,1150,1800,2600,3600]) window.setTimeout(sample,delay);
 }
 
 const processSteps = [
@@ -662,8 +672,8 @@ export default function Home() {
       </div>
       <div className={styles.viewport}>
       <div ref={track} className={styles.cards} role="region" aria-label="Services" tabIndex={0}>
-        {cards.map(({file,label}) => (
-          <figure className={styles.item} key={file}>
+        {cards.map(({file,label,shadow}) => (
+          <figure className={styles.item} key={file} style={{"--card-shadow-rgb":shadow}}>
             <div className={styles.glass}>
               <img src={base + "/cards/" + file} alt={label + " animation"} draggable={false} onLoad={setCardShadow} />
             </div>
