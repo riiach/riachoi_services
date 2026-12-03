@@ -3,15 +3,15 @@
   width: 100%;
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: 24px clamp(40px, 12vw, 200px);
   background: #fff;
   isolation: isolate;
 }
 .cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(10px, 2.5vw, 36px);
-  width: min(100%, 870px);
+  gap: clamp(28px, 5vw, 76px);
+  width: min(100%, 760px);
 }
 .glass {
   position: relative;
@@ -37,12 +37,12 @@
 
 
 .item { margin: 0; min-width: 0; }
-.caption { margin-top: 10px; text-align: center; font-size: 12px; line-height: 1.4; font-weight: 400; color: #333; }
+.caption { margin-top: 10px; text-align: center; font-family: var(--font-inter), Inter, sans-serif; font-size: 16px; line-height: 1.4; font-weight: 400; color: #333; }
 @media (max-width: 767px) {
   .canvas { padding: 24px 0; overflow: hidden; }
-  .cards { display: flex; width: 100%; max-width: 100vw; gap: 14px; padding: 0 8vw; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 8vw; scrollbar-width: none; overscroll-behavior-x: contain; box-sizing: border-box; }
+  .cards { display: flex; width: 100%; max-width: 100vw; gap: 14px; --card-width: min(72vw, 38dvh); padding: 0 calc((100% - var(--card-width)) / 2); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 0; scrollbar-width: none; overscroll-behavior-x: contain; box-sizing: border-box; }
   .cards::-webkit-scrollbar { display: none; }
-  .item { flex: 0 0 min(82vw, 43dvh); scroll-snap-align: center; }
+  .item { flex: 0 0 var(--card-width); scroll-snap-align: center; }
   .glass { border-radius: 28px; }
-  .caption { margin-top: 10px; }
+  .caption { margin-top: 10px; font-size: 12px; }
 }
