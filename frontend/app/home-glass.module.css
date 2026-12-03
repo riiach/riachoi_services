@@ -585,7 +585,7 @@
 .glassCta:is(:active,[data-pressed="true"]) .glassCtaArrow svg:nth-child(2) { transform:translate(0,0); }
 
 /* Fit the full three-card row to the available desktop container.
-   Use the largest equal squares that fit, without a horizontal scrollbar. */
+   Center the three equal squares at 1/1.7 of the previous width, without a scrollbar. */
 @media(min-width:1367px) and (hover:hover) and (pointer:fine) {
   .processIntroduction { width:100%; max-width:480px; }
   .hero { box-sizing:border-box; width:100%; min-width:0; padding-inline:clamp(24px,2.5vw,60px); grid-template-columns:minmax(0,1fr); }
@@ -597,8 +597,10 @@
     min-width:0;
     max-width:100%;
     display:grid;
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:clamp(32px,3.2vw,64px);
+    --desktop-card-gap:clamp(32px,3.2vw,64px);
+    grid-template-columns:repeat(3,minmax(0,calc((100% - 2 * var(--desktop-card-gap)) / 5.1)));
+    gap:var(--desktop-card-gap);
+    justify-content:center;
     align-items:start;
     overflow:visible;
     padding:16px 0 36px;
