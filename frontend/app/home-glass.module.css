@@ -207,7 +207,7 @@
 
 @media (max-width: 767px) { .contactPanel { min-height: 330px; touch-action: auto; } }
 
-@media (min-width: 768px) { .contactPanel { min-height: clamp(280px, 58dvh, 520px); } }
+@media (min-width: 768px) { .contactPanel { box-sizing: border-box; width: 66.6667%; max-width: 720px; min-height: clamp(310px, 64dvh, 580px); } }
 
 /* Transparent 3D brand mark and split introduction. */
 .intro { width:min(100%,1368px); margin:0 auto; min-height:100dvh; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:clamp(24px,5vw,72px); padding:clamp(24px,5vh,64px) clamp(24px,8vw,144px); }
