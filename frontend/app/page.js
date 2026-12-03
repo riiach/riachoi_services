@@ -146,13 +146,25 @@ function StudioShowreel() {
       const ease = motion.matches ? 0 : progress*progress*(3-2*progress);
       // Interpolate from a true edge-to-edge viewport to a smaller
       // frame matching the source video aspect ratio.
-      const w = stage.clientWidth, h = stage.clientHeight;
+      const w = stage.clientWidth, h = motion.matches ? window.innerHeight : stage.clientHeight;
       const ratio = media.videoWidth && media.videoHeight ? media.videoWidth/media.videoHeight : 16/9;
-      const endW = Math.min(w*(mobile.matches?.80:.62), h*.72*ratio);
+      const heading = stage.querySelector("h2");
+      const textHeight = heading?.offsetHeight || 0;
+      const gap = mobile.matches ? 14 : 22;
+      const endW = Math.min(w*(mobile.matches?.80:.62), Math.max(80, Math.min(h*.72,h-textHeight-gap-32))*ratio);
       const endH = endW/ratio;
       el.style.setProperty("--reel-width", (w+(endW-w)*ease)+"px");
       el.style.setProperty("--reel-height", (h+(endH-h)*ease)+"px");
       el.style.setProperty("--reel-radius", (ease*(mobile.matches?18:36))+"px");
+      // The statement occupies only the space immediately beneath the
+      // shrinking video. All three lines share one flat flip progress.
+      const t = motion.matches ? 1 : Math.max(0,Math.min(1,(progress-.12)/.88));
+      const flip = t*t*(3-2*t);
+      el.style.setProperty("--statement-height", (textHeight*ease)+"px");
+      el.style.setProperty("--statement-gap", (gap*ease)+"px");
+      el.style.setProperty("--flip-shift", ((flip-1)*105)+"%");
+      el.style.setProperty("--flip-compression", (.2+.8*flip).toFixed(4));
+      el.style.setProperty("--flip-opacity", Math.min(1,t*2.5).toFixed(4));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const playIfAllowed = () => {
@@ -174,6 +186,8 @@ function StudioShowreel() {
     const onMotion = () => { if (motion.matches) media.pause(); schedule(); };
     const resizeObserver = new ResizeObserver(schedule);
     resizeObserver.observe(el.firstElementChild);
+    const heading = el.querySelector("h2");
+    if (heading) resizeObserver.observe(heading);
     media.addEventListener("loadedmetadata", schedule);
     window.addEventListener("scroll", schedule, {passive:true});
     window.addEventListener("resize", schedule);
@@ -200,6 +214,7 @@ function StudioShowreel() {
   return (
     <div ref={runway} className={styles.showreelRunway} aria-label="Studio showreel">
       <div className={styles.showreelStage}>
+        <div className={styles.showreelGroup}>
         <div className={styles.showreelPlayer}>
           <video
             ref={video}
@@ -217,37 +232,15 @@ function StudioShowreel() {
             aria-label={playing?"Pause studio introduction video":"Play studio introduction video"}
           />
         </div>
+        <StudioStatement />
+        </div>
       </div>
     </div>
   );
 }
 
 function StudioStatement() {
-  const section = useRef(null);
-  useEffect(() => {
-    const el = section.current;
-    if (!el) return;
-    const heading = el.querySelector("h2");
-    if (!heading) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const h = window.innerHeight;
-      // Use a single scroll position for all three lines: no stagger.
-      const top = heading.getBoundingClientRect().top;
-      const progress = reduced.matches ? 1 : Math.max(0, Math.min(1, (h*.95-top)/(h*.52)));
-      const eased = progress*progress*(3-2*progress);
-      heading.style.setProperty("--flip-shift", ((eased-1)*105)+"%");
-      heading.style.setProperty("--flip-compression", (.2+.8*eased).toFixed(4));
-      heading.style.setProperty("--flip-opacity", Math.min(1,progress*2.5).toFixed(4));
-    };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
-    window.addEventListener("scroll", schedule, {passive:true});
-    window.addEventListener("resize", schedule);
-    reduced.addEventListener("change", schedule);
-    return () => {
+  return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
@@ -255,7 +248,7 @@ function StudioStatement() {
     };
   }, []);
   return (
-    <section ref={section} className={styles.studioStatement} aria-labelledby="studio-statement-heading">
+    <section className={styles.studioStatement} aria-labelledby="studio-statement-heading">
       <h2 id="studio-statement-heading" className={styles.statementHeading}>
         {["High Quality","Seamless Experiences","Built for Business"].map(line => (
           <span key={line} className={styles.statementLine} data-flip-line><span>{line}</span></span>
@@ -322,7 +315,6 @@ export default function Home() {
     <main className={styles.canvas} aria-label="Ria Choi Digital Solution Studio">
       <section className={styles.introSection} aria-label="Studio introduction">
         <StudioShowreel />
-        <StudioStatement />
         <div className={styles.intro}>
         <GlassLogo src={base + "/new_logo_black.png"} />
         <div className={styles.introText}>
