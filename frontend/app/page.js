@@ -12,6 +12,42 @@ const cards = [
   { file: "cart-5000341.gif", label: "E-Commerce" },
 ];
 
+// Sample a small representative image of each GIF once. Ignore black
+// backgrounds and white highlights so the actual content hue drives the glow.
+function setCardShadow(event) {
+  const img = event.currentTarget;
+  const card = img.closest("figure");
+  if (!card) return;
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 64;
+    const ctx = canvas.getContext("2d", {willReadFrequently:true});
+    if (!ctx) return;
+    ctx.drawImage(img,0,0,64,64);
+    const pixels = ctx.getImageData(0,0,64,64).data;
+    const bins = Array.from({length:12},()=>({score:0,r:0,g:0,b:0}));
+    for (let i=0;i<pixels.length;i+=4) {
+      const [r,g,b,a]=[pixels[i],pixels[i+1],pixels[i+2],pixels[i+3]];
+      const hi=Math.max(r,g,b),lo=Math.min(r,g,b),delta=hi-lo;
+      if (a<128 || hi<45 || delta<20) continue;
+      let h=hi===r?(g-b)/delta:hi===g?(b-r)/delta+2:(r-g)/delta+4;
+      h=(h+6)%6;
+      const bin=bins[Math.floor(h*2)%12];
+      const score=(delta/255)**1.5*(hi/255)*a/255;
+      bin.score+=score; bin.r+=r*score; bin.g+=g*score; bin.b+=b*score;
+    }
+    const best=bins.reduce((a,b)=>b.score>a.score?b:a);
+    if(best.score<1) {
+      card.style.setProperty("--card-shadow-rgb","75, 75, 85");
+      return;
+    }
+    const rgb=[best.r,best.g,best.b].map(c=>Math.round(c/best.score));
+    card.style.setProperty("--card-shadow-rgb",rgb.join(", "));
+  } catch {
+    // The default neutral shadow remains if canvas sampling is unavailable.
+  }
+}
+
 const processSteps = [
   { title: "Clear Communication", description: "I listen to you and take the time to understand your business." },
   { title: "Content & Layout", description: "I provide content and wireframes for your review before the design phase." },
@@ -508,7 +544,7 @@ export default function Home() {
         {cards.map(({file,label}) => (
           <figure className={styles.item} key={file}>
             <div className={styles.glass}>
-              <img src={base + "/cards/" + file} alt={label + " animation"} draggable={false} />
+              <img src={base + "/cards/" + file} alt={label + " animation"} draggable={false} onLoad={setCardShadow} />
             </div>
             <figcaption className={styles.caption}>{label}</figcaption>
           </figure>
