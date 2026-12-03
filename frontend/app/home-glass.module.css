@@ -557,12 +557,14 @@
   .landingNav {
     grid-column:1/-1;
     grid-row:2;
-    display:grid;
-    grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:0;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    width:100%;
     font-size:13px;
   }
-  .landingNav > a { text-align:center; }
+  .landingNav > a { flex:0 0 auto; text-align:start; }
   .landingPlatforms { grid-column:2; grid-row:1; gap:7px; }
   .landingPlatforms > * { width:30px; height:30px; }
 }
