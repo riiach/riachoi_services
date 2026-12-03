@@ -172,8 +172,22 @@
 .contactPanel a { display: inline-flex; align-items: center; gap: 9px; color: #888; font-size: 15px; text-decoration: none; position: relative; z-index: 1; }
 .contactPanel a:hover, .contactPanel a:focus-visible { color: #333; }
 .contactPanel svg { width: 19px; height: 19px; flex: none; }
-.spark { position: absolute; z-index: 2; pointer-events: none; color: var(--spark-color); font-size: 25px; line-height: 1; animation: sparkleTrail 850ms ease-out forwards; }
-@keyframes sparkleTrail { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.3) rotate(var(--turn)); } 18% { opacity: 1; transform: translate(-50%,-50%) scale(1.15) rotate(var(--turn)); } 100% { opacity: 0; transform: translate(-50%,-90%) scale(.65) rotate(calc(var(--turn) + 30deg)); } }
+.contactSticker {
+  position: absolute;
+  width: clamp(48px, 6vw, 82px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: 400% 300%;
+  animation: stickerTrail 850ms ease-out forwards;
+}
+
+@keyframes stickerTrail {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.45) rotate(var(--turn)); }
+  20% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(var(--turn)); }
+  100% { opacity: 0; transform: translate(-50%, -95%) scale(.75) rotate(calc(var(--turn) + 12deg)); }
+}
+
 @media (max-width: 767px) { .hero { padding: 24px 0; overflow: hidden; } .contactSection { padding: 16px 20px 40px; } .contactPanel { flex-direction: column; gap: 22px; align-items: flex-start; padding: 36px; border-radius: 28px; } }
 
 /* Single clipping contour, including Safari's composited moving GIF layer. */
