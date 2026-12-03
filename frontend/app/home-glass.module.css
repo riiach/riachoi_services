@@ -336,8 +336,8 @@
 
 /* Synchronized, flat vertical text flip: one scroll progress for every line. */
 .studioStatement { flex:none; width:100%; height:var(--statement-height,0px); margin-top:var(--statement-gap,0px); display:flex; align-items:flex-start; justify-content:center; overflow:hidden; padding-inline:12px; color:#111; }
-.statementHeading { width:100%; max-width:1440px; margin:0; display:flex; flex-direction:column; align-items:center; gap:0; font-family:var(--font-inter),Inter,sans-serif; font-weight:700; font-size:clamp(20px,2.8vw,40px); line-height:1.06; letter-spacing:-.08em; text-align:center; }
+.statementHeading { width:100%; max-width:1440px; margin:0; display:flex; flex-direction:column; align-items:center; gap:0; font-family:var(--font-inter),Inter,sans-serif; font-weight:550; font-size:clamp(22px,3.1vw,44px); line-height:1.06; letter-spacing:-.08em; text-align:center; }
 .statementLine { display:block; width:100%; overflow:hidden; padding:.015em 0 .035em; }
 .statementLine > span { display:block; white-space:nowrap; transform-origin:center center; transform:translateY(var(--flip-shift,0%)) scaleY(var(--flip-compression,1)); opacity:var(--flip-opacity,1); }
-@media(max-width:767px) { .statementHeading { font-size:clamp(16px,4vw,28px); gap:0; } }
+@media(max-width:767px) { .statementHeading { font-size:clamp(18px,4.4vw,31px); gap:0; } }
 @media(prefers-reduced-motion:reduce) { .showreelStage { height:auto; overflow:visible; } .showreelPlayer { height:100dvh; } .studioStatement { height:auto; margin-top:22px; padding-bottom:24px; } .statementLine > span { transform:none; opacity:1; } }
