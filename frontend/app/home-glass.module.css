@@ -595,3 +595,44 @@
   .specialties .cards { gap:clamp(76px,5.2vw,116px); grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
 @media(prefers-reduced-motion:reduce) { .glassCtaArrow svg,.landingHeader { transition:none; } }
+
+
+/* Mobile hero: start with the finished video frame and readable statement
+   in a single stable screen, retaining the interactive glass block tray. */
+@media(max-width:767px) {
+  .burstHost {
+    --mobile-tray-height:clamp(88px,15svh,156px);
+    height:100svh;
+  }
+  .burstHost .showreelRunway {
+    height:calc(100% - var(--mobile-tray-height));
+  }
+  .burstHost .showreelStage,.burstHost .showreelGroup { height:100%; }
+  .burstHost .showreelSlot {
+    flex:none; height:auto; min-height:0; padding:0;
+  }
+  .burstHost .showreelViewport {
+    box-sizing:border-box; height:auto;
+    padding-top:clamp(112px,20.7svh,240px);
+    align-items:flex-start; transform:none;
+  }
+  .burstHost .showreelPlayer {
+    width:min(80%,calc(34svh * var(--mobile-reel-ratio,1.7777778)));
+    height:auto; aspect-ratio:var(--mobile-reel-ratio,1.7777778);
+    border-radius:18px;
+  }
+  .burstHost .studioStatement {
+    flex:1 1 auto; min-height:0; margin-top:0;
+    align-items:center; padding:12px 12px 20px;
+  }
+  .burstHost .statementLine > span { transform:none; opacity:1; }
+  .burstHost .burstTray { height:var(--mobile-tray-height); }
+  .landingHeader[data-covered="true"] { opacity:1; visibility:visible; pointer-events:auto; }
+}
+@media(max-width:767px) and (max-height:500px) {
+  .burstHost .showreelViewport { padding-top:112px; }
+  .burstHost .showreelPlayer { width:min(80%,calc(24svh * var(--mobile-reel-ratio,1.7777778))); }
+  .burstHost .studioStatement { padding-block:4px; }
+  .burstHost .statementHeading { font-size:16px; }
+  .burstHost { --mobile-tray-height:64px; }
+}

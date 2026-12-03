@@ -183,6 +183,22 @@ function StudioShowreel({ onSmallest }) {
     if (!slot || !viewport || !heading) return;
     const update = () => {
       frame = 0;
+      if (mobile.matches) {
+        // Mobile starts at the finished, centered video size. No resizing
+        // runway or statement flip: the whole hero is one stable viewport.
+        const ratio = media.videoWidth && media.videoHeight ? media.videoWidth/media.videoHeight : 16/9;
+        el.style.setProperty("--mobile-reel-ratio",String(ratio));
+        if (!burstSent && onSmallest.current) {
+          const frameBounds = player.getBoundingClientRect();
+          const originBounds = el.getBoundingClientRect();
+          burstSent = true;
+          onSmallest.current({
+            x:frameBounds.left+frameBounds.width/2-originBounds.left,
+            y:frameBounds.top+frameBounds.height*.2-originBounds.top
+          },frameBounds.width);
+        }
+        return;
+      }
       // Consume exactly the resize distance, then release into normal flow.
       // No sticky/fixed positioning, scroll locking, or post-resize hold.
       const h = viewport.clientHeight, w = viewport.clientWidth;
@@ -339,7 +355,8 @@ function LandingHeader() {
       const h = header.getBoundingClientRect(), v = player.getBoundingClientRect();
       // Reveal only after the video moves below the header's full height,
       // or after it has completely scrolled off the top of the viewport.
-      const covered = v.top < h.bottom+8 && v.bottom > 0;
+      const covered = !window.matchMedia("(max-width:767px)").matches &&
+        v.top < h.bottom+8 && v.bottom > 0;
       header.inert = covered;
       header.dataset.covered = covered ? "true" : "false";
     };
