@@ -190,3 +190,5 @@
 .contactPanel { background: #000; flex-direction: column; align-items: center; justify-content: center; gap: 0; text-align: center; }
 .contactPanel a { color: #aaa; font-weight: 600; line-height: 1.2; margin: 0; justify-content: center; }
 .contactPanel a:hover, .contactPanel a:focus-visible { color: #fff; }
+
+@media (max-width: 767px) { .contactPanel { min-height: 330px; touch-action: none; } }
