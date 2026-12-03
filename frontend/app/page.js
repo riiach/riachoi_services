@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import styles from "./home-glass.module.css";
+import GlassLogo from "./glass-logo";
 
 const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
 const cards = [
@@ -64,6 +65,10 @@ export default function Home() {
   }, []);
   return (
     <main className={styles.canvas} aria-label="Ria Choi Digital Solution Studio">
+      <section className={styles.intro} aria-label="Studio introduction">
+        <GlassLogo src={base + "/new_logo_black.png"} />
+        <div className={styles.introText}><h1>Ria Choi</h1><p>Digital Solution Studio</p></div>
+      </section>
       <section className={styles.hero}>
       <div className={styles.viewport}>
       <div ref={track} className={styles.cards} aria-label="Services">

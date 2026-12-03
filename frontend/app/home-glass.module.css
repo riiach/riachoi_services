@@ -194,3 +194,15 @@
 @media (max-width: 767px) { .contactPanel { min-height: 330px; touch-action: none; } }
 
 @media (min-width: 768px) { .contactPanel { min-height: calc(100dvh * 10 / 12); } }
+
+/* Transparent 3D brand mark and split introduction. */
+.intro { width:min(100%,1368px); margin:0 auto; min-height:100dvh; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:clamp(24px,5vw,72px); padding:clamp(24px,5vh,64px) clamp(24px,8vw,144px); }
+.logoStage { position:relative; display:grid; place-items:center; width:100%; aspect-ratio:1; border:0; padding:0; background:transparent; cursor:grab; touch-action:pan-y; -webkit-tap-highlight-color:transparent; }
+.logoStage:active { cursor:grabbing; }
+.logoStage:focus-visible { outline:2px solid #999; outline-offset:4px; border-radius:20px; }
+.logoStage canvas { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
+.logoFallback { width:58%; height:58%; object-fit:contain; opacity:.75; pointer-events:none; }
+.introText { font-family:var(--font-inter),Inter,sans-serif; color:#111; }
+.introText h1 { margin:0; font-size:clamp(36px,6vw,84px); line-height:1.02; font-weight:600; letter-spacing:-.065em; }
+.introText p { margin:12px 0 0; font-size:clamp(15px,1.8vw,24px); letter-spacing:-.035em; color:#888; }
+@media(max-width:767px){ .intro { grid-template-columns:1fr; min-height:100dvh; align-content:center; gap:12px; padding:32px 24px; text-align:center; } .logoStage { width:min(100%,380px); margin:auto; } .introText p { margin-top:8px; } }

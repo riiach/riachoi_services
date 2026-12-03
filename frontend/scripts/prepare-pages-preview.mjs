@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 if (process.env.GITHUB_ACTIONS !== 'true') throw new Error('CI-only preview preparation');
 const root = fileURLToPath(new URL('../', import.meta.url));
 const app = path.join(root, 'app');
-const keep = new Set(['page.js', 'home-glass.module.css']);
+const keep = new Set(['page.js', 'home-glass.module.css', 'glass-logo.js']);
 for (const entry of await fs.readdir(app)) {
   if (!keep.has(entry)) await fs.rm(path.join(app, entry), { recursive: true, force: true });
 }
@@ -14,6 +14,6 @@ await fs.writeFile(path.join(app, 'preview.css'), '*,*::before,*::after{box-sizi
 await fs.writeFile(path.join(root, 'next.config.mjs'), 'export default { output: "export", basePath: "/riachoi_services", trailingSlash: true, images: { unoptimized: true } };\n');
 
 // Use only the runtime dependencies required by the isolated home route.
-await fs.writeFile(path.join(root, 'package.json'), JSON.stringify({name:'home-preview',version:'1.0.0',private:true,scripts:{build:'next build'},dependencies:{next:'16.2.4',react:'19.2.4','react-dom':'19.2.4'}},null,2));
+await fs.writeFile(path.join(root, 'package.json'), JSON.stringify({name:'home-preview',version:'1.0.0',private:true,scripts:{build:'next build'},dependencies:{next:'16.2.4',react:'19.2.4','react-dom':'19.2.4',three:'0.180.0'}},null,2));
 await fs.rm(path.join(root,'package-lock.json'),{force:true});
 for (const name of ['postcss.config.mjs','postcss.config.js','postcss.config.cjs','tsconfig.json']) await fs.rm(path.join(root,name),{force:true});
