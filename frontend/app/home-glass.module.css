@@ -377,6 +377,13 @@
 @keyframes stickerStill { 0%,85% { opacity:1; } 100% { opacity:0; } }
 @media(prefers-reduced-motion:reduce) { .contactSticker { animation:stickerStill 1900ms linear forwards; } .contactSticker[data-contact-sticker="tap"] { animation:none; } }
 
+.burstHost { position:relative; isolation:isolate; }
+.burstHost .showreelViewport { position:relative; z-index:3; pointer-events:none; }
+.burstHost .showreelPlayer { pointer-events:auto; }
+.burstHost .studioStatement { position:relative; z-index:3; pointer-events:none; }
+.burstTray { height:clamp(156px,21vw,214px); }
+.burstLayer { position:absolute; z-index:2; top:0; left:0; width:100%; pointer-events:none; }
+.burstHost[data-block-grab] { cursor:grabbing; user-select:none; }
 /* Pin only the contact section for the upward reveal. Stable section/stage
    heights prevent scroll-linked layout feedback; no extra hold after reveal. */
 .contactSection { --contact-reveal-distance:clamp(260px,48svh,500px); position:relative; box-sizing:border-box; min-height:calc(100svh + var(--contact-reveal-distance)); padding:0; margin-bottom:clamp(80px,12svh,144px); overflow-anchor:none; }

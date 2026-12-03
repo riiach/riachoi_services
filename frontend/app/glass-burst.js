@@ -1,0 +1,217 @@
+"use client";
+
+import { useEffect } from "react";
+import Matter from "matter-js";
+
+const { Bodies, Body, Composite, Constraint, Engine, Query, Sleeping, Vertices } = Matter;
+const STEP = 1000 / 120;
+const letters = ["r", "i", "a", "c", "h", "o", "i"];
+const shapes = ["flower", "heart", "star", "sparkle", "sphere", "rounded-square", "ring",
+  "droplet", "triangle", "dumbbell", "half-dome", "arch", "capsule"];
+const cutouts = [
+  ...letters.map((name, i) => `letter-0${i + 1}-${name}`),
+  ...shapes.map((name, i) => `shape-${String(i + 1).padStart(2, "0")}-${name}`)
+];
+
+async function loadBlock(src) {
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+  const mask = document.createElement("canvas");
+  mask.width = 48;
+  mask.height = 48;
+  const context = mask.getContext("2d");
+  context.drawImage(image, 0, 0, 48, 48);
+  const pixels = context.getImageData(0, 0, 48, 48).data;
+  const points = [];
+  // Keep the outside contour of each transparent cutout for its collision body.
+  for (let y = 0; y < 48; y++) {
+    let left = 48, right = -1;
+    for (let x = 0; x < 48; x++) {
+      if (pixels[(y * 48 + x) * 4 + 3] < 96) continue;
+      left = Math.min(left, x);
+      right = x;
+    }
+    if (right >= 0) points.push({ x: (left + .5) / 48, y: (y + .5) / 48 },
+      { x: (right + .5) / 48, y: (y + .5) / 48 });
+  }
+  return { image, hull: Vertices.hull(points) };
+}
+
+export default function GlassBurst({ host, layer, tray, launch, base }) {
+  useEffect(() => {
+    const area = host.current;
+    const canvas = layer.current;
+    const landing = tray.current;
+    const context = canvas?.getContext("2d");
+    if (!area || !canvas || !landing || !context) return;
+
+    const engine = Engine.create({ enableSleeping: true, positionIterations: 8 });
+    engine.gravity.y = 1.15;
+    let disposed = false, started = false, blocks = [], boundaries = [];
+    let width = 0, floor = 0, frame = 0, previous = 0, accumulator = 0;
+    let grab, pointerId = null;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const { world } = engine;
+
+    function draw() {
+      context.clearRect(0, 0, width, floor + 10);
+      for (const { body, image, w, h, center } of blocks) {
+        context.save();
+        context.translate(body.position.x, body.position.y);
+        context.rotate(body.angle);
+        context.shadowColor = "rgba(59, 56, 100, .23)";
+        context.shadowBlur = 6;
+        context.shadowOffsetY = 4;
+        context.drawImage(image, -center.x, -center.y, w, h);
+        context.restore();
+      }
+    }
+
+    function tick(now) {
+      frame = 0;
+      accumulator += previous ? Math.min(40, now - previous) : STEP;
+      previous = now;
+      while (accumulator >= STEP) {
+        Engine.update(engine, STEP);
+        accumulator -= STEP;
+      }
+      draw();
+      if (grab || blocks.some(({ body }) => !body.isSleeping)) wake();
+      else {
+        previous = 0;
+        accumulator = 0;
+      }
+    }
+
+    function wake() {
+      if (!frame) frame = requestAnimationFrame(tick);
+    }
+
+    function resize() {
+      const nextWidth = area.clientWidth;
+      const nextFloor = landing.offsetTop + landing.offsetHeight - 12;
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      if (width === nextWidth && floor === nextFloor && canvas.width === Math.round(width * ratio)) return;
+      const wasSized = width && floor;
+      for (const wall of boundaries) Composite.remove(world, wall);
+      boundaries = [
+        Bodies.rectangle(nextWidth / 2, nextFloor + 24, nextWidth + 120, 48, { isStatic: true }),
+        Bodies.rectangle(-24, nextFloor / 2, 48, nextFloor + 200, { isStatic: true }),
+        Bodies.rectangle(nextWidth + 24, nextFloor / 2, 48, nextFloor + 200, { isStatic: true }),
+        Bodies.rectangle(nextWidth / 2, -28, nextWidth + 120, 48, { isStatic: true })
+      ];
+      Composite.add(world, boundaries);
+      if (wasSized) {
+        for (const { body, w, h } of blocks) {
+          Body.setPosition(body, {
+            x: Math.max(w / 2, Math.min(nextWidth - w / 2, body.position.x * nextWidth / width)),
+            y: Math.min(nextFloor - h / 2, body.position.y + nextFloor - floor)
+          });
+          Sleeping.set(body, false);
+        }
+      }
+      width = nextWidth;
+      floor = nextFloor;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round((floor + 10) * ratio);
+      canvas.style.height = `${floor + 10}px`;
+      context.scale(ratio, ratio);
+      if (blocks.length) wake();
+    }
+
+    const assets = Promise.allSettled(cutouts.map(name => loadBlock(`${base}/cutouts/${name}.png`)));
+    launch.current = async (origin, playerWidth) => {
+      if (started) return;
+      started = true;
+      const loaded = (await assets).filter(result => result.status === "fulfilled");
+      if (disposed || !loaded.length) return;
+      resize();
+      const size = Math.min(85, Math.max(32, width * .10));
+      const columns = Math.max(3, Math.floor((width - 36) / (size + 5)));
+      blocks = loaded.map(({ value: { image, hull } }, i) => {
+        const w = size * (.83 + Math.random() * .24);
+        const h = w * image.naturalHeight / image.naturalWidth;
+        const vertices = hull.map(({ x, y }) => ({ x: x * w, y: y * h }));
+        const center = Vertices.centre(vertices);
+        const side = i % 2 ? 1 : -1;
+        const slot = i % columns;
+        const x = motion.matches ? width / 2 + (slot - (columns - 1) / 2) * (size + 5)
+          : origin.x + side * (i / loaded.length) * playerWidth * .32;
+        const y = motion.matches ? floor - size * (.65 + Math.floor(i / columns))
+          : origin.y - (i % 4) * size * .27;
+        const body = Bodies.fromVertices(x, y, [vertices], {
+          restitution: .56, friction: .35, frictionAir: .012
+        });
+        Body.setAngle(body, side * (.10 + Math.random() * .35));
+        if (!motion.matches) {
+          Body.setVelocity(body, { x: side * (3 + Math.random() * 10), y: -7 - Math.random() * 11 });
+          Body.setAngularVelocity(body, side * (.07 + Math.random() * .13));
+        }
+        return { body, image, w, h, center };
+      });
+      Composite.add(world, blocks.map(({ body }) => body));
+      if (motion.matches) {
+        for (let i = 0; i < 180; i++) Engine.update(engine, STEP);
+      }
+      wake();
+    };
+
+    const point = event => {
+      const bounds = area.getBoundingClientRect();
+      return { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+    };
+    const down = event => {
+      if (!event.isPrimary || event.button !== 0 || grab || event.target.closest("video")) return;
+      const at = point(event);
+      const body = Query.point(blocks.map(block => block.body), at).at(-1);
+      if (!body) return;
+      event.preventDefault();
+      pointerId = event.pointerId;
+      area.setPointerCapture(pointerId);
+      area.dataset.blockGrab = "";
+      Sleeping.set(body, false);
+      grab = Constraint.create({
+        pointA: at, bodyB: body, pointB: { x: at.x - body.position.x, y: at.y - body.position.y },
+        length: 0, stiffness: .22, damping: .18
+      });
+      Composite.add(world, grab);
+      wake();
+    };
+    const move = event => {
+      if (event.pointerId === pointerId && grab) grab.pointA = point(event);
+    };
+    const release = event => {
+      if (event.pointerId !== pointerId) return;
+      Composite.remove(world, grab);
+      grab = null;
+      pointerId = null;
+      delete area.dataset.blockGrab;
+    };
+    const stopTouchScroll = event => {
+      if (grab && event.cancelable) event.preventDefault();
+    };
+    const listeners = { pointerdown: down, pointermove: move, pointerup: release,
+      pointercancel: release, lostpointercapture: release };
+    for (const [name, handler] of Object.entries(listeners)) area.addEventListener(name, handler);
+    area.addEventListener("touchmove", stopTouchScroll, { passive: false });
+    const observer = new ResizeObserver(resize);
+    observer.observe(area);
+    observer.observe(landing);
+    resize();
+    return () => {
+      disposed = true;
+      launch.current = null;
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      area.removeEventListener("touchmove", stopTouchScroll);
+      for (const [name, handler] of Object.entries(listeners)) area.removeEventListener(name, handler);
+      if (pointerId !== null && area.hasPointerCapture(pointerId)) area.releasePointerCapture(pointerId);
+      delete area.dataset.blockGrab;
+      Composite.clear(world, false);
+      Engine.clear(engine);
+    };
+  }, [host, layer, tray, launch, base]);
+
+  return null;
+}
