@@ -5,7 +5,7 @@ import styles from "./home-glass.module.css";
 // Trace the actual brand mark, including its cutouts, from the existing PNG.
 function traceLogo(image, T) {
   const canvas = document.createElement("canvas");
-  const scale = 220 / Math.max(image.naturalWidth, image.naturalHeight);
+  const scale = 480 / Math.max(image.naturalWidth, image.naturalHeight);
   const w = canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
   const h = canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
   const ctx = canvas.getContext("2d", {willReadFrequently:true});
@@ -32,7 +32,7 @@ function traceLogo(image, T) {
   }
   const point=k=>[k%(w+1),Math.floor(k/(w+1))];
   const area=p=>p.reduce((a,v,i)=>{const q=p[(i+1)%p.length];return a+v[0]*q[1]-q[0]*v[1];},0)/2;
-  function simplify(p,tol=.7){
+  function simplify(p,tol=.85){
     if(p.length<=3)return p;
     const a=p[0],b=p[p.length-1],dx=b[0]-a[0],dy=b[1]-a[1],den=dx*dx+dy*dy;
     let max=0,idx=0;
@@ -56,7 +56,9 @@ function traceLogo(image, T) {
       k=next;
       if(k===start){closed=true;break;}
     }while(p.length< (w+1)*(h+1)*4);
-    if(!closed||p.length<5||Math.abs(area(p))<8)continue;
+    if(!closed||p.length<5||Math.abs(area(p))<30)continue;
+    // Filter the raster staircase before fitting smooth curves.
+    p=p.map((v,i)=>{let x=0,y=0;const weights=[1,2,3,4,3,2,1];for(let j=-3;j<=3;j++){const q=p[(i+j+p.length)%p.length];x+=q[0]*weights[j+3];y+=q[1]*weights[j+3];}return [x/16,y/16];});
     let split=1;
     for(let i=2;i<p.length;i++) if(Math.hypot(p[i][0]-p[0][0],p[i][1]-p[0][1])>Math.hypot(p[split][0]-p[0][0],p[split][1]-p[0][1]))split=i;
     p=[...simplify(p.slice(0,split+1)).slice(0,-1),...simplify([...p.slice(split),p[0]]).slice(0,-1)];
@@ -72,18 +74,60 @@ function traceLogo(image, T) {
   }
   const unit=3.35/Math.max(w,h);
   const coords=p=>p.map(([x,y])=>new T.Vector2((x-w/2)*unit,(h/2-y)*unit));
-  const outer=loops.filter(l=>l.a>0).map(l=>({...l,shape:new T.Shape(coords(l.p))}));
+  // Fit closed quadratic splines instead of straight segments at raster corners.
+  function roundedPath(poly, PathType){
+    const points=coords(poly);
+    const path=new PathType();
+    const mid=(a,b)=>new T.Vector2().addVectors(a,b).multiplyScalar(.5);
+    const start=mid(points[points.length-1],points[0]);
+    path.moveTo(start.x,start.y);
+    for(let i=0;i<points.length;i++){
+      const p=points[i], end=mid(p,points[(i+1)%points.length]);
+      path.quadraticCurveTo(p.x,p.y,end.x,end.y);
+    }
+    path.closePath();
+    return path;
+  }
+  const outer=loops.filter(l=>l.a>0).map(l=>({...l,shape:roundedPath(l.p,T.Shape)}));
   for(const hole of loops.filter(l=>l.a<0)){
     const owner=outer.filter(l=>contains(l.p,hole.p[0])).sort((a,b)=>a.a-b.a)[0];
-    if(owner)owner.shape.holes.push(new T.Path(coords(hole.p)));
+    if(owner)owner.shape.holes.push(roundedPath(hole.p,T.Path));
   }
   if(!outer.length)throw new Error("No logo outline found");
   return outer.map(l=>l.shape);
 }
 
+// Smooth face normals across the bevel's duplicated vertices without
+// allowing large triangulated cap faces to dominate the curved normals.
+function smoothNormals(geometry,T){
+  const p=geometry.getAttribute("position"), n=geometry.getAttribute("normal");
+  const sums=new Map(), keys=[];
+  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
+  const u=new T.Vector3(),v=new T.Vector3(),face=new T.Vector3();
+  const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].map(x=>Math.round(x*100000)).join(",");
+  for(let i=0;i<p.count;i+=3){
+    a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1);c.fromBufferAttribute(p,i+2);
+    face.crossVectors(u.subVectors(b,a),v.subVectors(c,a));
+    if(face.lengthSq()<1e-20)continue;
+    face.normalize();
+    const tri=[a,b,c];
+    for(let j=0;j<3;j++){
+      const k=key(i+j);keys[i+j]=k;
+      const weight=u.subVectors(tri[(j+1)%3],tri[j]).angleTo(v.subVectors(tri[(j+2)%3],tri[j]));
+      if(!sums.has(k))sums.set(k,new T.Vector3());
+      sums.get(k).addScaledVector(face,weight);
+    }
+  }
+  for(const value of sums.values())value.normalize();
+  for(let i=0;i<p.count;i++){
+    const normal=sums.get(keys[i]||key(i));
+    if(normal&&normal.lengthSq()>.5)n.setXYZ(i,normal.x,normal.y,normal.z);
+  }
+  n.needsUpdate=true;
+}
+
 export default function GlassLogo({src}){
   const host=useRef(null);
-  const motion=useRef({hover:false,drag:false,lastX:0,delta:0,spin:false});
   const [ready,setReady]=useState(false);
   useEffect(()=>{
     const el=host.current;
@@ -97,14 +141,15 @@ export default function GlassLogo({src}){
         const {RoomEnvironment}=await import("three/addons/environments/RoomEnvironment.js");
         const img=new Image();img.src=src;await img.decode();
         if(cancelled)return;
-        geometry=new T.ExtrudeGeometry(traceLogo(img,T),{depth:.30,bevelEnabled:true,bevelThickness:.035,bevelSize:.025,bevelSegments:4,curveSegments:16,steps:1});
+        geometry=new T.ExtrudeGeometry(traceLogo(img,T),{depth:.30,bevelEnabled:true,bevelThickness:.065,bevelSize:.027,bevelSegments:10,curveSegments:6,steps:1});
         geometry.center();
         geometry.computeBoundingBox();
         const size=geometry.boundingBox.getSize(new T.Vector3());
         geometry.scale(3.25/Math.max(size.x,size.y),3.25/Math.max(size.x,size.y),1);
+        smoothNormals(geometry,T);
         renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});
         renderer.setClearColor(0xffffff,0);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
         renderer.outputColorSpace=T.SRGBColorSpace;
         renderer.toneMapping=T.ACESFilmicToneMapping;
         renderer.toneMappingExposure=1.15;
@@ -120,7 +165,7 @@ export default function GlassLogo({src}){
         room.dispose();room=null;pmrem.dispose();pmrem=null;
         material=new T.MeshPhysicalMaterial({color:0xc7d9e6,metalness:0,roughness:.13,transmission:.78,thickness:.45,ior:1.48,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:1.5,attenuationColor:new T.Color(0xc7d9e6),attenuationDistance:2.5});
         mesh=new T.Mesh(geometry,material);
-        mesh.rotation.set(-.07,-.27,0);
+        mesh.rotation.set(-.12,-.40,.025);
         scene.add(mesh);
         const light=new T.DirectionalLight(0xffffff,2);light.position.set(-3,5,4);scene.add(light);
         const rim=new T.DirectionalLight(0xc5deff,1.4);rim.position.set(4,1,-3);scene.add(rim);
@@ -134,22 +179,26 @@ export default function GlassLogo({src}){
         resize();setReady(true);
         resizeObserver=new ResizeObserver(resize);resizeObserver.observe(el);
         intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;});intersection.observe(el);
-        let last=0,target=-.27,angle=-.27,dirty=true;
+        let last=0,elapsed=0,wasReduced=false;
         function tick(now){
           if(cancelled)return;
           frame=requestAnimationFrame(tick);
-          const dt=Math.min((now-last)/1000||0,.05);last=now;
+          const dt=last?Math.min((now-last)/1000,.05):0;last=now;
           if(!visible)return;
-          const m=motion.current;
-          if(reduced.matches){target=angle=-.27;m.delta=0;m.spin=false;}
-          else if(m.drag){target+=m.delta;m.delta=0;}
-          else if(m.hover){target+=dt*1.8;}
-          else if(m.spin){target+=Math.PI*2;m.spin=false;}
-          else if(Math.abs(target-angle)<.015){target=Math.round((angle+.27)/(Math.PI*2))*Math.PI*2-.27;}
-          angle+=(target-angle)*(1-Math.exp(-dt*10));
-          if(dirty||Math.abs(mesh.rotation.y-angle)>.0001){
-            mesh.rotation.y=angle;renderer.render(scene,camera);dirty=false;
+          if(reduced.matches){
+            if(!wasReduced){
+              mesh.position.y=0;mesh.rotation.set(-.12,-.40,.025);
+              renderer.render(scene,camera);
+            }
+            wasReduced=true;return;
           }
+          wasReduced=false;
+          elapsed+=dt;
+          mesh.position.y=.13*Math.sin(elapsed*2*Math.PI/4.8);
+          mesh.rotation.y=-.40+elapsed*2*Math.PI/16;
+          mesh.rotation.x=-.12+.055*Math.sin(elapsed*2*Math.PI/7);
+          mesh.rotation.z=.025+.025*Math.sin(elapsed*2*Math.PI/6);
+          renderer.render(scene,camera);
         }
         frame=requestAnimationFrame(tick);
       }catch(error){if(!cancelled)console.warn("Glass logo fallback",error);}
@@ -157,15 +206,7 @@ export default function GlassLogo({src}){
     setup();
     return()=>{cancelled=true;cancelAnimationFrame(frame);resizeObserver?.disconnect();intersection?.disconnect();geometry?.dispose();material?.dispose();environment?.dispose();room?.dispose();pmrem?.dispose();renderer?.domElement.remove();renderer?.dispose();};
   },[src]);
-  return <button type="button" className={styles.logoStage} ref={host} aria-label="Rotate Ria Choi logo"
-    onPointerEnter={e=>{if(e.pointerType==="mouse")motion.current.hover=true;}}
-    onPointerLeave={()=>{motion.current.hover=false;}}
-    onPointerDown={e=>{if(e.pointerType==="touch"||e.pointerType==="pen"){motion.current.drag=true;motion.current.lastX=e.clientX;e.currentTarget.setPointerCapture(e.pointerId);}}}
-    onPointerMove={e=>{const m=motion.current;if(m.drag){m.delta+=(e.clientX-m.lastX)*.016;m.lastX=e.clientX;}}}
-    onPointerUp={()=>{motion.current.drag=false;}}
-    onPointerCancel={()=>{motion.current.drag=false;}}
-    onLostPointerCapture={()=>{motion.current.drag=false;}}
-    onClick={e=>{if(e.detail===0)motion.current.spin=true;}}>
+  return <div className={styles.logoStage} ref={host} role="img" aria-label="Floating glass Ria Choi logo">
     {!ready&&<img className={styles.logoFallback} src={src} alt="" draggable={false}/>}
-  </button>;
+  </div>;
 }

@@ -197,9 +197,7 @@
 
 /* Transparent 3D brand mark and split introduction. */
 .intro { width:min(100%,1368px); margin:0 auto; min-height:100dvh; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:clamp(24px,5vw,72px); padding:clamp(24px,5vh,64px) clamp(24px,8vw,144px); }
-.logoStage { position:relative; display:grid; place-items:center; width:100%; aspect-ratio:1; border:0; padding:0; background:transparent; cursor:grab; touch-action:pan-y; -webkit-tap-highlight-color:transparent; }
-.logoStage:active { cursor:grabbing; }
-.logoStage:focus-visible { outline:2px solid #999; outline-offset:4px; border-radius:20px; }
+.logoStage { position:relative; display:grid; place-items:center; width:100%; aspect-ratio:1; border:0; padding:0; background:transparent; cursor:default; touch-action:auto; -webkit-tap-highlight-color:transparent; }
 .logoStage canvas { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
 .logoFallback { width:58%; height:58%; object-fit:contain; opacity:.75; pointer-events:none; }
 .introText { font-family:var(--font-inter),Inter,sans-serif; color:#111; }
