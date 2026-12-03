@@ -767,12 +767,23 @@
 }
 
 
-/* The fixed two-row mobile header overlays the slide's top edge.
-   Reserve its measured height inside the process section, including when
-   the automatic slide stops exactly at the section's top. */
+/* Center the content in the usable screen BELOW the fixed mobile header,
+   rather than centering against the entire viewport. Tall content keeps
+   its natural height and remains scrollable. */
 @media(max-width:767px) {
+  .introSurface > .intro,
+  .processSlide > .processSection,
+  .workSlide > .hero {
+    box-sizing:border-box;
+    min-height:100dvh;
+    padding-top:calc(var(--landing-header-height,96px) + 24px);
+    padding-bottom:24px;
+  }
+  .introSurface > .intro { align-content:center; }
+  .processSlide > .processSection { align-items:center; }
   .processSlide > .processSection .processInner {
     box-sizing:border-box;
-    padding-top:calc(var(--landing-header-height,96px) + 24px);
+    padding-block:0;
   }
+  .workSlide > .hero { align-content:center; }
 }
