@@ -341,3 +341,8 @@
 .statementLine > span { display:block; white-space:nowrap; transform-origin:center center; transform:translateY(var(--flip-shift,0%)) scaleY(var(--flip-compression,1)); opacity:var(--flip-opacity,1); }
 @media(max-width:767px) { .statementHeading { font-size:clamp(18px,4.4vw,31px); gap:0; } }
 @media(prefers-reduced-motion:reduce) { .showreelStage { height:auto; overflow:visible; } .showreelPlayer { height:100dvh; } .studioStatement { height:auto; margin-top:22px; padding-bottom:24px; } .statementLine > span { transform:none; opacity:1; } }
+
+/* Give each question more breathing room before the next divider. */
+.faqQuestion { padding-block-end:clamp(30px,4vh,44px); }
+.faqAnswer p { padding-bottom:clamp(30px,4vh,44px); }
+@media(max-width:767px) { .faqQuestion { padding-block-end:30px; } .faqAnswer p { padding-bottom:30px; } }

@@ -240,13 +240,6 @@ function StudioShowreel() {
 }
 
 function StudioStatement() {
-  return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      reduced.removeEventListener("change", schedule);
-    };
-  }, []);
   return (
     <section className={styles.studioStatement} aria-labelledby="studio-statement-heading">
       <h2 id="studio-statement-heading" className={styles.statementHeading}>
