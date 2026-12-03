@@ -13,7 +13,7 @@ export default function Home() {
   const track = useRef(null);
   const lastSpark = useRef({ x: -100, y: -100 });
   const spark = (e) => {
-    if (e.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if ((e.pointerType === "touch" && !e.buttons) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left, y = e.clientY - rect.top;
     if (Math.hypot(x-lastSpark.current.x,y-lastSpark.current.y)<19) return;
@@ -81,7 +81,7 @@ export default function Home() {
       </div>
       </section>
       <section className={styles.contactSection} aria-label="Contact">
-        <div className={styles.contactPanel} onPointerMove={spark}>
+        <div className={styles.contactPanel} onPointerMove={spark} onPointerDown={e => { if (e.pointerType === "touch") { lastSpark.current = {x:-100,y:-100}; } }}>
           <a href="https://github.com/riiach" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.54v-2.1c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 .1.82 2.08 3.27 1.48.1-.73.39-1.23.71-1.51-2.49-.28-5.1-1.25-5.1-5.54 0-1.22.44-2.22 1.16-3-.12-.28-.5-1.42.11-2.96 0 0 .95-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.13-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.72.78 1.16 1.78 1.16 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg>riiach</a>
           <a href="mailto:riiachoii@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>riiachoii@gmail.com</a>
           <a href="https://contra.com/ria_choi_wzmyovc8" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1 15 9 23 12 15 15 12 23 9 15 1 12 9 9Z"/></svg>Ria Choi</a>
