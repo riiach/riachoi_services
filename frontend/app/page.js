@@ -319,21 +319,30 @@ export default function Home() {
     let frame = 0;
     const update = () => {
       frame = 0;
-      // A fixed layout defines the entire pin distance; only the board's
-      // transform changes. Release immediately at the end of its reveal.
+      // Use a bounded transform pin instead of relying on sticky ancestors.
+      // The board has a continuous screen-space path from the lower edge
+      // during FAQ exit to the center, in both scroll directions.
       const distance = Math.max(1, section.offsetHeight - stage.offsetHeight);
       const top = section.getBoundingClientRect().top;
-      const viewportHeight = stage.clientHeight;
-      const panelHeight = panel.offsetHeight;
-      // Complete the initial rise while the lower FAQ is still visible.
-      // At 35% of a viewport before the pin, roughly half the board is visible.
-      const entry = Math.max(0,Math.min(1,(viewportHeight-top)/Math.max(1,viewportHeight*.6)));
-      const entryEase = 1-Math.pow(1-entry,3);
-      const progress = Math.max(0,Math.min(1,-top/distance));
-      const ease = 1-Math.pow(1-progress,2);
-      const pinStartY = viewportHeight*.13;
-      const rise = reduced.matches ? 0 : (1-ease)*pinStartY + (1-entryEase)*panelHeight*.5;
-      panel.style.setProperty("--contact-rise", rise+"px");
+      const vh = stage.clientHeight;
+      const ph = panel.offsetHeight;
+      const center = Math.max(0,(vh-ph)/2);
+      const startOffset = Math.min(vh*.22,ph*.38);
+      const pinTravel = reduced.matches ? 0 : Math.max(0,Math.min(distance,-top));
+      let rise = 0;
+      if (!reduced.matches) {
+        if (top >= 0) {
+          const entry = Math.max(0,Math.min(1,1-top/Math.max(1,vh)));
+          // Enter immediately when the section reaches the lower edge.
+          const desiredTop = (vh+12)+(center+startOffset-vh-12)*entry;
+          rise = desiredTop-top-center;
+          if (top>vh) rise=12-center;
+        } else {
+          rise = startOffset*(1-pinTravel/distance);
+        }
+      }
+      stage.style.setProperty("--contact-pin",pinTravel+"px");
+      panel.style.setProperty("--contact-rise",rise+"px");
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const observer = new ResizeObserver(schedule);
@@ -351,6 +360,7 @@ export default function Home() {
       window.removeEventListener("resize",schedule);
       reduced.removeEventListener("change",schedule);
       panel.style.removeProperty("--contact-rise");
+      stage.style.removeProperty("--contact-pin");
     };
   }, []);
   const lastSticker = useRef({ x: 0, y: 0, time: -Infinity, index: -1 });
