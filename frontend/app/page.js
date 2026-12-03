@@ -138,40 +138,28 @@ function StudioShowreel() {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const mobile = window.matchMedia("(max-width:767px)");
     let frame = 0, inView = true, resume = false;
+    const slot = el.querySelector("[data-reel-slot]");
+    const heading = el.querySelector("h2");
+    if (!slot || !heading) return;
     const update = () => {
       frame = 0;
-      const stage = el.firstElementChild;
-      const span = Math.max(1, el.offsetHeight - stage.offsetHeight);
-      const progress = Math.max(0, Math.min(1, -el.getBoundingClientRect().top/span));
-      // Finish the video resize first, hold the small frame, then flip the statement.
-      const resizeProgress = Math.min(1,progress/.42);
-      const ease = motion.matches ? 0 : resizeProgress*resizeProgress*(3-2*resizeProgress);
-      // Interpolate from a true edge-to-edge viewport to a smaller
-      // frame matching the source video aspect ratio.
-      const w = stage.clientWidth, h = motion.matches ? window.innerHeight : stage.clientHeight;
+      // Measure only stable, normal-flow boxes. Resizing the player never
+      // changes the document height or feeds back into the scroll progress.
+      const h = slot.clientHeight, w = slot.clientWidth;
+      const progress = Math.max(0, Math.min(1, -slot.getBoundingClientRect().top / Math.max(1,h*.82)));
+      const ease = motion.matches ? 0 : progress*progress*(3-2*progress);
       const ratio = media.videoWidth && media.videoHeight ? media.videoWidth/media.videoHeight : 16/9;
-      const heading = stage.querySelector("h2");
-      const textHeight = heading?.offsetHeight || 0;
-      const desiredGap = mobile.matches ? Math.max(160,Math.min(220,h*.24)) : Math.max(240,Math.min(320,h*.32));
-      const originalGap = Math.min(desiredGap, Math.max(24,h-textHeight-112));
-      // Keep the existing top spacing and add breathing room below the video.
-      // Both spaces still grow from zero with the scroll-driven resize.
-      const extraGap = mobile.matches ? 32 : 56;
-      const gap = Math.min(originalGap+extraGap, Math.max(24,h-textHeight-112));
-      const topSpace = originalGap * .60;
-      const statementGap = gap - topSpace;
-      const endW = Math.min(w*(mobile.matches?.80:.62), Math.max(80, Math.min(h*.72,h-textHeight-gap-32))*ratio);
+      const endW = Math.min(w*(mobile.matches?.80:.62),h*.66*ratio);
       const endH = endW/ratio;
       el.style.setProperty("--reel-width", (w+(endW-w)*ease)+"px");
       el.style.setProperty("--reel-height", (h+(endH-h)*ease)+"px");
       el.style.setProperty("--reel-radius", (ease*(mobile.matches?18:36))+"px");
-      // Move part of the statement gap above the video as the frame shrinks.
-      // All three lines share one flat flip progress.
-      const t = motion.matches ? 1 : Math.max(0,Math.min(1,(progress-.87)/.13));
+
+      // Flip late, when the statement itself enters the viewport.
+      // No pinned hold, extra runway, or scroll interception.
+      const vh = window.innerHeight;
+      const t = motion.matches ? 1 : Math.max(0, Math.min(1,(vh*.68-heading.getBoundingClientRect().top)/Math.max(1,vh*.35)));
       const flip = t*t*(3-2*t);
-      el.style.setProperty("--statement-height", (textHeight*ease)+"px");
-      el.style.setProperty("--reel-top-space", (topSpace*ease)+"px");
-      el.style.setProperty("--statement-gap", (statementGap*ease)+"px");
       el.style.setProperty("--flip-shift", ((flip-1)*105)+"%");
       el.style.setProperty("--flip-compression", (.2+.8*flip).toFixed(4));
       el.style.setProperty("--flip-opacity", Math.min(1,t*2.5).toFixed(4));
@@ -195,9 +183,8 @@ function StudioShowreel() {
     observer.observe(el);
     const onMotion = () => { if (motion.matches) media.pause(); schedule(); };
     const resizeObserver = new ResizeObserver(schedule);
-    resizeObserver.observe(el.firstElementChild);
-    const heading = el.querySelector("h2");
-    if (heading) resizeObserver.observe(heading);
+    resizeObserver.observe(slot);
+    resizeObserver.observe(heading);
     media.addEventListener("loadedmetadata", schedule);
     window.addEventListener("scroll", schedule, {passive:true});
     window.addEventListener("resize", schedule);
@@ -225,6 +212,7 @@ function StudioShowreel() {
     <div ref={runway} className={styles.showreelRunway} aria-label="Studio showreel">
       <div className={styles.showreelStage}>
         <div className={styles.showreelGroup}>
+        <div className={styles.showreelSlot} data-reel-slot>
         <div className={styles.showreelPlayer}>
           <video
             ref={video}
@@ -241,6 +229,7 @@ function StudioShowreel() {
             onPause={()=>setPlaying(false)}
             aria-label={playing?"Pause studio introduction video":"Play studio introduction video"}
           />
+        </div>
         </div>
         <StudioStatement />
         </div>
