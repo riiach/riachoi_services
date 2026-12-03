@@ -275,7 +275,7 @@
 /* Editorial FAQ: two columns and unadorned arrow accordions. */
 .faqSection { background:#fff; color:#151515; font-family:var(--font-inter),Inter,sans-serif; }
 .faqInner { width:min(100%,1440px); margin:auto; padding:clamp(64px,12vh,144px) clamp(24px,8vw,144px); min-height:100dvh; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(32px,5vw,88px); align-items:start; }
-.faqIntro { position:sticky; top:clamp(48px,12vh,120px); }
+.faqIntro { position:sticky; top:0; }
 .faqIntro h2 { margin:0; font-size:clamp(34px,4vw,62px); font-weight:400; line-height:1.12; letter-spacing:-.055em; }
 .faqIntro p { max-width:36ch; margin:16px 0 0; color:#777; font-size:clamp(14px,1.2vw,17px); line-height:1.55; }
 .faqList { border-top:1px solid #d1d5db; min-width:0; }
@@ -296,7 +296,7 @@
    Closed questions occupy only their header height. */
 .canvas { overflow:visible; overflow-x:clip; }
 .faqInner { position:relative; min-height:auto; align-items:start; padding-block:clamp(64px,12vh,144px); }
-.faqIntro { position:sticky; top:clamp(48px,12vh,120px); }
+.faqIntro { position:sticky; top:0; }
 .faqItem { min-height:0; }
 .faqQuestion { padding-block:clamp(15px,2.4vh,24px); }
 @media(max-width:767px) {
