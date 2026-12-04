@@ -1039,3 +1039,21 @@
 @media(max-width:767px) {
   .guestbookBoard[data-expanded=false] .guestbookToolbar { display:none; }
 }
+
+.guestbookViewport { position:absolute; inset:0; overflow:hidden; border-radius:inherit; }
+.guestbookBoard[data-expanded=true] .guestbookViewport { overflow:auto; scrollbar-width:none; }
+.guestbookBoard[data-expanded=true] .guestbookSurface {
+  position:relative; inset:auto; width:400%; height:400%; border-radius:0;
+  touch-action:none; cursor:grab;
+}
+.guestbookBoard[data-expanded=true] .guestbookSurface:active { cursor:grabbing; }
+.guestbookBoard[data-expanded=true] .guestbookSurface[data-tool] { cursor:crosshair; }
+.guestbookContacts {
+  position:absolute; z-index:1; top:50%; left:50%; transform:translate(-50%,-50%);
+  display:grid; gap:10px; justify-items:center; padding:18px 24px;
+  border-radius:16px; border:1px solid #eae7ee; background:#fff;
+  font-size:clamp(13px,1.6vw,18px); white-space:nowrap;
+}
+.guestbookContacts a { display:flex; align-items:center; gap:.5em; color:#292332; text-decoration:none; }
+.guestbookContacts a:hover { text-decoration:underline; }
+.guestbookContacts svg { width:1em; height:1em; }

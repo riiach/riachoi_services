@@ -377,6 +377,8 @@ function Guestbook() {
   const [editing, setEditing] = useState(false);
   const dialog = useRef(null);
   const stroke = useRef(null);
+  const pan = useRef(null);
+  const viewport = useRef(null);
   const revealed = useRef(false);
   const expand = useRef(null);
 
@@ -395,7 +397,11 @@ function Guestbook() {
   }, [entries, name, loaded]);
 
   useEffect(() => {
-    if (expanded && !dialog.current.open) dialog.current.showModal();
+    if (!expanded) return;
+    if (!dialog.current.open) dialog.current.showModal();
+    const view = viewport.current;
+    view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2;
+    view.scrollTop = (view.scrollHeight - view.clientHeight) / 2;
   }, [expanded]);
 
   function select(id) {
@@ -418,9 +424,15 @@ function Guestbook() {
   }
 
   function start(event) {
-    if (!loaded || event.button !== 0 || event.target.closest("button, form")) return;
+    if (!loaded || event.button !== 0 || event.target.closest("button, form, a")) return;
     select(null);
-    if (!tool) return;
+    if (!tool) {
+      if (!expanded) return;
+      const view = viewport.current;
+      pan.current = {x:event.clientX, y:event.clientY, left:view.scrollLeft, top:view.scrollTop};
+      event.currentTarget.setPointerCapture(event.pointerId);
+      return;
+    }
     const [x,y] = position(event);
     if (tool !== "pencil") {
       add({type:tool,x,y,text:""});
@@ -432,6 +444,12 @@ function Guestbook() {
   }
 
   function move(event) {
+    if (pan.current) {
+      const view = viewport.current;
+      view.scrollLeft = pan.current.left + pan.current.x - event.clientX;
+      view.scrollTop = pan.current.top + pan.current.y - event.clientY;
+      return;
+    }
     if (!stroke.current) return;
     stroke.current.points.push(position(event));
     setDraft({...stroke.current});
@@ -440,6 +458,7 @@ function Guestbook() {
   function finish(event) {
     if (stroke.current && event.type === "pointerup") add(stroke.current);
     stroke.current = null;
+    pan.current = null;
     setDraft(null);
   }
 
@@ -450,6 +469,7 @@ function Guestbook() {
   function board() {
     const active = entries.find(entry => entry.id === selected);
     return <div className={styles.guestbookBoard} data-expanded={expanded}>
+      <div ref={viewport} className={styles.guestbookViewport}>
       <div className={styles.guestbookSurface} data-tool={tool} onPointerDown={start} onPointerMove={move}
         onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} aria-label="Guestbook canvas">
         <svg className={styles.guestbookDrawing} viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Pencil drawings">
@@ -468,6 +488,11 @@ function Guestbook() {
             onClick={() => select(entry.id)}>
             <span>{entry.type === "sticker" ? "✦" : entry.text}</span>
           </button>)}
+        <div className={styles.guestbookContacts} aria-label="Contact links">
+          <a href="https://github.com/riiach" target="_blank" rel="noreferrer">GitHub <span>riiach</span></a>
+          <a href="mailto:riiachoii@gmail.com">Email <span>riiachoii@gmail.com</span></a>
+          <a href="https://contra.com/ria_choi_wzmyovc8" target="_blank" rel="noreferrer"><ContraLogo /> <span>Ria Choi</span></a>
+        </div>
         {active && <form className={styles.guestbookBubble} style={{left:Math.min(79,Math.max(21,active.x))+"%",top:Math.max(active.type === "note" ? 33 : 18,active.y)+"%"}}
           onSubmit={event => { event.preventDefault(); setEditing(false); }}>
           {editing ? <input aria-label="Display name" maxLength={24} defaultValue={name} autoFocus
@@ -481,10 +506,12 @@ function Guestbook() {
             }} />}
         </form>}
       </div>
+      </div>
       <button type="button" className={styles.guestbookExpand} ref={expanded ? null : expand}
         aria-label={expanded ? "Close expanded guestbook" : "Expand guestbook"}
         onClick={() => expanded ? dialog.current.close() : setExpanded(true)}>{expanded ? "×" : "⛶"}</button>
       <div className={styles.guestbookToolbar} role="group" aria-label="Guestbook tools">
+        {expanded && <button type="button" aria-label="Pan canvas" title="Pan canvas" aria-pressed={!tool} onClick={() => { setTool(null); select(null); }}>✥</button>}
         {tools.map(([value,icon]) => <button key={value} type="button" title={value} aria-label={value}
           aria-pressed={tool === value} onClick={() => { setTool(tool === value ? null : value); select(null); }}>{icon}</button>)}
       </div>
