@@ -36,17 +36,20 @@ async function verify(type, name, viewport, blockCss) {
       const stage = section.firstElementChild;
       const outer = section.getBoundingClientRect();
       const inner = stage.getBoundingClientRect();
-      const style = getComputedStyle(stage);
+      const style = getComputedStyle(section);
       return {
         viewport:document.documentElement.clientWidth,
         sectionWidth:outer.width, sectionLeft:outer.left,
         stageWidth:inner.width, stageLeft:inner.left,
-        image:style.backgroundImage, size:style.backgroundSize
+        sectionHeight:outer.height, stageHeight:inner.height,
+        image:style.backgroundImage, size:style.backgroundSize,
+        positionY:style.backgroundPositionY
       };
     });
     assert.ok(Math.abs(contact.sectionWidth-contact.viewport)<=2 && Math.abs(contact.sectionLeft)<=2, JSON.stringify(contact));
     assert.ok(Math.abs(contact.stageWidth-contact.viewport)<=2 && Math.abs(contact.stageLeft)<=2, JSON.stringify(contact));
-    assert.ok(contact.image.includes("/contact-ribbons.jpg") && contact.size==="cover", JSON.stringify(contact));
+    assert.ok(contact.image.includes("/contact-ribbons.jpg") && contact.size==="cover" && contact.positionY==="0%", JSON.stringify(contact));
+    assert.ok(contact.sectionHeight >= contact.stageHeight * 1.49, JSON.stringify(contact));
     console.log("Full-width contact background",JSON.stringify(contact));
     console.log(name, blockCss?"external CSS blocked":"normal", JSON.stringify(result));
     await context.close();

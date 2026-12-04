@@ -849,8 +849,8 @@
   text-shadow:none;
 }
 
-/* The background fills the actual sticky viewport, not the taller
-   scroll runway. Fade only at the final section edge into the footer. */
+/* Apply the supplied background across the entire contact scroll section.
+   Only the card stage is sticky; anchor the artwork to the section's top. */
 .canvas {
   display:block;
   width:100%;
@@ -866,7 +866,7 @@
   align-self:stretch;
   margin-inline:0;
   padding:0;
-  background:#fff;
+  background:#fff var(--contact-art) center top / cover no-repeat;
   margin-bottom:0;
 }
 .contactSection > .contactStage {
@@ -878,7 +878,7 @@
   grid-template-columns:minmax(0,1fr);
   margin-inline:0;
   overflow:visible;
-  background:var(--contact-art) center center / cover no-repeat;
+  background:transparent;
 }
 .contactSection::after {
   content:"";
