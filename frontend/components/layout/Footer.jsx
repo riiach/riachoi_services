@@ -65,16 +65,6 @@ const Footer = ({ plain = false, art = null } = {}) => {
         © {new Date().getFullYear()} Ria Choi. All rights reserved.
       </p>
       </div>
-      {plain && (
-        <div className={styles.wordmark} aria-hidden="true">
-          <div className={styles.wordmarkMobile}>
-            {Array.from({length:6},(_,i)=><span key={i}>RIA CHOI</span>)}
-          </div>
-          <div className={styles.wordmarkDesktop}>
-            {Array.from({length:4},(_,i)=><span key={i}>RIA CHOI DIGITAL SOLUTION STUDIO</span>)}
-          </div>
-        </div>
-      )}
       {plain && art && <div className={styles.blockPile} aria-hidden="true">{art}</div>}
     </footer>
   );
