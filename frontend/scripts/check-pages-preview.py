@@ -18,6 +18,7 @@ class Assets(HTMLParser):
     def __init__(self):
         super().__init__()
         self.paths = set()
+        self.stylesheets = []
         self.commit = None
 
     def handle_starttag(self, tag, attrs):
@@ -33,6 +34,8 @@ class Assets(HTMLParser):
         if not path.startswith(BASE + "_next/static/"):
             raise ValueError(f"Incorrect Pages asset base path: {path}")
         self.paths.add(path[len(BASE):])
+        if tag == "link" and "stylesheet" in attrs.get("rel", "").split() and path.endswith(".css"):
+            self.stylesheets.append((self.get_starttag_text(), path))
 
 
 def parse(html):
@@ -62,12 +65,29 @@ def prepare(root, commit):
     for file in (root / "_next/static").rglob("*"):
         if file.is_file() and file.suffix in (".js", ".css"):
             assets[file.relative_to(root).as_posix()] = digest(file.read_bytes())
+    # Preserve the exact generated stylesheet order and the original Next
+    # stylesheet links. Inline a copy before each link, so a failed or stale
+    # external CSS request cannot expose bare HTML (including the header).
+    if not page.stylesheets:
+        raise ValueError("No stylesheet links found in initial HTML")
+    for raw, path in page.stylesheets:
+        css = (root / path[len(BASE):]).read_text(encoding="utf-8")
+
+        def absolute_url(match):
+            value = match.group(2).strip()
+            if not value or value.startswith(("/", "#", "data:", "blob:")) or urllib.parse.urlsplit(value).scheme:
+                return match.group(0)
+            return 'url("' + urllib.parse.urljoin(path, value) + '")'
+
+        css = re.sub(r"url\(\s*(['\"]?)(.*?)\1\s*\)", absolute_url, css, flags=re.I)
+        css = re.sub(r"</style", r"<\\/style", css, flags=re.I)
+        html = html.replace(raw, '<style data-pages-inline-css="true">' + css + '</style>' + raw, 1)
     html, count = re.subn(r"</head>", f'<meta name="{MARKER}" content="{commit}"/></head>', html, count=1, flags=re.I)
     if count != 1:
         raise ValueError("No HTML head found")
     index.write_text(html, encoding="utf-8")
     (root / "build-info.json").write_text(json.dumps({"commit": commit, "assets": assets}, indent=2), encoding="utf-8")
-    print(f"Validated {len(assets)} assets for {commit}")
+    print(f"Validated {len(assets)} assets for {commit}; embedded {len(page.stylesheets)} initial stylesheets")
 
 
 def get(url, fresh=False):

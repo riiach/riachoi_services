@@ -1,0 +1,48 @@
+const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE);
+const assert = require("node:assert/strict");
+const base = process.env.PAGES_URL;
+const commit = process.env.GITHUB_SHA;
+
+async function verify(type, name, viewport, blockCss) {
+  const browser = await type.launch({headless:true});
+  try {
+    const context = await browser.newContext({viewport, isMobile:viewport.width<768, hasTouch:viewport.width<768});
+    const page = await context.newPage();
+    if (blockCss) {
+      await page.route("**/*", route => route.request().resourceType() === "stylesheet" ? route.abort() : route.continue());
+    }
+    await page.goto(base, {waitUntil:"domcontentloaded",timeout:45000});
+    await page.waitForSelector("header[data-covered]",{state:"attached"});
+    assert.equal(await page.locator('meta[name="pages-commit"]').getAttribute("content"),commit,"Wrong HTML version");
+    const result = await page.locator("header[data-covered]").evaluate(header => {
+      const nav = header.querySelector("nav");
+      const icon = header.querySelector("svg");
+      const style = getComputedStyle(header);
+      return {
+        position:style.position,
+        display:style.display,
+        navDisplay:getComputedStyle(nav).display,
+        iconWidth:icon.getBoundingClientRect().width,
+        background:style.backgroundColor,
+        inlineStyles:document.querySelectorAll("style[data-pages-inline-css]").length
+      };
+    });
+    assert.equal(result.position,"fixed",JSON.stringify(result));
+    assert.equal(result.display,"grid",JSON.stringify(result));
+    assert.equal(result.navDisplay,"flex",JSON.stringify(result));
+    assert.ok(result.iconWidth >= 10 && result.iconWidth <= 24,JSON.stringify(result));
+    assert.ok(result.inlineStyles>0,JSON.stringify(result));
+    console.log(name, blockCss?"external CSS blocked":"normal", JSON.stringify(result));
+    await context.close();
+  } finally { await browser.close(); }
+}
+
+(async()=>{
+  for (const [type,name,viewport] of [
+    [chromium,"Desktop Chromium",{width:1440,height:900}],
+    [webkit,"Mobile WebKit",{width:390,height:844}]
+  ]) {
+    await verify(type,name,viewport,false);
+    await verify(type,name,viewport,true);
+  }
+})().catch(error=>{console.error(error);process.exitCode=1;});
