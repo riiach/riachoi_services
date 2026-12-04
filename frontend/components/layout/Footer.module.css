@@ -46,9 +46,10 @@
 /* Desktop only: move the footer up by half its nominal height, with an
    extended white-to-frost transition on both the U gradient and glass pile.
    The upper edge is completely transparent so there is no visible seam. */
-@media(min-width:1367px) and (hover:hover) and (pointer:fine) {
+@media(min-width:768px) {
   .plain {
-    margin-top:calc(-1 * clamp(220px,18vw,310px));
+    --footer-overlap:clamp(112px,18svh,200px);
+    margin-top:calc(-1 * var(--footer-overlap));
     background:transparent;
   }
   .plain::before {
@@ -143,8 +144,16 @@
   .plain .copyright { text-align:left; margin-top:12px; }
 
 }
-@media(min-width:1367px) and (hover:hover) and (pointer:fine) {
-  .plain { padding-top:clamp(220px,18vw,310px); }
+@media(min-width:768px) {
+  .plain {
+    padding-top:calc(var(--footer-overlap) + clamp(32px,4vw,64px));
+  }
+}
+@media(max-width:767px) {
+  .plain .blockPile {
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.1) 8%,rgba(0,0,0,.55) 24%,#000 40%);
+    mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.1) 8%,rgba(0,0,0,.55) 24%,#000 40%);
+  }
 }
 
 

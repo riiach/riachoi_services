@@ -854,13 +854,13 @@
     linear-gradient(to top, #fff, rgba(255,255,255,.88) 22%, rgba(255,255,255,.45) 52%, transparent)
       center bottom / 100% clamp(112px,23svh,240px) no-repeat,
     white var(--contact-art) center top / cover no-repeat;
-  margin-bottom:clamp(64px,12svh,144px);
+  margin-bottom:0;
 }
 .contactStage { overflow:visible; }
 @media(min-width:768px) {
   .contactFrame { width:min(58vw,600px); }
   .contactFrame .contactPanel {
-    aspect-ratio:1.8; min-height:0; padding:clamp(24px,4vw,48px);
+    aspect-ratio:1.65; min-height:0; padding:clamp(24px,4vw,48px);
   }
 }
 
