@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "./home-glass.module.css";
 import GlassLogo from "./glass-logo";
-import GlassBurst, { FooterGlassPile } from "./glass-burst";
+import GlassBurst from "./glass-burst";
 import Footer from "../components/layout/Footer";
 
 const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
@@ -766,7 +766,7 @@ export default function Home() {
       <section ref={contact} id="contact" className={styles.contactSection} style={{"--contact-art":`url("${base}/contact-ribbons.jpg")`}} aria-label="Contact">
         <Guestbook />
       </section>
-      <Footer plain art={<FooterGlassPile base={base} />} />
+      <Footer plain />
     </main>
   );
 }

@@ -50,13 +50,17 @@ async function verify(type, name, viewport, blockCss) {
         positionY:style.backgroundPositionY,
         footerGap:footerRect.top-outer.bottom,
         footerMargin:parseFloat(footerStyle.marginTop),
-        pileMask:pile ? getComputedStyle(pile).maskImage : ""
+        footerBackground:footerStyle.backgroundColor,
+        footerImage:footerStyle.backgroundImage,
+        footerArt:!!pile
       };
     });
     assert.ok(Math.abs(contact.sectionWidth-contact.viewport)<=2 && Math.abs(contact.sectionLeft)<=2, JSON.stringify(contact));
     assert.ok(contact.stageWidth > 0 && contact.stageWidth <= Math.min(760,contact.sectionWidth) && Math.abs(contact.stageLeft - (contact.sectionWidth-contact.stageWidth)/2)<=2, JSON.stringify(contact));
     assert.ok(contact.image.includes("/contact-ribbons.jpg") && contact.image.includes("linear-gradient") && contact.size.split(",").at(-1).trim()==="cover" && contact.positionY.split(",").at(-1).trim()==="0%", JSON.stringify(contact));
-    assert.ok(contact.pileMask.includes("linear-gradient"), JSON.stringify(contact));
+    assert.equal(contact.footerBackground,"rgb(255, 255, 255)",JSON.stringify(contact));
+    assert.equal(contact.footerImage,"none",JSON.stringify(contact));
+    assert.equal(contact.footerArt,false,JSON.stringify(contact));
     if (viewport.width>=768) {
       assert.ok(contact.footerMargin<0 && contact.footerGap<=144 && contact.footerGap>=-100, JSON.stringify(contact));
     }

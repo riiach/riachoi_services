@@ -170,3 +170,14 @@
     background-color:#ccd6e2;
   }
 }
+
+
+/* Home footer: clean white canvas without decorative glass blocks or gradients.
+   Keep existing content spacing and the contact section's own fade intact. */
+.plain { background:#fff; }
+.plain::before { content:none; }
+.plain .blockPile { display:none; }
+@media(max-width:767px) and (pointer:coarse) {
+  :global(html[data-footer-edge]),
+  :global(html[data-footer-edge] body) { background-color:#fff; }
+}
