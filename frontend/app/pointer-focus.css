@@ -1,0 +1,10 @@
+/* Suppress pointer-only focus decoration without removing keyboard
+   navigation, editable fields, or native focus management. */
+:where(*):not(:is(input, textarea, select, [contenteditable]:not([contenteditable="false"]), [contenteditable]:not([contenteditable="false"]) *)) {
+  -webkit-tap-highlight-color: transparent;
+}
+:focus:not(:focus-visible):not(:is(input, textarea, select, [contenteditable]:not([contenteditable="false"]), [contenteditable]:not([contenteditable="false"]) *)) {
+  outline: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+}
