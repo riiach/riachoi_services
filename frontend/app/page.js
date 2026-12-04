@@ -579,23 +579,25 @@ export default function Home() {
       if (!mobile.matches) return;
       const viewport = el.getBoundingClientRect();
       const center = viewport.left + viewport.width / 2;
-      const lens = Math.min(54, viewport.width * .12);
+
       for (const item of el.children) {
         const box = item.getBoundingClientRect();
         const distance = Math.abs(box.left + box.width / 2 - center) / (box.width + 24);
         const morph = scrolling ? Math.sin(Math.PI * Math.min(1, distance)) : 0;
         item.style.setProperty("--morph", morph.toFixed(3));
-        item.style.setProperty("--lens-left", (viewport.left + lens - box.left) + "px");
-        item.style.setProperty("--lens-right", (viewport.right - lens - box.left) + "px");
-        item.style.setProperty("--lens-width", lens + "px");
       }
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const scroll = () => {
       scrolling = true;
+      el.parentElement.dataset.swiping = "true";
       schedule();
       clearTimeout(timer);
-      timer = setTimeout(() => { scrolling = false; schedule(); }, 140);
+      timer = setTimeout(() => {
+        scrolling = false;
+        delete el.parentElement.dataset.swiping;
+        schedule();
+      }, 140);
     };
     const observer = new ResizeObserver(schedule);
     observer.observe(el);
@@ -666,13 +668,18 @@ export default function Home() {
         <h2 id="specialties-heading" className={styles.specialtiesTitle}>What I’m specialized in.</h2>
         <GlassCta href={base ? "https://riachoi-services.vercel.app/portfolio" : "/portfolio"}>See My Work</GlassCta>
       </div>
-      <div className={styles.viewport}>
+      <svg width="0" height="0" aria-hidden="true" style={{position:"absolute"}}>
+        <filter id="specialty-water-edge" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22256%22%20height%3D%22256%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22v%22%20x2%3D%220%22%20y2%3D%221%22%20gradientUnits%3D%22objectBoundingBox%22%3E%3Cstop%20stop-color%3D%22%2380ff80%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23800080%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22h%22%3E%3Cstop%20stop-color%3D%22%23808080%22%20stop-opacity%3D%22.15%22%2F%3E%3Cstop%20offset%3D%22.025%22%20stop-color%3D%22%23808080%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%22.055%22%20stop-color%3D%22%23808080%22%2F%3E%3Cstop%20offset%3D%22.945%22%20stop-color%3D%22%23808080%22%2F%3E%3Cstop%20offset%3D%22.975%22%20stop-color%3D%22%23808080%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23808080%22%20stop-opacity%3D%22.15%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20fill%3D%22url(%23v)%22%2F%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20fill%3D%22url(%23h)%22%2F%3E%3C%2Fsvg%3E" width="100%" height="100%" preserveAspectRatio="none" result="edgeMap" />
+          <feDisplacementMap in="SourceGraphic" in2="edgeMap" scale="46" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
+      <div className={styles.viewport} style={{"--swipe-filter":'url("#specialty-water-edge")'}}>
       <div ref={track} className={styles.cards} role="region" aria-label="Services" tabIndex={0}>
         {cards.map(({file,label,shadow}) => (
           <figure className={styles.item} key={file} style={{"--card-shadow-rgb":shadow}}>
             <div className={styles.glass}>
               <img src={base + "/cards/" + file} alt={label + " animation"} draggable={false} onLoad={setCardShadow} />
-              <span className={styles.edgeLens} aria-hidden="true"><img src={base + "/cards/" + file} alt="" draggable={false} /></span>
             </div>
             <figcaption className={styles.caption}>{label}</figcaption>
           </figure>
