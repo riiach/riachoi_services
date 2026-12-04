@@ -31,6 +31,23 @@
 .social { margin-top:24px; }
 .social > div { display:flex; flex-wrap:wrap; justify-content:flex-start; align-items:center; gap:8px; }
 .social a { display:inline-flex; width:36px; height:36px; align-items:center; justify-content:center; flex-shrink:0; border:1px solid rgba(17,17,17,.18); border-radius:50%; background:transparent; }
+/* Use exactly the guestbook expand shell's frosted glass material. */
+.plain .social a {
+  border:1px solid rgba(255,255,255,.85);
+  border-radius:999px;
+  background:rgba(238,239,241,.8);
+  box-shadow:0 3px 15px rgba(0,0,0,.08);
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+  color:#393a3d;
+}
+.plain .social a:is(:hover,:focus-visible) { opacity:1; transform:scale(1.18); background:rgba(255,255,255,.85); }
+@media(prefers-reduced-motion:no-preference) {
+  .plain .social a { transition:transform 200ms cubic-bezier(.2,.8,.2,1),background 200ms; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .plain .social a:is(:hover,:focus-visible) { transform:none; }
+}
 .social svg { width:18px; height:18px; fill:currentColor; }
 .bottom { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 24px; align-items:end; }
 .address,.details,.copyright { color:#111; font-size:12px; line-height:1.6; margin:0; overflow-wrap:anywhere; }
