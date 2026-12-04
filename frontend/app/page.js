@@ -570,35 +570,43 @@ export default function Home() {
   useEffect(() => {
     const el = track.current;
     if (!el) return;
-    const mobile = window.matchMedia("(max-width: 767px) and (prefers-reduced-motion: no-preference)");
+    const mobile = window.matchMedia("(max-width:767px)");
     let frame = 0;
+    let timer;
+    let scrolling = false;
     const update = () => {
       frame = 0;
-      const bounds = el.getBoundingClientRect();
-      const center = bounds.left + bounds.width / 2;
-      const items = Array.from(el.children);
-      const offsets = items.map(item => {
+      if (!mobile.matches) return;
+      const viewport = el.getBoundingClientRect();
+      const center = viewport.left + viewport.width / 2;
+      const lens = Math.min(54, viewport.width * .12);
+      for (const item of el.children) {
         const box = item.getBoundingClientRect();
-        return Math.max(-1, Math.min(1, (box.left + box.width / 2 - center) / Math.max(1, box.width)));
-      });
-      items.forEach((item, index) => {
-        const offset = offsets[index];
-        item.style.setProperty("--edge-distance", Math.abs(offset).toFixed(4));
-        item.style.setProperty("--edge-offset", offset.toFixed(4));
-      });
+        const distance = Math.abs(box.left + box.width / 2 - center) / (box.width + 24);
+        const morph = scrolling ? Math.sin(Math.PI * Math.min(1, distance)) : 0;
+        item.style.setProperty("--morph", morph.toFixed(3));
+        item.style.setProperty("--lens-left", (viewport.left + lens - box.left) + "px");
+        item.style.setProperty("--lens-right", (viewport.right - lens - box.left) + "px");
+        item.style.setProperty("--lens-width", lens + "px");
+      }
     };
-    const schedule = () => {
-      if (mobile.matches && !frame) frame = requestAnimationFrame(update);
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const scroll = () => {
+      scrolling = true;
+      schedule();
+      clearTimeout(timer);
+      timer = setTimeout(() => { scrolling = false; schedule(); }, 140);
     };
     const observer = new ResizeObserver(schedule);
     observer.observe(el);
     mobile.addEventListener("change", schedule);
-    el.addEventListener("scroll", schedule, { passive:true });
-    schedule();
+    el.addEventListener("scroll", scroll, { passive:true });
+    update();
     return () => {
       observer.disconnect();
       mobile.removeEventListener("change", schedule);
-      el.removeEventListener("scroll", schedule);
+      el.removeEventListener("scroll", scroll);
+      clearTimeout(timer);
       cancelAnimationFrame(frame);
     };
   }, []);
@@ -664,13 +672,12 @@ export default function Home() {
           <figure className={styles.item} key={file} style={{"--card-shadow-rgb":shadow}}>
             <div className={styles.glass}>
               <img src={base + "/cards/" + file} alt={label + " animation"} draggable={false} onLoad={setCardShadow} />
+              <span className={styles.edgeLens} aria-hidden="true"><img src={base + "/cards/" + file} alt="" draggable={false} /></span>
             </div>
             <figcaption className={styles.caption}>{label}</figcaption>
           </figure>
         ))}
       </div>
-      <div className={styles.edgeLeft} aria-hidden="true" />
-      <div className={styles.edgeRight} aria-hidden="true" />
       </div>
       </div>
       </section>
