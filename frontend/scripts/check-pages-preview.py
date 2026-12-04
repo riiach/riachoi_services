@@ -50,21 +50,32 @@ def digest(data):
 
 def prepare(root, commit):
     root = pathlib.Path(root)
-    index = root / "index.html"
+    pages = [root / "index.html", root / "blog/index.html"]
+    articles = sorted((root / "blog").glob("*/index.html"))
+    if not articles:
+        raise ValueError("No exported blog articles")
+    assets = {}
+    for index in pages + articles:
+        prepare_html(root, index, commit, assets)
+    # Include chunks loaded through dynamic imports.
+    for file in (root / "_next/static").rglob("*"):
+        if file.is_file() and file.suffix in (".js", ".css"):
+            assets[file.relative_to(root).as_posix()] = digest(file.read_bytes())
+    routes = ["" if index.parent == root else index.parent.relative_to(root).as_posix() for index in pages + articles]
+    (root / "build-info.json").write_text(json.dumps({"commit": commit, "assets": assets, "routes": routes}, indent=2), encoding="utf-8")
+    print(f"Validated {len(assets)} assets and {len(routes)} HTML routes for {commit}")
+
+
+def prepare_html(root, index, commit, assets):
     html = index.read_text(encoding="utf-8")
     page = parse(html)
     if not any(p.endswith(".css") for p in page.paths) or not any(p.endswith(".js") for p in page.paths):
         raise ValueError("Export is missing CSS or JS entry references")
-    assets = {}
     for path in sorted(page.paths):
         file = root / path
         if not file.is_file() or not file.stat().st_size:
             raise ValueError(f"Missing or empty exported asset: {path}")
         assets[path] = digest(file.read_bytes())
-    # Also check the JS/CSS loaded through dynamic imports.
-    for file in (root / "_next/static").rglob("*"):
-        if file.is_file() and file.suffix in (".js", ".css"):
-            assets[file.relative_to(root).as_posix()] = digest(file.read_bytes())
     # Preserve the exact generated stylesheet order and the original Next
     # stylesheet links. Inline a copy before each link, so a failed or stale
     # external CSS request cannot expose bare HTML (including the header).
@@ -86,8 +97,7 @@ def prepare(root, commit):
     if count != 1:
         raise ValueError("No HTML head found")
     index.write_text(html, encoding="utf-8")
-    (root / "build-info.json").write_text(json.dumps({"commit": commit, "assets": assets}, indent=2), encoding="utf-8")
-    print(f"Validated {len(assets)} assets for {commit}; embedded {len(page.stylesheets)} initial stylesheets")
+    print(f"Prepared {index.relative_to(root)}; embedded {len(page.stylesheets)} initial stylesheets")
 
 
 def get(url, fresh=False):
@@ -112,6 +122,15 @@ def verify(base, commit):
             raise ValueError("Public build-info commit does not match")
         if not page.paths.issubset(info["assets"]):
             raise ValueError("HTML references assets outside this build")
+        routes = info.get("routes", [])
+        if "blog" not in routes or not any(route.startswith("blog/") for route in routes):
+            raise ValueError("Blog routes missing from deployment manifest")
+        for route in ["blog", next(route for route in routes if route.startswith("blog/"))]:
+            content, mime = get(base + urllib.parse.quote(route, safe="/") + "/")
+            parsed = parse(content.decode("utf-8"))
+            if mime != "text/html" or parsed.commit != commit or not parsed.paths.issubset(info["assets"]):
+                raise ValueError(f"Incorrect public blog route: {route}")
+            print(f"Verified public /{route}/")
         def check(item):
             path, expected = item
             data, mime = get(base + urllib.parse.quote(path, safe="/~"))

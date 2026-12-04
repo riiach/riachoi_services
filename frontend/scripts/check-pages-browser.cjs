@@ -67,6 +67,22 @@ async function verify(type, name, viewport, blockCss) {
     assert.ok(Math.abs(contact.sectionHeight - viewport.height)<=2, JSON.stringify(contact));
     console.log("Full-width contact background",JSON.stringify(contact));
     console.log(name, blockCss?"external CSS blocked":"normal", JSON.stringify(result));
+    await page.goto(base.replace(/\/$/,"") + "/blog/", {waitUntil:"domcontentloaded",timeout:45000});
+    assert.equal(await page.locator('meta[name="pages-commit"]').getAttribute("content"),commit,"Wrong blog version");
+    assert.equal(await page.getByRole("heading",{name:"Blog",exact:true}).count(),1);
+    const rows = page.getByRole("list",{name:"Blog posts"}).getByRole("link");
+    assert.ok(await rows.count()>0,"Blog must display published posts");
+    const categories = page.getByRole("navigation",{name:"Blog categories"});
+    assert.equal(await categories.getByRole("button",{name:"All",exact:true}).getAttribute("aria-pressed"),"true");
+    const firstLink = await rows.first().getAttribute("href");
+    assert.ok(firstLink.startsWith("/riachoi_services/blog/"), firstLink);
+    const blogHeader = page.locator("header[data-covered]");
+    assert.equal(await blogHeader.getAttribute("data-covered"),"false");
+    assert.equal(await blogHeader.evaluate(h=>getComputedStyle(h).position),"fixed");
+    await page.goto(new URL(firstLink,page.url()).href,{waitUntil:"domcontentloaded",timeout:45000});
+    assert.equal(await page.locator('meta[name="pages-commit"]').getAttribute("content"),commit,"Wrong article version");
+    assert.ok(await page.locator("article h1").count()>0,"Article content is missing");
+    console.log(name,"blog index and article verified");
     await context.close();
   } finally { await browser.close(); }
 }
