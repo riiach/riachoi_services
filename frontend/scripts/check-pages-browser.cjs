@@ -82,15 +82,16 @@ async function verify(type, name, viewport, blockCss) {
     await page.goto(new URL(firstLink,page.url()).href,{waitUntil:"domcontentloaded",timeout:45000});
     assert.equal(await page.locator('meta[name="pages-commit"]').getAttribute("content"),commit,"Wrong article version");
     assert.ok(await page.locator("article h1").count()>0,"Article content is missing");
+    assert.equal(await page.locator("article #subscribe").count(),0,"Article subscribe card should be removed");
     const tocLinks = page.getByRole("navigation", {name:"Article headings"}).getByRole("link");
     if (await tocLinks.count()) {
       const targets = await tocLinks.evaluateAll(links => links.map(link => {
         const id = decodeURIComponent(link.hash.slice(1));
-        return { id, exists: !!document.getElementById(id), color: getComputedStyle(link).color };
+        return { id, exists: !!document.getElementById(id), color: getComputedStyle(link).color, active: link.getAttribute("aria-current") === "location" };
       }));
       for (const target of targets) {
         assert.ok(target.exists, "Missing article heading: " + target.id);
-        assert.equal(target.color, "rgb(17, 17, 17)");
+        assert.equal(target.color, target.active ? "rgb(17, 17, 17)" : "rgb(102, 102, 102)");
       }
       const last = targets.at(-1);
       await tocLinks.last().click();
@@ -100,6 +101,14 @@ async function verify(type, name, viewport, blockCss) {
         const rect = target.getBoundingClientRect();
         return rect.top >= 0 && rect.top < innerHeight;
       }, last.id);
+      await page.waitForFunction(id => {
+        const links = [...document.querySelectorAll('nav[aria-label="Article headings"] a')];
+        const active = links.filter(link => link.getAttribute("aria-current") === "location");
+        return active.length === 1 && decodeURIComponent(active[0].hash.slice(1)) === id &&
+          links.every(link => getComputedStyle(link).color === (link === active[0] ? "rgb(17, 17, 17)" : "rgb(102, 102, 102)"));
+      }, last.id);
+      await page.evaluate(() => window.scrollTo({top:0,behavior:"instant"}));
+      await page.waitForFunction(() => !document.querySelector('nav[aria-label="Article headings"] [aria-current="location"]'));
     }
     console.log(name,"blog index and article verified");
     await context.close();

@@ -244,16 +244,11 @@
 .articleActions button:hover { color:#777; }
 .editorialBody { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,var(--reading-width)) minmax(0,1fr); gap:clamp(18px,3vw,48px); align-items:start; }
 .articleSidebar { position:sticky; top:calc(var(--landing-header-height,72px) + 24px); min-width:0; max-width:240px; max-height:calc(100dvh - var(--landing-header-height,72px) - 48px); overflow:auto; scrollbar-width:thin; }
-.articleToc ul { list-style:none; padding:0; margin:0 0 28px; display:grid; gap:12px; }
-.articleToc a { color:#111; text-decoration:none; font-size:13px; line-height:1.45; display:block; overflow-wrap:anywhere; }
-.articleToc a:hover,.articleToc a:focus-visible { color:#111; text-decoration:underline; }
+.articleToc ul { list-style:none; padding:0; margin:0; display:grid; gap:12px; }
+.articleToc a { color:#666; text-decoration:none; font-size:13px; line-height:1.45; display:block; overflow-wrap:anywhere; }
+.articleToc a[aria-current="location"] { color:#111; }
+.articleToc a:hover,.articleToc a:focus-visible { text-decoration:underline; }
 .articleToc li[data-level="h3"] { padding-left:12px; }
-.articleSubscribe { background:#f3f3f3; padding:clamp(14px,1.8vw,24px); border-radius:0; scroll-margin-top:120px; }
-.articleSubscribe h2 { font-size:18px; font-weight:500; margin:0 0 10px; }
-.articleSubscribe p { font-size:13px; color:#555; line-height:1.5; margin:0 0 20px; overflow-wrap:anywhere; }
-.articleSubscribeLink { display:inline-flex; align-items:center; gap:12px; border:0; border-bottom:1px solid currentColor; padding:0 0 5px; background:none; color:#111; text-decoration:none; font:inherit; font-size:14px; cursor:pointer; }
-.articleSubscribeLink svg { transition:transform 200ms ease; }
-.articleSubscribeLink:hover svg { transform:translate(2px,-2px); }
 .articleProse { min-width:0; grid-column:2; }
 .articleProse :global(.blog-code),.articleProse :global(.blog-diagram),.articleProse :global(.blog-diagram-dialog),.articleProse :global(figure),.articleProse :global(img),.articleProse :global(pre),.articleProse :global(code) { border-radius:0 !important; }
 .articleProse :global([id]) { scroll-margin-top:calc(var(--landing-header-height,72px) + 24px); }
@@ -283,4 +278,3 @@
   .relatedGrid { grid-template-columns:minmax(0,1fr); gap:32px; }
   .relatedHeader { margin-bottom:20px; }
 }
-@media(prefers-reduced-motion:reduce) { .articleSubscribeLink svg { transition:none; } }

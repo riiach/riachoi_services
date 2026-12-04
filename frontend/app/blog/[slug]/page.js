@@ -65,7 +65,7 @@ export default async function BlogPostPage({ params }) {
   return (
     <section className={styles.article}>
       <Link href="/blog" className={styles.back}>← Blog</Link>
-      <BlogContent post={post} related={related} preview={Boolean(process.env.NEXT_PUBLIC_PAGES_BASE_PATH)} />
+      <BlogContent post={post} related={related} />
     </section>
   );
 }

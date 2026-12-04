@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Link2 } from "lucide-react";
+import { Link2 } from "lucide-react";
 import PortableContent from "../../components/PortableContent";
-import SubscribeOverlay from "../../components/layout/SubscribeOverlay";
 import { getArticleHeadings } from "../../lib/util/article-headings";
 import { urlFor } from "../../sanity/image";
 import styles from "../../app/blog/blog.module.css";
@@ -26,12 +25,52 @@ function categoriesFor(post) {
   return [...new Set((post.categories || []).filter(Boolean).map(item => item.parent?.title || item.title).filter(Boolean))];
 }
 
-export default function BlogContent({ post, related = [], preview = false }) {
+export default function BlogContent({ post, related = [] }) {
   const [shareStatus, setShareStatus] = useState("");
   const tags = (post.keyword || "").split(",").map(tag => tag.trim()).filter(Boolean);
-  const headings = getArticleHeadings(post.content);
+  const headings = useMemo(() => getArticleHeadings(post.content), [post.content]);
+  const [activeHeading, setActiveHeading] = useState(null);
+  const prose = useRef(null);
   const banner = imageFor(post);
   const date = dateLabel(post.publishedAt);
+
+  useEffect(() => {
+    const content = prose.current;
+    if (!content || !headings.length) {
+      setActiveHeading(null);
+      return;
+    }
+    const elements = headings.map(({ id }) => document.getElementById(id)).filter(Boolean);
+    let frame = 0;
+    function update() {
+      frame = 0;
+      // Use the same offset as anchor scrolling, with a small reading buffer.
+      const offset = elements.length ? parseFloat(getComputedStyle(elements[0]).scrollMarginTop) || 0 : 0;
+      const line = Math.min(window.innerHeight * 0.5, offset + 24);
+      let current = null;
+      if (content.getBoundingClientRect().bottom > line) {
+        for (const element of elements) {
+          if (element.getBoundingClientRect().top > line) break;
+          current = element.id;
+        }
+      }
+      setActiveHeading(current);
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+    observer?.observe(content);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    update();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [headings]);
 
   function navigateHeading(event, id) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -94,17 +133,11 @@ export default function BlogContent({ post, related = [], preview = false }) {
         <aside className={styles.articleSidebar}>
           {headings.length > 0 && <nav aria-label="Article headings" className={styles.articleToc}>
             <ul>{headings.map(heading => <li key={heading.id} data-level={heading.level}>
-              <a href={"#" + encodeURIComponent(heading.id)} onClick={event => navigateHeading(event, heading.id)}>{heading.title}</a>
+              <a href={"#" + encodeURIComponent(heading.id)} aria-current={activeHeading === heading.id ? "location" : undefined} onClick={event => navigateHeading(event, heading.id)}>{heading.title}</a>
             </li>)}</ul>
           </nav>}
-          <section id="subscribe" className={styles.articleSubscribe}>
-            <h2>Subscribe</h2>
-            <p>Stay connected with the latest posts, projects, tutorials, and tech updates.</p>
-            {preview ? <a className={styles.articleSubscribeLink} href={"https://riachoi-services.vercel.app/blog/" + encodeURIComponent(post.slug) + "#subscribe"}>Subscribe <ArrowUpRight size={16} aria-hidden="true" /></a>
-              : <SubscribeOverlay><button className={styles.articleSubscribeLink} type="button">Subscribe <ArrowUpRight size={16} aria-hidden="true" /></button></SubscribeOverlay>}
-          </section>
         </aside>
-        <div className={styles.articleProse + " blog-content"}>
+        <div ref={prose} className={styles.articleProse + " blog-content"}>
           <PortableContent value={post.content} />
         </div>
       </div>
