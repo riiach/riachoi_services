@@ -755,9 +755,9 @@
 }
 /* A curved ribbon of reflected light behind the service cards.
    The hourglass profile follows the reference; horizontal feathering
-   keeps both screen edges completely white. */
+   leaves a trace of cool color at both screen edges. */
 .workSlide > .hero {
-  --service-glow:radial-gradient(ellipse 75% 50% at 50% 42%,rgba(151,171,193,.22),rgba(214,223,233,.16) 56%,transparent 100%);
+  --service-glow:radial-gradient(ellipse 92% 60% at 50% 36%,rgba(151,171,193,.22),rgba(214,223,233,.16) 56%,transparent 100%);
   background:#fff;
   isolation:isolate;
 }
@@ -768,12 +768,12 @@
   z-index:-1;
   pointer-events:none;
   background:var(--service-glow);
-  -webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.32) 12%,#000 35%,#000 65%,rgba(0,0,0,.32) 88%,transparent 100%);
-  mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.32) 12%,#000 35%,#000 65%,rgba(0,0,0,.32) 88%,transparent 100%);
+  -webkit-mask-image:linear-gradient(to right,transparent -9%,rgba(0,0,0,.34) 5%,#000 27%,#000 73%,rgba(0,0,0,.34) 95%,transparent 109%);
+  mask-image:linear-gradient(to right,transparent -9%,rgba(0,0,0,.34) 5%,#000 27%,#000 73%,rgba(0,0,0,.34) 95%,transparent 109%);
   /* Two opposing soft elliptical cutouts form the curved waist. */
   background:
-    radial-gradient(ellipse 68% 57% at 48% -16%,#fff 0%,#fff 82%,rgba(255,255,255,.75) 90%,transparent 100%),
-    radial-gradient(ellipse 76% 56% at 47% 105%,#fff 0%,#fff 82%,rgba(255,255,255,.75) 90%,transparent 100%),
+    radial-gradient(ellipse 68% 55% at 48% -24%,#fff 0%,#fff 82%,rgba(255,255,255,.75) 90%,transparent 100%),
+    radial-gradient(ellipse 76% 53% at 47% 96%,#fff 0%,#fff 82%,rgba(255,255,255,.75) 90%,transparent 100%),
     var(--service-glow);
 }
 .processSlide > .processSection { display:flex; align-items:center; }
