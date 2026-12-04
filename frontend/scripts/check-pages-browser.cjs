@@ -37,18 +37,29 @@ async function verify(type, name, viewport, blockCss) {
       const outer = section.getBoundingClientRect();
       const inner = stage.getBoundingClientRect();
       const style = getComputedStyle(section);
+      const footer = document.getElementById("footer");
+      const footerRect = footer.getBoundingClientRect();
+      const footerStyle = getComputedStyle(footer);
+      const pile = footer.querySelector("canvas")?.parentElement;
       return {
         viewport:document.documentElement.clientWidth,
         sectionWidth:outer.width, sectionLeft:outer.left,
         stageWidth:inner.width, stageLeft:inner.left,
         sectionHeight:outer.height, stageHeight:inner.height,
         image:style.backgroundImage, size:style.backgroundSize,
-        positionY:style.backgroundPositionY
+        positionY:style.backgroundPositionY,
+        footerGap:footerRect.top-outer.bottom,
+        footerMargin:parseFloat(footerStyle.marginTop),
+        pileMask:pile ? getComputedStyle(pile).maskImage : ""
       };
     });
     assert.ok(Math.abs(contact.sectionWidth-contact.viewport)<=2 && Math.abs(contact.sectionLeft)<=2, JSON.stringify(contact));
     assert.ok(Math.abs(contact.stageWidth-contact.viewport)<=2 && Math.abs(contact.stageLeft)<=2, JSON.stringify(contact));
-    assert.ok(contact.image.includes("/contact-ribbons.jpg") && contact.size==="cover" && contact.positionY==="0%", JSON.stringify(contact));
+    assert.ok(contact.image.includes("/contact-ribbons.jpg") && contact.image.includes("linear-gradient") && contact.size.split(",").at(-1).trim()==="cover" && contact.positionY.split(",").at(-1).trim()==="0%", JSON.stringify(contact));
+    assert.ok(contact.pileMask.includes("linear-gradient"), JSON.stringify(contact));
+    if (viewport.width>=768) {
+      assert.ok(contact.footerMargin<0 && contact.footerGap<=0, JSON.stringify(contact));
+    }
     assert.ok(contact.sectionHeight >= contact.stageHeight * 1.49, JSON.stringify(contact));
     console.log("Full-width contact background",JSON.stringify(contact));
     console.log(name, blockCss?"external CSS blocked":"normal", JSON.stringify(result));
