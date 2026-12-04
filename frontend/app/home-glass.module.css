@@ -849,14 +849,28 @@
   text-shadow:none;
 }
 
+/* The background fills the actual sticky viewport, not the taller
+   scroll runway. Fade only at the final section edge into the footer. */
 .contactSection {
-  background:
-    linear-gradient(to top, #fff, rgba(255,255,255,.88) 22%, rgba(255,255,255,.45) 52%, transparent)
-      center bottom / 100% clamp(112px,23svh,240px) no-repeat,
-    white var(--contact-art) center top / cover no-repeat;
+  --contact-art-current:var(--contact-art);
+  background:#fff;
   margin-bottom:0;
 }
-.contactStage { overflow:visible; }
+.contactStage {
+  width:100%;
+  min-height:100svh;
+  overflow:visible;
+  background:var(--contact-art-current) center center / cover no-repeat;
+}
+.contactSection::after {
+  content:"";
+  position:absolute;
+  z-index:1;
+  inset:auto 0 0;
+  height:clamp(80px,18svh,200px);
+  background:linear-gradient(to top,#fff,rgba(255,255,255,.65) 35%,transparent);
+  pointer-events:none;
+}
 @media(min-width:768px) {
   .contactFrame { width:min(58vw,600px); }
   .contactFrame .contactPanel {
@@ -881,12 +895,11 @@
 
 /* Desktop artwork is the landscape version, not the mobile crop.
    Preserve the card aspect ratio and cap its size on short displays. */
+/* Landscape tablets use the wide artwork as well. Card sizing remains
+   independent of the background selection. */
+@media(min-width:768px) and (orientation:landscape), (min-width:1024px) and (hover:hover) and (pointer:fine) {
+  .contactSection { --contact-art-current:var(--contact-art-desktop); }
+}
 @media(min-width:1024px) and (hover:hover) and (pointer:fine) {
-  .contactSection {
-    background-image:linear-gradient(to top,#fff,rgba(255,255,255,.88) 22%,rgba(255,255,255,.45) 52%,transparent),var(--contact-art-desktop);
-    background-position:center bottom,center top;
-    background-size:100% clamp(112px,23svh,240px),cover;
-    background-repeat:no-repeat;
-  }
   .contactFrame { width:min(70vw,760px,132svh); max-width:760px; }
 }
