@@ -441,8 +441,21 @@ export default function Home() {
   const contact = useRef(null);
   const introReveal = useRef(null);
   const processGrid = useRef(null);
+  const openingSlide = useRef(null);
   const processSlide = useRef(null);
   const workSlide = useRef(null);
+  useEffect(() => {
+    const slides = [openingSlide.current, processSlide.current];
+    const measure = () => {
+      for (const slide of slides) {
+        slide.style.setProperty("--slide-height", slide.offsetHeight + "px");
+      }
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    slides.forEach(slide => observer.observe(slide));
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
     const sections = [introReveal.current, processSlide.current, workSlide.current,
@@ -613,7 +626,7 @@ export default function Home() {
     <main id="home" className={styles.canvas} aria-label="Ria Choi Digital Solution Studio">
       <LandingHeader />
       <div className={styles.slideGroup}>
-      <section className={styles.introSection} aria-label="Studio introduction">
+      <section ref={openingSlide} className={styles.introSection} aria-label="Studio introduction">
         <div ref={burstHost} className={styles.burstHost} data-mobile-hero>
           <GlassBurst host={burstHost} layer={burstLayer} tray={burstTray} barrier={introReveal} glowTarget={contact} launch={launchBurst} base={base} />
           <StudioShowreel onSmallest={launchBurst} />
