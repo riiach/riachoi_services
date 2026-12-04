@@ -483,37 +483,27 @@ export default function Home() {
     let frame = 0;
     const update = () => {
       frame = 0;
-      // The board has a continuous screen-space path from the lower edge
-      // during FAQ exit to the center, in both scroll directions.
-      const distance = Math.max(1, section.offsetHeight - stage.offsetHeight);
-      const top = section.getBoundingClientRect().top;
-      const vh = stage.clientHeight;
-      const ph = panel.offsetHeight;
-      const center = Math.max(0,(vh-ph)/2);
-      const startOffset = Math.min(vh*.22,ph*.38);
-      // Keep moving slowly through the pinned viewport rather than
-      // stopping at its center. Retain clearance above the card at release.
-      const endOffset = -Math.min(vh*.12,Math.max(0,center-36));
-      const pinTravel = reduced.matches ? 0 : Math.max(0,Math.min(distance,-top));
-      let rise = 0;
-      if (!reduced.matches) {
-        if (top >= 0) {
-          const entry = Math.max(0,Math.min(1,1-top/Math.max(1,vh)));
-          // Enter immediately when the section reaches the lower edge.
-          const desiredTop = (vh+12)+(center+startOffset-vh-12)*entry;
-          rise = desiredTop-top-center;
-          if (top>vh) rise=12-center;
-        } else {
-          const progress = pinTravel/distance;
-          rise = startOffset+(endOffset-startOffset)*progress;
-        }
-      }
+      const sectionTop = section.getBoundingClientRect().top;
+      const faq = section.previousElementSibling;
+      const remaining = Math.max(1, faq.offsetHeight * .2);
+      const height = stage.clientHeight;
+      const center = (height - panel.offsetHeight) / 2;
+      const header = parseFloat(getComputedStyle(section).getPropertyValue("--landing-header-height")) || 80;
+      const restingTop = Math.min(center, Math.max(header + 16, height * .36 - panel.offsetHeight / 2));
+      const progress = Math.max(0, Math.min(1, 1 - sectionTop / remaining));
+      const eased = progress * progress * (3 - 2 * progress);
+      const viewport = window.innerHeight;
+      const desiredTop = viewport + (restingTop - viewport) * eased;
+      const rise = reduced.matches ? 0 : sectionTop > 0
+        ? (sectionTop > remaining ? viewport - Math.min(sectionTop, Math.max(remaining, viewport)) : desiredTop - sectionTop) - center
+        : restingTop - center;
 
       panel.style.setProperty("--contact-rise",rise+"px");
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const observer = new ResizeObserver(schedule);
     observer.observe(section);
+    observer.observe(section.previousElementSibling);
     observer.observe(stage);
     observer.observe(panel);
     window.addEventListener("scroll",schedule,{passive:true});
@@ -672,7 +662,7 @@ export default function Home() {
       </div>
       </div>
       <FrequentlyAskedQuestions />
-      <section ref={contact} id="contact" className={styles.contactSection} aria-label="Contact">
+      <section ref={contact} id="contact" className={styles.contactSection} style={{"--contact-art":`url("${base}/contact-ribbons.jpg")`}} aria-label="Contact">
         <div className={styles.contactStage}>
         <div className={styles.contactFrame}>
         <div
