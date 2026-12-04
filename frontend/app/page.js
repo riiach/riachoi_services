@@ -181,13 +181,15 @@ function StudioShowreel({ onSmallest }) {
   const runway = useRef(null);
   const video = useRef(null);
   const [playing, setPlaying] = useState(false);
+  const manuallyPaused = useRef(false);
 
   useEffect(() => {
     const el = runway.current, media = video.current;
     if (!el || !media) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const mobile = window.matchMedia("(max-width:767px)");
-    let frame = 0, inView = true, resume = false;
+    let frame = 0, inView = true, disposed = false;
+    let retryTimer = 0, attempts = 0, pending = false;
     const slot = el.querySelector("[data-reel-slot]");
     const viewport = slot?.firstElementChild;
     const heading = el.querySelector("h2");
@@ -252,23 +254,84 @@ function StudioShowreel({ onSmallest }) {
       heading.dataset.reelEntry = entered ? "entered" : "waiting";
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-    const playIfAllowed = () => {
-      if (!motion.matches && inView) media.play().catch(() => {});
+    // Retry autoplay after media readiness and Safari lifecycle changes.
+    // Never override a deliberate pause or reduced-motion preference.
+    const allowed = () => !disposed && !motion.matches && inView &&
+      !document.hidden && !manuallyPaused.current;
+    const clearRetry = () => {
+      clearTimeout(retryTimer);
+      retryTimer = 0;
     };
+    function retry() {
+      if (!allowed() || retryTimer || attempts >= 4) return;
+      retryTimer = window.setTimeout(() => {
+        retryTimer = 0;
+        playIfAllowed();
+      }, 350 * (attempts + 1));
+    }
+    function playIfAllowed() {
+      if (!allowed() || pending || !media.paused) return;
+      media.defaultMuted = true;
+      media.muted = true;
+      media.playsInline = true;
+      pending = true;
+      attempts += 1;
+      Promise.resolve(media.play()).then(() => {
+        pending = false;
+        if (!allowed()) {
+          if (!disposed) media.pause();
+          return;
+        }
+        attempts = 0;
+        if (media.paused) retry();
+      }).catch(() => {
+        pending = false;
+        retry();
+      });
+    }
+    function resumePlayback() {
+      attempts = 0;
+      clearRetry();
+      playIfAllowed();
+    }
+    function suspendPlayback() {
+      clearRetry();
+      media.pause();
+    }
+    function onUnexpectedPause() {
+      if (allowed()) retry();
+    }
+    function onPlaying() {
+      attempts = 0;
+      clearRetry();
+    }
+    function onVisibility() {
+      if (document.hidden) suspendPlayback();
+      else resumePlayback();
+    }
+    media.defaultMuted = true;
     media.muted = true;
-    playIfAllowed();
+    media.playsInline = true;
+    for (const event of ["loadedmetadata", "loadeddata", "canplay"]) {
+      media.addEventListener(event, resumePlayback);
+    }
+    media.addEventListener("pause", onUnexpectedPause);
+    media.addEventListener("playing", onPlaying);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pageshow", resumePlayback);
     const observer = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
-      if (!inView) {
-        resume = !media.paused;
-        if (resume) media.pause();
-      } else if (resume) {
-        resume = false;
-        playIfAllowed();
-      }
+      if (!inView) suspendPlayback();
+      else resumePlayback();
     });
     observer.observe(el);
-    const onMotion = () => { if (motion.matches) media.pause(); schedule(); };
+    const onMotion = () => {
+      if (motion.matches) suspendPlayback();
+      else resumePlayback();
+      schedule();
+    };
+    if (motion.matches) suspendPlayback();
+    else resumePlayback();
     const resizeObserver = new ResizeObserver(schedule);
     resizeObserver.observe(slot);
     resizeObserver.observe(viewport);
@@ -286,6 +349,15 @@ function StudioShowreel({ onSmallest }) {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       motion.removeEventListener("change", onMotion);
+      disposed = true;
+      clearRetry();
+      for (const event of ["loadedmetadata", "loadeddata", "canplay"]) {
+        media.removeEventListener(event, resumePlayback);
+      }
+      media.removeEventListener("pause", onUnexpectedPause);
+      media.removeEventListener("playing", onPlaying);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pageshow", resumePlayback);
       media.pause();
     };
   }, [onSmallest]);
@@ -293,8 +365,13 @@ function StudioShowreel({ onSmallest }) {
   const togglePlay = () => {
     const el = video.current;
     if (!el) return;
-    if (el.paused) el.play().catch(() => {});
-    else el.pause();
+    if (el.paused) {
+      manuallyPaused.current = false;
+      el.play().catch(() => {});
+    } else {
+      manuallyPaused.current = true;
+      el.pause();
+    }
   };
   return (
     <div ref={runway} className={styles.showreelRunway} aria-label="Studio showreel">
@@ -306,6 +383,7 @@ function StudioShowreel({ onSmallest }) {
           <video
             ref={video}
             src={base + "/videos/Render_Web.mp4"}
+            autoPlay
             muted
             playsInline
             loop
