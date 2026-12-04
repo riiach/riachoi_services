@@ -490,11 +490,7 @@ export default function Home() {
       const center = (height - panel.offsetHeight) / 2;
       const header = parseFloat(getComputedStyle(section).getPropertyValue("--landing-header-height")) || 80;
       const mobile = window.matchMedia("(max-width:767px)").matches;
-      // Mobile uses the center of the usable viewport below the fixed header,
-      // not the center of the entire screen. Keep the desktop landing position.
-      const restingTop = mobile
-        ? header + (height - header - panel.offsetHeight) / 2
-        : Math.min(center, Math.max(header + 16, height * .36 - panel.offsetHeight / 2));
+      const restingTop = mobile ? center + header / 2 : center;
       const progress = Math.max(0, Math.min(1, 1 - sectionTop / remaining));
       const eased = progress * progress * (3 - 2 * progress);
       const viewport = window.innerHeight;
