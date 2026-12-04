@@ -694,7 +694,7 @@
     transition:transform 520ms cubic-bezier(.4,0,.2,1), opacity 400ms ease;
   }
   .burstHost .statementHeading[data-mobile-exit="true"] .statementLine > span {
-    transform:translate3d(0,-55%,0) rotateX(-88deg);
+    transform:translate3d(0,-55%,0) rotateX(88deg);
     opacity:0;
   }
   .burstHost .burstTray { height:var(--mobile-tray-height); margin-top:calc(var(--mobile-hero-gap) / 2); }
@@ -1022,7 +1022,7 @@
   }
   .statementHeading[data-reel-entry="waiting"] .statementLine > span {
     opacity:0;
-    transform:translateY(-55%) rotateX(-88deg);
+    transform:translateY(-55%) rotateX(88deg);
   }
 }
 
