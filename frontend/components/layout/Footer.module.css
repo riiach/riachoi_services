@@ -165,8 +165,8 @@
     background-color:#d1dae5;
     background-image:linear-gradient(to bottom,#fff 0%,#fff 86%,#dfe5ed 100%);
   }
-  :global(html[data-footer-edge]),
-  :global(html[data-footer-edge] body) {
+  :global(html[data-footer-edge]):has(.plain),
+  :global(html[data-footer-edge] body):has(.plain) {
     background-color:#ccd6e2;
   }
 }
