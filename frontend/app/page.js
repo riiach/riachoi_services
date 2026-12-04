@@ -77,7 +77,7 @@ function ProcessDiagram({ step }) {
 }
 
 const faqItems = [
-  { question: "What do you need to get started?", answer: "A brief overview of your business, your goals, and any existing brand assets or reference websites is a great starting point. We can work through the remaining requirements together." },
+  { question: "What do you need to get started?", answer: "If you contact me directly, I will send you a simple project brief template by email to make it easy to share your requirements. If you found me through a platform such as Contra or Fiverr, please refer to the booking instructions on that platform." },
   { question: "Will my website work on all devices?", answer: "I design responsive layouts for desktop, tablet, and mobile, and review the website across different screen sizes before delivery." },
   { question: "How long will my project take?", answer: "Development typically takes 2–3 working days per page, with an estimated additional day per complex feature. Discovery, design, testing, and feedback also affect the overall timeline. We will agree on milestones and a realistic schedule before the project begins." },
   { question: "How many rounds of revisions are included?", answer: "Depending on the project scope, I typically include up to three rounds of revisions at each agreed stage, including the final review. Additional revisions or changes beyond the agreed scope may incur extra fees, which will be discussed before work continues." },
