@@ -968,7 +968,7 @@
   -webkit-mask-image:linear-gradient(#000 52%,rgba(0,0,0,.82) 70%,transparent 100%);
 }
 .specialties .caption { padding:0 clamp(17px,2vw,26px) 24px; margin:0; text-align:left; }
-.specialties .caption h3 { color:#171717; font-weight:300; font-size:clamp(18px,1.6vw,24px); line-height:1.18; margin:0 0 9px; }
+.specialties .caption h3 { color:#171717; font-weight:400; font-size:clamp(18px,1.6vw,24px); line-height:1.18; margin:0 0 9px; }
 .specialties .caption p { color:#595959; font-size:15px; line-height:1.48; margin:0; }
 
 @media (prefers-reduced-motion:no-preference) {
