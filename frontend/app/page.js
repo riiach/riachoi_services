@@ -487,18 +487,15 @@ export default function Home() {
       const faq = section.previousElementSibling;
       const remaining = Math.max(1, faq.offsetHeight * .2);
       const height = stage.clientHeight;
-      const center = (height - panel.offsetHeight) / 2;
-      const header = parseFloat(getComputedStyle(section).getPropertyValue("--landing-header-height")) || 80;
-      const mobile = window.matchMedia("(max-width:767px)").matches;
-      const restingTop = mobile ? center + header / 2 : center;
+      const header = window.matchMedia("(max-width:767px)").matches
+        ? parseFloat(getComputedStyle(section).getPropertyValue("--landing-header-height")) || 0
+        : 0;
       const progress = Math.max(0, Math.min(1, 1 - sectionTop / remaining));
       const eased = progress * progress * (3 - 2 * progress);
-      const viewport = window.innerHeight;
-      const desiredTop = viewport + (restingTop - viewport) * eased;
-      const rise = reduced.matches ? 0 : sectionTop > 0
-        ? (sectionTop > remaining ? viewport - Math.min(sectionTop, Math.max(remaining, viewport)) : desiredTop - sectionTop) - center
-        : restingTop - center;
-
+      // The sticky stage supplies the pin. Move only from 75% to 50%
+      // within the usable viewport, leaving the final offset constant.
+      const rise = header / 2 + (height - header) * .25 * (1 - eased);
+      section.dataset.entered = String(reduced.matches || sectionTop <= remaining);
       panel.style.setProperty("--contact-rise",rise+"px");
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
@@ -519,6 +516,7 @@ export default function Home() {
       window.removeEventListener("scroll",schedule);
       window.removeEventListener("resize",schedule);
       reduced.removeEventListener("change",schedule);
+      delete section.dataset.entered;
       panel.style.removeProperty("--contact-rise");
 
     };
