@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Expand, Minimize2, Move, Pencil, StickyNote, Sticker, RectangleHorizontal } from "lucide-react";
 import styles from "./home-glass.module.css";
 import GlassLogo from "./glass-logo";
 import GlassBurst from "./glass-burst";
@@ -362,7 +363,7 @@ function GlassCta({href, children, className=""}) {
 
 // Only the Thoughtful → Process → Specialized boundaries consume a gesture.
 // The earlier hero transition and later FAQ retain their normal scroll behavior.
-const tools = [["pencil", "✎"], ["sticker", "✦"], ["tape", "▰"], ["note", "▤"]];
+const tools = [["pencil", Pencil], ["sticker", Sticker], ["tape", RectangleHorizontal], ["note", StickyNote]];
 const storageKey = "studio-guestbook-v1";
 
 function Guestbook() {
@@ -507,13 +508,15 @@ function Guestbook() {
         </form>}
       </div>
       </div>
+      <div className={styles.guestbookExpandShell}>
       <button type="button" className={styles.guestbookExpand} ref={expanded ? null : expand}
         aria-label={expanded ? "Close expanded guestbook" : "Expand guestbook"}
-        onClick={() => expanded ? dialog.current.close() : setExpanded(true)}>{expanded ? "×" : "⛶"}</button>
+        onClick={() => expanded ? dialog.current.close() : setExpanded(true)}>{expanded ? <Minimize2 size={19} strokeWidth={1.8} /> : <Expand size={19} strokeWidth={1.8} />}</button>
+      </div>
       <div className={styles.guestbookToolbar} role="group" aria-label="Guestbook tools">
-        {expanded && <button type="button" aria-label="Pan canvas" title="Pan canvas" aria-pressed={!tool} onClick={() => { setTool(null); select(null); }}>✥</button>}
-        {tools.map(([value,icon]) => <button key={value} type="button" title={value} aria-label={value}
-          aria-pressed={tool === value} onClick={() => { setTool(tool === value ? null : value); select(null); }}>{icon}</button>)}
+        {expanded && <button type="button" aria-label="Pan canvas" title="Pan canvas" aria-pressed={!tool} onClick={() => { setTool(null); select(null); }}><Move size={19} strokeWidth={1.8} /></button>}
+        {tools.map(([value,Icon]) => <button key={value} type="button" title={value} aria-label={value}
+          aria-pressed={tool === value} onClick={() => { setTool(tool === value ? null : value); select(null); }}><Icon size={19} strokeWidth={1.8} /></button>)}
       </div>
     </div>;
   }

@@ -1057,3 +1057,25 @@
 .guestbookContacts a { display:flex; align-items:center; gap:.5em; color:#292332; text-decoration:none; }
 .guestbookContacts a:hover { text-decoration:underline; }
 .guestbookContacts svg { width:1em; height:1em; }
+
+.guestbookExpandShell,.guestbookToolbar {
+  position:absolute; z-index:3; display:flex; gap:6px; padding:5px;
+  border:1px solid rgba(255,255,255,.85); border-radius:999px;
+  background:rgba(238,239,241,.8); box-shadow:0 3px 15px rgba(0,0,0,.08);
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+}
+.guestbookExpandShell { top:17px; right:18px; }
+.guestbookExpandShell .guestbookExpand,.guestbookToolbar button {
+  position:static; display:grid; place-items:center; appearance:none;
+  width:36px; height:36px; border:0; border-radius:999px;
+  color:#393a3d; background:transparent;
+  transition:transform 200ms cubic-bezier(.2,.8,.2,1),background 200ms;
+}
+.guestbookExpandShell button:is(:hover,:focus-visible),
+.guestbookToolbar button:is(:hover,:focus-visible) {
+  transform:scale(1.18); background:rgba(255,255,255,.85);
+}
+.guestbookToolbar button[aria-pressed=true] { color:#401384; background:#ebe0ff; }
+@media(prefers-reduced-motion:reduce) {
+  .guestbookExpandShell button,.guestbookToolbar button { transition:none; }
+}
