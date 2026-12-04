@@ -82,6 +82,25 @@ async function verify(type, name, viewport, blockCss) {
     await page.goto(new URL(firstLink,page.url()).href,{waitUntil:"domcontentloaded",timeout:45000});
     assert.equal(await page.locator('meta[name="pages-commit"]').getAttribute("content"),commit,"Wrong article version");
     assert.ok(await page.locator("article h1").count()>0,"Article content is missing");
+    const tocLinks = page.getByRole("navigation", {name:"Article headings"}).getByRole("link");
+    if (await tocLinks.count()) {
+      const targets = await tocLinks.evaluateAll(links => links.map(link => {
+        const id = decodeURIComponent(link.hash.slice(1));
+        return { id, exists: !!document.getElementById(id), color: getComputedStyle(link).color };
+      }));
+      for (const target of targets) {
+        assert.ok(target.exists, "Missing article heading: " + target.id);
+        assert.equal(target.color, "rgb(17, 17, 17)");
+      }
+      const last = targets.at(-1);
+      await tocLinks.last().click();
+      await page.waitForFunction(id => decodeURIComponent(location.hash.slice(1)) === id, last.id);
+      await page.waitForFunction(id => {
+        const target = document.getElementById(id);
+        const rect = target.getBoundingClientRect();
+        return rect.top >= 0 && rect.top < innerHeight;
+      }, last.id);
+    }
     console.log(name,"blog index and article verified");
     await context.close();
   } finally { await browser.close(); }

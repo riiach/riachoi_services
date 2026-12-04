@@ -33,6 +33,22 @@ export default function BlogContent({ post, related = [], preview = false }) {
   const banner = imageFor(post);
   const date = dateLabel(post.publishedAt);
 
+  function navigateHeading(event, id) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    event.preventDefault();
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      block: "start",
+      inline: "nearest",
+    });
+    const url = new URL(window.location.href);
+    url.hash = encodeURIComponent(id);
+    window.history.replaceState(window.history.state, "", url.href);
+  }
+
   async function share() {
     const url = new URL(window.location.href);
     url.hash = "";
@@ -78,7 +94,7 @@ export default function BlogContent({ post, related = [], preview = false }) {
         <aside className={styles.articleSidebar}>
           {headings.length > 0 && <nav aria-label="Article headings" className={styles.articleToc}>
             <ul>{headings.map(heading => <li key={heading.id} data-level={heading.level}>
-              <a href={"#" + encodeURIComponent(heading.id)}>{heading.title}</a>
+              <a href={"#" + encodeURIComponent(heading.id)} onClick={event => navigateHeading(event, heading.id)}>{heading.title}</a>
             </li>)}</ul>
           </nav>}
           <section id="subscribe" className={styles.articleSubscribe}>
