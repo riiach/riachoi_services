@@ -59,10 +59,10 @@ function setCardShadow(event) {
 }
 
 const processSteps = [
-  { title: "Clear Communication", description: "I listen to you and take the time to understand your business." },
-  { title: "Content & Layout", description: "I provide content and wireframes for your review before the design phase." },
-  { title: "Design & Refinement", description: "I incorporate your feedback and refine the design together with you." },
-  { title: "Development & Review", description: "I build and review your website with a solid foundation in architecture and security." },
+  { title: "Discovery & Planning", description: "I understand your business and turn your ideas into a clear plan, with organized content, a sitemap, wireframes, and feature specifications." },
+  { title: "Design", description: "I present a visual concept and brand system that reflect your business, then refine the design with your feedback." },
+  { title: "Development", description: "Each page typically takes 2–3 working days to build, with an estimated extra day per complex feature, depending on its scope." },
+  { title: "Testing & Handover", description: "Where relevant, I test security, AI performance, operating costs, and system load under realistic conditions, then deliver a report." },
 ];
 
 const processImages = [
@@ -79,11 +79,11 @@ function ProcessDiagram({ step }) {
 const faqItems = [
   { question: "What do you need to get started?", answer: "A brief overview of your business, your goals, and any existing brand assets or reference websites is a great starting point. We can work through the remaining requirements together." },
   { question: "Will my website work on all devices?", answer: "I design responsive layouts for desktop, tablet, and mobile, and review the website across different screen sizes before delivery." },
-  { question: "How long will my project take?", answer: "The timeline depends on the number of pages, features, and feedback rounds. We will agree on the scope and milestones before development begins." },
-  { question: "Can I request changes to the design?", answer: "Yes. Feedback is part of my design process. We will agree on revision rounds and review the layout and design before moving into development." },
+  { question: "How long will my project take?", answer: "Development typically takes 2–3 working days per page, with an estimated additional day per complex feature. Discovery, design, testing, and feedback also affect the overall timeline. We will agree on milestones and a realistic schedule before the project begins." },
+  { question: "How many rounds of revisions are included?", answer: "Depending on the project scope, I typically include up to three rounds of revisions at each agreed stage, including the final review. Additional revisions or changes beyond the agreed scope may incur extra fees, which will be discussed before work continues." },
   { question: "Will I receive the source code?", answer: "Source code and handover requirements can be included in the project scope. We will also discuss how you can maintain and update the website after launch." },
   { question: "Can you help with hosting and deployment?", answer: "I can help plan the deployment and connect your domain. Hosting, domain registration, and any third-party service fees are discussed separately before the project starts." },
-  { question: "Do you provide support after launch?", answer: "We can agree on a post-launch support period and discuss ongoing maintenance, updates, or additional features based on your needs." },
+  { question: "How does ongoing maintenance work?", answer: "Post-launch maintenance is provided according to our agreement. We will define the support period, covered updates, and any ongoing fees before handover. Additional features or work outside the maintenance agreement can be quoted separately." },
 ];
 
 function FrequentlyAskedQuestions() {
