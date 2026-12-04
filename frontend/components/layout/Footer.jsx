@@ -27,19 +27,15 @@ const Footer = ({ plain = false, art = null } = {}) => {
             {plain ? <><img src={base + "/new_logo_black.png"} alt="" width={42} height={42}/><span>Ria Choi</span></> : <Logo className="text-4xl sm:text-5xl md:text-2xl lg:text-4xl" h={42} w={42} />}
           </Link>
           <p>
-            <span className={cls("font-doto font-bold", styles.studioName)}>
-              RIA CHOI DIGITAL SOLUTION STUDIO
-            </span>
-            <br className={plain ? styles.studioNameBreak : undefined} />
+            {!plain && <><span className="font-doto font-bold">RIA CHOI DIGITAL SOLUTION STUDIO</span><br /></>}
             Provides high-quality web solutions.
             <br />
             Building meaningful experiences.
           </p>
-          {plain && <div aria-label="Social links" className={styles.desktopSocial + " " + styles.social}><Social /></div>}
+          {plain && <div aria-label="Social links" className={styles.social}><Social /></div>}
         </div>
         <nav aria-label="Footer site map" className={cls("w-full min-w-0 text-sm md:w-2/5 md:shrink-0", styles.siteMap)}>
-          {plain && <div aria-label="Social links" className={styles.mobileSocial + " " + styles.social}><Social /></div>}
-          <h2 className={cls("mb-4 text-base font-semibold", styles.siteMapTitle)}>Site map</h2>
+          {!plain && <h2 className="mb-4 text-base font-semibold">Site map</h2>}
           <ul className={cls("grid grid-cols-2 gap-x-6 gap-y-3", styles.siteMapList)}>
             {[
               { href: "/", label: "Home" },
