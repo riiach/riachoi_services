@@ -807,3 +807,19 @@
     aspect-ratio:auto;
   }
 }
+
+@media (max-width:767px) and (prefers-reduced-motion:no-preference) {
+  .specialties .glass {
+    --curve: calc(17% + 28% * var(--edge-distance,0));
+    border-radius:var(--curve);
+    clip-path:inset(0 round var(--curve));
+    transform:scaleY(calc(1 - .18 * var(--edge-distance,0)));
+  }
+  .specialties .glass img {
+    transform:scaleX(calc(1 + .22 * var(--edge-distance,0))) skewY(calc(-4deg * var(--edge-offset,0)));
+    transition:none;
+  }
+  .specialties .item::before {
+    margin-top:calc(100% - 9% * var(--edge-distance,0));
+  }
+}
