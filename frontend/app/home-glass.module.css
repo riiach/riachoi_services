@@ -866,7 +866,12 @@
   align-self:stretch;
   margin-inline:0;
   padding:0;
+  border:0;
+  box-shadow:none;
+  /* Feather only the upper image edge into the preceding white FAQ. */
   background:
+    linear-gradient(to bottom, #fff 0%, rgba(255,255,255,.85) 15%, rgba(255,255,255,.35) 55%, transparent)
+      center top / 100% clamp(32px,6svh,72px) no-repeat,
     linear-gradient(to top, #fff, rgba(255,255,255,.88) 22%, rgba(255,255,255,.45) 52%, transparent)
       center bottom / 100% clamp(112px,23svh,240px) no-repeat,
     white var(--contact-art) center top / cover no-repeat;
