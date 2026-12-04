@@ -533,7 +533,7 @@
 }
 
 /* The glow is outside the clipped glass face and concentrated below it. */
-@media(max-width:767px) { .cards { padding-block:16px 36px; }
+@media(max-width:767px) { .cards { padding-block:16px 36px; } }
 
 /* Minimal gallery-style navigation: above the video, revealed when
    the shrinking film clears the navigation height. */
