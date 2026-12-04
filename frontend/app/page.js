@@ -570,35 +570,36 @@ export default function Home() {
   useEffect(() => {
     const el = track.current;
     if (!el) return;
-    let timer;
+    const mobile = window.matchMedia("(max-width: 767px) and (prefers-reduced-motion: no-preference)");
     let frame = 0;
-    const clear = () => {
-      for (const item of el.children) item.style.removeProperty("--morph");
-      el.parentElement.style.removeProperty("--edge-active");
-    };
-    const scroll = () => {
-      if (!window.matchMedia("(max-width: 767px)").matches) return;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        el.parentElement.style.setProperty("--edge-active", "1");
-        const rect = el.getBoundingClientRect();
-        const center = rect.left + rect.width / 2;
-        for (const item of el.children) {
-          const box = item.getBoundingClientRect();
-          const distance = Math.abs(box.left + box.width / 2 - center) / (box.width + 24);
-          const morph = Math.sin(Math.PI * Math.min(1, distance));
-          item.style.setProperty("--morph", morph.toFixed(3));
-        }
+    const update = () => {
+      frame = 0;
+      const bounds = el.getBoundingClientRect();
+      const center = bounds.left + bounds.width / 2;
+      const items = Array.from(el.children);
+      const offsets = items.map(item => {
+        const box = item.getBoundingClientRect();
+        return Math.max(-1, Math.min(1, (box.left + box.width / 2 - center) / Math.max(1, box.width)));
       });
-      clearTimeout(timer);
-      timer = setTimeout(clear, 140);
+      items.forEach((item, index) => {
+        const offset = offsets[index];
+        item.style.setProperty("--edge-distance", Math.abs(offset).toFixed(4));
+        item.style.setProperty("--edge-offset", offset.toFixed(4));
+      });
     };
-    el.addEventListener("scroll", scroll, {passive:true});
+    const schedule = () => {
+      if (mobile.matches && !frame) frame = requestAnimationFrame(update);
+    };
+    const observer = new ResizeObserver(schedule);
+    observer.observe(el);
+    mobile.addEventListener("change", schedule);
+    el.addEventListener("scroll", schedule, { passive:true });
+    schedule();
     return () => {
-      el.removeEventListener("scroll", scroll);
-      clearTimeout(timer);
+      observer.disconnect();
+      mobile.removeEventListener("change", schedule);
+      el.removeEventListener("scroll", schedule);
       cancelAnimationFrame(frame);
-      clear();
     };
   }, []);
   return (
