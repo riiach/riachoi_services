@@ -251,7 +251,7 @@
 .introText :global(.animated-button[data-touch-pressed="true"] .animated-replacement) { transform:translateY(0); }
 .introText :global(.animated-button:focus-visible) { outline:2px solid #777; outline-offset:5px; }
 @media(max-width:767px){ .introText p { margin:16px auto 24px; } .introText :global(.animated-button) { padding-inline:16px; } }
-@media(prefers-reduced-motion:no-preference){ :global(html) { scroll-behavior:smooth; } }
+@media(prefers-reduced-motion:no-preference){ :global(html):has(.canvas) { scroll-behavior:smooth; } }
 @media(prefers-reduced-motion:reduce){ .introText :global(.animated-button), .introText :global(.animated-label), .introText :global(.animated-replacement) { transition:none; } }
 
 /* Keep the specialties heading and three-card group centered together. */
