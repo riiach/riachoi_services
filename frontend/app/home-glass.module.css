@@ -757,7 +757,7 @@
    The hourglass profile follows the reference; horizontal feathering
    keeps both screen edges completely white. */
 .workSlide > .hero {
-  --service-glow:radial-gradient(ellipse 75% 50% at 50% 50%,rgba(151,171,193,.22),rgba(214,223,233,.16) 56%,transparent 100%);
+  --service-glow:radial-gradient(ellipse 75% 50% at 50% 42%,rgba(151,171,193,.22),rgba(214,223,233,.16) 56%,transparent 100%);
   background:#fff;
   isolation:isolate;
 }
@@ -772,8 +772,8 @@
   mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.32) 12%,#000 35%,#000 65%,rgba(0,0,0,.32) 88%,transparent 100%);
   /* Two opposing soft elliptical cutouts form the curved waist. */
   background:
-    radial-gradient(ellipse 68% 57% at 48% -8%,#fff 0%,#fff 82%,rgba(255,255,255,.75) 90%,transparent 100%),
-    radial-gradient(ellipse 76% 56% at 47% 113%,#fff 0%,#fff 82%,rgba(255,255,255,.75) 90%,transparent 100%),
+    radial-gradient(ellipse 68% 57% at 48% -16%,#fff 0%,#fff 82%,rgba(255,255,255,.75) 90%,transparent 100%),
+    radial-gradient(ellipse 76% 56% at 47% 105%,#fff 0%,#fff 82%,rgba(255,255,255,.75) 90%,transparent 100%),
     var(--service-glow);
 }
 .processSlide > .processSection { display:flex; align-items:center; }
