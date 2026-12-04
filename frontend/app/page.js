@@ -489,7 +489,12 @@ export default function Home() {
       const height = stage.clientHeight;
       const center = (height - panel.offsetHeight) / 2;
       const header = parseFloat(getComputedStyle(section).getPropertyValue("--landing-header-height")) || 80;
-      const restingTop = Math.min(center, Math.max(header + 16, height * .36 - panel.offsetHeight / 2));
+      const mobile = window.matchMedia("(max-width:767px)").matches;
+      // Mobile uses the center of the usable viewport below the fixed header,
+      // not the center of the entire screen. Keep the desktop landing position.
+      const restingTop = mobile
+        ? header + (height - header - panel.offsetHeight) / 2
+        : Math.min(center, Math.max(header + 16, height * .36 - panel.offsetHeight / 2));
       const progress = Math.max(0, Math.min(1, 1 - sectionTop / remaining));
       const eased = progress * progress * (3 - 2 * progress);
       const viewport = window.innerHeight;
@@ -506,6 +511,8 @@ export default function Home() {
     observer.observe(section.previousElementSibling);
     observer.observe(stage);
     observer.observe(panel);
+    const landingHeader = document.querySelector("header[data-covered]");
+    if (landingHeader) observer.observe(landingHeader);
     window.addEventListener("scroll",schedule,{passive:true});
     window.addEventListener("resize",schedule);
     reduced.addEventListener("change",schedule);
