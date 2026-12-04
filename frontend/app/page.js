@@ -580,9 +580,18 @@ export default function Home() {
       const viewport = el.getBoundingClientRect();
       const center = viewport.left + viewport.width / 2;
 
-      for (const item of el.children) {
+      const edges = el.parentElement.querySelectorAll("[data-side]");
+      const geometry = Array.from(edges, edge => ({edge, rect:edge.getBoundingClientRect()}));
+      for (const [index,item] of Array.from(el.children).entries()) {
         const box = item.getBoundingClientRect();
         const distance = Math.abs(box.left + box.width / 2 - center) / (box.width + 24);
+        const art = item.firstElementChild.getBoundingClientRect();
+        for (const {edge,rect} of geometry) {
+          const copy = edge.querySelectorAll("use")[index];
+          const visible = art.right > rect.left - 24 && art.left < rect.right + 24;
+          copy.style.display = visible ? "" : "none";
+          if (visible) copy.setAttribute("transform", `translate(${art.left-rect.left} ${art.top-rect.top}) scale(${art.width/100})`);
+        }
         const morph = scrolling ? Math.sin(Math.PI * Math.min(1, distance)) : 0;
         item.style.setProperty("--morph", morph.toFixed(3));
       }
@@ -590,12 +599,12 @@ export default function Home() {
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const scroll = () => {
       scrolling = true;
-      el.parentElement.dataset.swiping = "true";
+
       schedule();
       clearTimeout(timer);
       timer = setTimeout(() => {
         scrolling = false;
-        delete el.parentElement.dataset.swiping;
+
         schedule();
       }, 140);
     };
@@ -669,22 +678,41 @@ export default function Home() {
         <GlassCta href={base ? "https://riachoi-services.vercel.app/portfolio" : "/portfolio"}>See My Work</GlassCta>
       </div>
       <svg width="0" height="0" aria-hidden="true" style={{position:"absolute"}}>
-        <filter id="specialty-water-edge" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
-          <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22256%22%20height%3D%22256%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22v%22%20x2%3D%220%22%20y2%3D%221%22%20gradientUnits%3D%22objectBoundingBox%22%3E%3Cstop%20stop-color%3D%22%2380ff80%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23800080%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22h%22%3E%3Cstop%20stop-color%3D%22%23808080%22%20stop-opacity%3D%22.15%22%2F%3E%3Cstop%20offset%3D%22.025%22%20stop-color%3D%22%23808080%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%22.055%22%20stop-color%3D%22%23808080%22%2F%3E%3Cstop%20offset%3D%22.945%22%20stop-color%3D%22%23808080%22%2F%3E%3Cstop%20offset%3D%22.975%22%20stop-color%3D%22%23808080%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23808080%22%20stop-opacity%3D%22.15%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20fill%3D%22url(%23v)%22%2F%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20fill%3D%22url(%23h)%22%2F%3E%3C%2Fsvg%3E" width="100%" height="100%" preserveAspectRatio="none" result="edgeMap" />
-          <feDisplacementMap in="SourceGraphic" in2="edgeMap" scale="46" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
+        <defs>
+          <filter id="specialty-goo" x="-30%" y="-10%" width="160%" height="120%" colorInterpolationFilters="sRGB">
+            <feGaussianBlur stdDeviation="3" />
+            <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" result="goo" />
+            <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+          </filter>
+          <clipPath id="specialty-round"><rect width="100" height="100" rx="17" /></clipPath>
+        </defs>
       </svg>
-      <div className={styles.viewport} style={{"--swipe-filter":'url("#specialty-water-edge")'}}>
+      <div className={styles.viewport}>
       <div ref={track} className={styles.cards} role="region" aria-label="Services" tabIndex={0}>
-        {cards.map(({file,label,shadow}) => (
+        {cards.map(({file,label,shadow}, index) => (
           <figure className={styles.item} key={file} style={{"--card-shadow-rgb":shadow}}>
             <div className={styles.glass}>
-              <img src={base + "/cards/" + file} alt={label + " animation"} draggable={false} onLoad={setCardShadow} />
+              <svg viewBox="0 0 100 100" role="img" aria-label={label + " animation"} className={styles.cardArtwork}>
+                <g id={"specialty-art-" + index} clipPath="url(#specialty-round)">
+                  <image href={base + "/cards/" + file} width="100" height="100" onLoad={setCardShadow} />
+                </g>
+              </svg>
             </div>
             <figcaption className={styles.caption}>{label}</figcaption>
           </figure>
         ))}
       </div>
+      {["left","right"].map(side => (
+        <div key={side} className={styles.liquidEdge} data-side={side} aria-hidden="true">
+          <svg width="100%" height="100%" focusable="false">
+            <g filter="url(#specialty-goo)">
+              {cards.map((card,index) => (
+                <use key={card.file} href={"#specialty-art-" + index} />
+              ))}
+            </g>
+          </svg>
+        </div>
+      ))}
       </div>
       </div>
       </section>
