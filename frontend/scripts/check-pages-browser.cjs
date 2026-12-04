@@ -58,7 +58,7 @@ async function verify(type, name, viewport, blockCss) {
     assert.ok(contact.image.includes("/contact-ribbons.jpg") && contact.image.includes("linear-gradient") && contact.size.split(",").at(-1).trim()==="cover" && contact.positionY.split(",").at(-1).trim()==="0%", JSON.stringify(contact));
     assert.ok(contact.pileMask.includes("linear-gradient"), JSON.stringify(contact));
     if (viewport.width>=768) {
-      assert.ok(contact.footerMargin<0 && contact.footerGap<=0, JSON.stringify(contact));
+      assert.ok(contact.footerMargin<0 && contact.footerGap<=144 && contact.footerGap>=-100, JSON.stringify(contact));
     }
     assert.ok(contact.sectionHeight >= contact.stageHeight * 1.49, JSON.stringify(contact));
     console.log("Full-width contact background",JSON.stringify(contact));

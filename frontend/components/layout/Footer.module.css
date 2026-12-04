@@ -43,11 +43,11 @@
 .plain .social svg { fill:#111; color:#111; }
 
 
-/* Restore the original desktop overlap and feathered U gradient from
-   86a77f1; extend the same transition to tablet-sized viewports. */
+/* Preserve the original feathered U gradient from 86a77f1, but use
+   a smaller overlap to reveal white breathing room above the footer. */
 @media(min-width:768px) {
   .plain {
-    --footer-overlap:clamp(220px,18vw,310px);
+    --footer-overlap:clamp(64px,8svh,96px);
     margin-top:calc(-1 * var(--footer-overlap));
     background:transparent;
   }
@@ -145,7 +145,7 @@
 }
 @media(min-width:768px) {
   .plain {
-    padding-top:calc(var(--footer-overlap) + clamp(32px,4vw,64px));
+    padding-top:clamp(200px,18vw,310px);
   }
 }
 @media(max-width:767px) {
