@@ -753,16 +753,28 @@
   position:relative; box-sizing:border-box; min-height:100dvh; background:#fff;
   box-shadow:0 -8px 24px -16px rgba(0,0,0,.06),0 -24px 60px -34px rgba(0,0,0,.12);
 }
-/* A very light cool-gray vignette, using the original footer palette.
-   The large elliptical opening leaves the heading and cards on a white canvas. */
+/* A curved ribbon of reflected light behind the service cards.
+   The hourglass profile follows the reference; horizontal feathering
+   keeps both screen edges completely white. */
 .workSlide > .hero {
+  --service-glow:radial-gradient(ellipse 75% 50% at 50% 50%,rgba(151,171,193,.22),rgba(214,223,233,.16) 56%,transparent 100%);
+  background:#fff;
+  isolation:isolate;
+}
+.workSlide > .hero::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:var(--service-glow);
+  -webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.32) 12%,#000 35%,#000 65%,rgba(0,0,0,.32) 88%,transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.32) 12%,#000 35%,#000 65%,rgba(0,0,0,.32) 88%,transparent 100%);
+  /* Two opposing soft elliptical cutouts form the curved waist. */
   background:
-    radial-gradient(ellipse farthest-corner at 50% 50%,
-      transparent 0%, transparent 60%,
-      rgba(214,223,233,.07) 76%,
-      rgba(151,171,193,.09) 90%,
-      rgba(118,138,163,.13) 100%),
-    #fff;
+    radial-gradient(ellipse 68% 57% at 48% -8%,#fff 0%,#fff 82%,rgba(255,255,255,.75) 90%,transparent 100%),
+    radial-gradient(ellipse 76% 56% at 47% 113%,#fff 0%,#fff 82%,rgba(255,255,255,.75) 90%,transparent 100%),
+    var(--service-glow);
 }
 .processSlide > .processSection { display:flex; align-items:center; }
 @media(prefers-reduced-motion:no-preference) {
