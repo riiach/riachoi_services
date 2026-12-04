@@ -425,10 +425,12 @@
   inset:0;
   z-index:0;
   pointer-events:none;
+  --dot-edge-fade:linear-gradient(to right,#fff 0%,rgba(255,255,255,.86) 2%,rgba(255,255,255,.42) 6%,rgba(255,255,255,.08) 11%,transparent 16%,transparent 84%,rgba(255,255,255,.08) 89%,rgba(255,255,255,.42) 94%,rgba(255,255,255,.86) 98%,#fff 100%);
   background-image:
+    var(--dot-edge-fade),
     linear-gradient(135deg,#fff 0%,#fff 24%,rgba(255,255,255,.85) 36%,rgba(255,255,255,.45) 52%,rgba(255,255,255,.08) 76%,rgba(255,255,255,0) 90%),
     radial-gradient(circle at center,#a9a9a9 .8px,transparent 1.1px);
-  background-size:100% 100%,11px 11px;
+  background-size:100% 100%,100% 100%,11px 11px;
   -webkit-mask-image:radial-gradient(ellipse 100% 115% at 100% 100%,#000 0%,#000 22%,rgba(0,0,0,.85) 42%,rgba(0,0,0,.42) 68%,transparent 100%);
   mask-image:radial-gradient(ellipse 100% 115% at 100% 100%,#000 0%,#000 22%,rgba(0,0,0,.85) 42%,rgba(0,0,0,.42) 68%,transparent 100%);
 }
@@ -439,6 +441,7 @@
 @media(max-width:767px) {
   .introSurface::before {
     background-image:
+      var(--dot-edge-fade),
       linear-gradient(150deg,#fff 0%,#fff 40%,rgba(255,255,255,.85) 52%,rgba(255,255,255,.4) 67%,rgba(255,255,255,0) 94%),
       radial-gradient(circle at center,#a9a9a9 .8px,transparent 1.1px);
     -webkit-mask-image:radial-gradient(ellipse 100% 72% at 100% 100%,#000 0%,#000 20%,rgba(0,0,0,.75) 42%,rgba(0,0,0,.28) 74%,transparent 100%);
