@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "./home-glass.module.css";
 import GlassLogo from "./glass-logo";
 import GlassBurst, { FooterGlassPile } from "./glass-burst";
@@ -245,10 +245,10 @@ function StudioShowreel({ onSmallest }) {
       }
 
 
-      if (heading.dataset.reelEntry !== "entered") {
-        heading.dataset.reelEntry = heading.getBoundingClientRect().top < window.innerHeight * .8
-          ? "entered" : "waiting";
-      }
+      const headingTop = heading.getBoundingClientRect().top;
+      const wasEntered = heading.dataset.reelEntry === "entered";
+      const entered = headingTop < window.innerHeight * (wasEntered ? .94 : .8);
+      heading.dataset.reelEntry = entered ? "entered" : "waiting";
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const playIfAllowed = () => {
@@ -434,15 +434,13 @@ function LandingHeader() {
 // Only the Thoughtful → Process → Specialized boundaries consume a gesture.
 // The earlier hero transition and later FAQ retain their normal scroll behavior.
 export default function Home() {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const previous = history.scrollRestoration;
     history.scrollRestoration = "manual";
     const reset = () => window.scrollTo({top:0, behavior:"instant"});
     reset();
-    const frame = requestAnimationFrame(reset);
     window.addEventListener("pageshow", reset);
     return () => {
-      cancelAnimationFrame(frame);
       window.removeEventListener("pageshow", reset);
       history.scrollRestoration = previous;
     };

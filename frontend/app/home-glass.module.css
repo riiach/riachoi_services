@@ -960,6 +960,7 @@
   }
 }
 @media (min-width:768px) and (prefers-reduced-motion:no-preference) {
+  .statementHeading[data-reel-entry] .statementLine { perspective:480px; }
   .statementHeading[data-reel-entry="waiting"] .statementLine > span { opacity:0; }
   .statementHeading[data-reel-entry="entered"] .statementLine > span {
     animation:statementArrival 680ms cubic-bezier(.2,.76,.24,1) both;
@@ -967,7 +968,7 @@
   .statementHeading .statementLine:nth-child(2) > span { animation-delay:70ms; }
   .statementHeading .statementLine:nth-child(3) > span { animation-delay:140ms; }
   @keyframes statementArrival {
-    from { opacity:0; transform:translateY(85%); }
+    from { opacity:0; transform:translateY(55%) rotateX(-82deg); }
     to { opacity:1; transform:none; }
   }
 }
