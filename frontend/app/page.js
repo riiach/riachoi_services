@@ -7,9 +7,9 @@ import Footer from "../components/layout/Footer";
 
 const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
 const cards = [
-  { file: "ai.gif", label: "AI Implementation", shadow: "139, 102, 222" },
-  { file: "rocket.gif", label: "Startups", shadow: "235, 139, 76" },
-  { file: "cart-5000341.gif", label: "E-Commerce", shadow: "76, 175, 165" },
+  { file: "ai.gif", label: "AI Implementation", description: "I build AI chatbots for your customers and design AI workflows for your team.", shadow: "139, 102, 222" },
+  { file: "rocket.gif", label: "Startups", description: "I design clean landing pages that show who you are and what makes your brand different.", shadow: "235, 139, 76" },
+  { file: "cart-5000341.gif", label: "E-Commerce", description: "I integrate Shopify and build custom online stores. I study how customers shop to design a secure checkout that helps more of them complete their purchase.", shadow: "76, 175, 165" },
 ];
 
 // GIFs can begin on a black frame. Accumulate chromatic pixels from
@@ -445,18 +445,26 @@ export default function Home() {
   const introReveal = useRef(null);
   const processGrid = useRef(null);
   const processSlide = useRef(null);
-  const openingSlide = useRef(null);
+  const workSlide = useRef(null);
   useEffect(() => {
-    const slides = [openingSlide.current, processSlide.current];
-    const measure = () => {
-      for (const slide of slides) {
-        slide.style.setProperty("--slide-height", slide.offsetHeight + "px");
+    if (!("IntersectionObserver" in window)) return;
+    const sections = [introReveal.current, processSlide.current, workSlide.current];
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.dataset.slide = "entered";
+        observer.unobserve(entry.target);
       }
+    }, {rootMargin:"0px 0px -6% 0px"});
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top < window.innerHeight * .94) continue;
+      section.dataset.slide = "waiting";
+      observer.observe(section);
+    }
+    return () => {
+      observer.disconnect();
+      sections.forEach(section => delete section.dataset.slide);
     };
-    measure();
-    const observer = new ResizeObserver(measure);
-    slides.forEach(slide => observer.observe(slide));
-    return () => observer.disconnect();
   }, []);
   useEffect(() => {
     const grid = processGrid.current;
@@ -607,7 +615,7 @@ export default function Home() {
     <main id="home" className={styles.canvas} aria-label="Ria Choi Digital Solution Studio">
       <LandingHeader />
       <div className={styles.slideGroup}>
-      <section ref={openingSlide} className={styles.introSection} aria-label="Studio introduction">
+      <section className={styles.introSection} aria-label="Studio introduction">
         <div ref={burstHost} className={styles.burstHost} data-mobile-hero>
           <GlassBurst host={burstHost} layer={burstLayer} tray={burstTray} barrier={introReveal} glowTarget={contact} launch={launchBurst} base={base} />
           <StudioShowreel onSmallest={launchBurst} />
@@ -652,7 +660,7 @@ export default function Home() {
         </div>
       </section>
       </div>
-      <div className={styles.workSlide}>
+      <div ref={workSlide} className={styles.workSlide}>
       <section className={styles.hero} id="work" aria-labelledby="specialties-heading">
       <div className={styles.specialties}>
       <div className={styles.specialtiesHeader}>
@@ -661,12 +669,15 @@ export default function Home() {
       </div>
       <div className={styles.viewport}>
       <div ref={track} className={styles.cards} role="region" aria-label="Services" tabIndex={0}>
-        {cards.map(({file,label,shadow}) => (
+        {cards.map(({file,label,shadow,description}) => (
           <figure className={styles.item} key={file} style={{"--card-shadow-rgb":shadow}}>
             <div className={styles.glass}>
               <img src={base + "/cards/" + file} alt={label + " animation"} draggable={false} onLoad={setCardShadow} />
             </div>
-            <figcaption className={styles.caption}>{label}</figcaption>
+            <figcaption className={styles.caption}>
+              <h3>{label}</h3>
+              <p>{description}</p>
+            </figcaption>
           </figure>
         ))}
       </div>
