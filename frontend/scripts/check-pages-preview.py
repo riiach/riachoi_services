@@ -33,7 +33,7 @@ class Assets(HTMLParser):
             return
         if not path.startswith(BASE + "_next/static/"):
             raise ValueError(f"Incorrect Pages asset base path: {path}")
-        self.paths.add(path[len(BASE):])
+        self.paths.add(urllib.parse.unquote(path[len(BASE):]))
         if tag == "link" and "stylesheet" in attrs.get("rel", "").split() and path.endswith(".css"):
             self.stylesheets.append((self.get_starttag_text(), path))
 
@@ -82,7 +82,7 @@ def prepare_html(root, index, commit, assets):
     if not page.stylesheets:
         raise ValueError("No stylesheet links found in initial HTML")
     for raw, path in page.stylesheets:
-        css = (root / path[len(BASE):]).read_text(encoding="utf-8")
+        css = (root / urllib.parse.unquote(path[len(BASE):])).read_text(encoding="utf-8")
 
         def absolute_url(match):
             value = match.group(2).strip()
