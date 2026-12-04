@@ -822,3 +822,29 @@
     padding-right:max(18px,env(safe-area-inset-right,0px));
   }
 }
+
+
+/* Minimal text links for Process and Specialties only. Reuse the existing
+   diagonal arrow animation without the frosted-glass button surface. */
+.glassCta.underlineCta {
+  min-height:0;
+  padding:0 0 5px;
+  gap:12px;
+  border:0;
+  border-bottom:1px solid currentColor;
+  border-radius:0;
+  background:transparent;
+  color:#111;
+  box-shadow:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  overflow:visible;
+}
+.glassCta.underlineCta::before,
+.glassCta.underlineCta::after,
+.glassCta.underlineCta .glassCtaLight { display:none; }
+.glassCta.underlineCta .glassCtaLabel,
+.glassCta.underlineCta:is(:active,[data-pressed="true"]) .glassCtaLabel {
+  color:inherit;
+  text-shadow:none;
+}
