@@ -55,10 +55,17 @@ export default async function BlogPostPage({ params }) {
 
   if (!post) notFound();
 
+  const posts = (await getPosts()).filter(isBlogPost).filter(item => item.slug !== post.slug);
+  const bySlug = new Map(posts.map(item => [item.slug, item]));
+  const selected = (post.relatedContents || []).filter(item => bySlug.has(item?.slug)).map(item => bySlug.get(item.slug));
+  const roots = new Set((post.categories || []).filter(Boolean).map(item => item.parent?._id || item._id));
+  const matching = posts.filter(item => item.categories?.some(category => roots.has(category?.parent?._id || category?._id)));
+  const related = [...new Map([...selected, ...matching, ...posts].map(item => [item.slug, item])).values()].slice(0, 3);
+
   return (
     <section className={styles.article}>
       <Link href="/blog" className={styles.back}>← Blog</Link>
-      <BlogContent post={post} showExtras={!process.env.NEXT_PUBLIC_PAGES_BASE_PATH} />
+      <BlogContent post={post} related={related} preview={Boolean(process.env.NEXT_PUBLIC_PAGES_BASE_PATH)} />
     </section>
   );
 }

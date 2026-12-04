@@ -1,65 +1,112 @@
-"use client"
+"use client";
 
-import React from "react";
-import ArticleNavigation from "../../components/ArticleNavigation";
-import Tag from "../../components/ui/Tag"
-import ShareWide from "../../components/card/ShareWide"
-import RelatedContent from "../../components/card/RelatedContent";
-import ContentBanner from "../../components/card/ContentBanner";
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight, Link2 } from "lucide-react";
 import PortableContent from "../../components/PortableContent";
+import SubscribeOverlay from "../../components/layout/SubscribeOverlay";
+import { getArticleHeadings } from "../../lib/util/article-headings";
+import { urlFor } from "../../sanity/image";
+import styles from "../../app/blog/blog.module.css";
 
-const BlogContent = ({ post, showExtras = true }) => {
-  const tags =
-    post?.keyword
-      ?.split(",")
-      .map((tag) => tag.trim())
-      .filter(Boolean) || [];
+const formatter = new Intl.DateTimeFormat("en-US", {
+  month: "long", day: "numeric", year: "numeric", timeZone: "UTC",
+});
 
-    function formatDate(dateString) {
-        const date = new Date(dateString);
+function dateLabel(value) {
+  const date = new Date(value);
+  return value && !Number.isNaN(date.valueOf()) ? formatter.format(date) : "";
+}
 
-        const day = date.getDate();
+function imageFor(post) {
+  return post.featuredImageUrl || (post.featuredImage?.asset ? urlFor(post.featuredImage).width(1600).height(900).url() : null);
+}
 
-        const getOrdinal = (n) => {
-            if (n > 3 && n < 21) return "th";
+function categoriesFor(post) {
+  return [...new Set((post.categories || []).filter(Boolean).map(item => item.parent?.title || item.title).filter(Boolean))];
+}
 
-            switch (n % 10) {
-                case 1:
-                    return "st";
-                case 2:
-                    return "nd";
-                case 3:
-                    return "rd";
-                default:
-                    return "th";
-            }
-        };
+export default function BlogContent({ post, related = [], preview = false }) {
+  const [shareStatus, setShareStatus] = useState("");
+  const tags = (post.keyword || "").split(",").map(tag => tag.trim()).filter(Boolean);
+  const headings = getArticleHeadings(post.content);
+  const banner = imageFor(post);
+  const date = dateLabel(post.publishedAt);
 
-        const month = date.toLocaleString("en-US", {
-            month: "long",
-        });
-
-        const year = date.getFullYear();
-
-        return `${month} ${day}${getOrdinal(day)}, ${year}`;
+  async function share() {
+    const url = new URL(window.location.href);
+    url.hash = "";
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: post.title, url: url.href });
+        setShareStatus("");
+      } else {
+        await navigator.clipboard.writeText(url.href);
+        setShareStatus("Link copied");
+      }
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+      try {
+        await navigator.clipboard.writeText(url.href);
+        setShareStatus("Link copied");
+      } catch {
+        setShareStatus("Copy the URL from your browser.");
+      }
     }
+  }
 
   return (
-    <article className="flex h-auto w-full min-w-0 flex-col gap-4 [overflow-wrap:anywhere]">
-      <header className="order-2 mb-3 flex min-w-0 flex-col items-start gap-4 md:order-1">
-        <h1 className="text-foreground text-3xl leading-tight font-bold md:text-4xl xl:text-5xl">{post.title}</h1>
-        {post.summary && <p className="text-lg leading-relaxed text-foreground/65">{post.summary}</p>}
-        <div className="flex w-full flex-wrap gap-2">{tags.map((tag, index) => <Tag key={index} tag={tag} />)}</div>
-        <p className="text-sm text-foreground/65">{post?.author?.name} • {formatDate(post?.publishedAt)}</p>
+    <article className={styles.editorialArticle}>
+      <header className={styles.editorialHeader}>
+        <div className={styles.articleMeta}>
+          {date && <time dateTime={post.publishedAt}>{date}</time>}
+          {categoriesFor(post).map(category => <span key={category}>{category}</span>)}
+        </div>
+        <h1>{post.title}</h1>
+        {post.summary && <p className={styles.articleSummary}>{post.summary}</p>}
+        {post.author?.name && <p className={styles.articleAuthor}>{post.author.name}</p>}
+        {tags.length > 0 && <div className={styles.articleTags} aria-label="Tags">
+          {tags.map((tag, index) => <span key={index}>{tag}</span>)}
+        </div>}
       </header>
-      <div className="order-1 md:order-2"><ContentBanner post={post} /></div>
-      <div className="blog-content order-3 min-w-0 w-full">
-        <PortableContent value={post.content} />
+      {banner && <div className={styles.articleBanner}><img src={banner} alt={post.title} /></div>}
+      <div className={styles.articleActions}>
+        <span role="status">{shareStatus}</span>
+        <button type="button" onClick={share} aria-label="Share article" title="Share article"><Link2 size={20} aria-hidden="true" /></button>
       </div>
-      {showExtras && <ArticleNavigation value={post.content} />}
-      {showExtras && <div className="order-4"><ShareWide title={post.title} slug={post.slug} /></div>}
-      {showExtras && <div className="order-5 min-w-0"><RelatedContent post={post} /></div>}
+      <div className={styles.editorialBody}>
+        <aside className={styles.articleSidebar}>
+          {headings.length > 0 && <nav aria-label="Article headings" className={styles.articleToc}>
+            <ul>{headings.map(heading => <li key={heading.id} data-level={heading.level}>
+              <a href={"#" + encodeURIComponent(heading.id)}>{heading.title}</a>
+            </li>)}</ul>
+          </nav>}
+          <section id="subscribe" className={styles.articleSubscribe}>
+            <h2>Subscribe</h2>
+            <p>Stay connected with the latest posts, projects, tutorials, and tech updates.</p>
+            {preview ? <a className={styles.articleSubscribeLink} href={"https://riachoi-services.vercel.app/blog/" + encodeURIComponent(post.slug) + "#subscribe"}>Subscribe <ArrowUpRight size={16} aria-hidden="true" /></a>
+              : <SubscribeOverlay><button className={styles.articleSubscribeLink} type="button">Subscribe <ArrowUpRight size={16} aria-hidden="true" /></button></SubscribeOverlay>}
+          </section>
+        </aside>
+        <div className={styles.articleProse + " blog-content"}>
+          <PortableContent value={post.content} />
+        </div>
+      </div>
+      {related.length > 0 && <section className={styles.relatedSection} aria-label="Related posts">
+        <div className={styles.relatedHeader}><h2>Related Posts</h2><Link href="/blog">View all</Link></div>
+        <div className={styles.relatedGrid}>
+          {related.map(item => {
+            const image = imageFor(item);
+            const date = dateLabel(item.publishedAt);
+            return <Link key={item.slug} href={"/blog/" + encodeURIComponent(item.slug)} className={styles.relatedCard}>
+              <div className={styles.relatedThumbnail}>{image && <img src={image} alt="" loading="lazy" decoding="async" />}</div>
+              <h3>{item.title}</h3>
+              <div className={styles.relatedMeta}>{categoriesFor(item).length > 0 && <span>{categoriesFor(item).join(" · ")}</span>}
+                {date && <time dateTime={item.publishedAt}>{date}</time>}</div>
+            </Link>;
+          })}
+        </div>
+      </section>}
     </article>
   );
-};
-export default BlogContent;
+}
