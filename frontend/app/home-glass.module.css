@@ -393,13 +393,13 @@
 .burstHost[data-block-grab] { cursor:grabbing; user-select:none; }
 /* Pin only the contact section for the upward reveal. Stable section/stage
    heights prevent scroll-linked layout feedback; no extra hold after reveal. */
-.contactSection { --contact-reveal-distance:clamp(520px,90svh,1000px); position:relative; box-sizing:border-box; min-height:calc(100svh + var(--contact-reveal-distance)); padding:0; margin-bottom:clamp(80px,12svh,144px); overflow-anchor:none; }
+.contactSection { --contact-reveal-distance:50svh; position:relative; box-sizing:border-box; min-height:calc(100svh + var(--contact-reveal-distance)); padding:0; margin-bottom:clamp(80px,12svh,144px); overflow-anchor:none; }
 .contactStage { box-sizing:border-box; position:relative; height:100svh; padding:0 clamp(24px,8vw,144px); display:grid; align-items:center; overflow:clip;  }
 .contactFrame { position:relative; isolation:isolate; width:66.6667%; max-width:720px; min-width:0; margin:auto; border-radius:32px; transform:translate3d(0,var(--contact-rise,0px),0); }
 .contactFrame:has(:focus-visible) { transform:none; }
 .contactFrame .contactPanel { box-sizing:border-box; width:100%; margin:0; max-width:none; z-index:1; }
 @media(max-width:767px) {
-  .contactSection { --contact-reveal-distance:clamp(400px,80svh,780px); margin-bottom:clamp(48px,8svh,80px); }
+  .contactSection { margin-bottom:clamp(48px,8svh,80px); }
   .contactStage { padding:0 20px; }
   .contactFrame { width:100%; border-radius:28px; }
 }
