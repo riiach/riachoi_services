@@ -28,7 +28,8 @@
   overflow-x:auto;
   scrollbar-width:none;
   min-width:0;
-  flex:1;
+  flex:none;
+  width:100%;
   margin:0;
   padding:4px 0 8px;
 }
@@ -134,16 +135,17 @@
 }
 @media(prefers-reduced-motion:reduce) { .row { transition:none; } }
 
-/* Category tabs and compact, right-aligned editorial filter controls. */
+/* Full-width category row followed by right-aligned filter and sort controls. */
 .toolbar {
   display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:24px;
+  flex-direction:column;
+  align-items:stretch;
+  gap:8px;
   margin-bottom:clamp(30px,4vw,56px);
 }
 .controls {
   position:relative;
+  align-self:flex-end;
   flex:none;
   display:flex;
   align-items:center;
@@ -214,8 +216,7 @@
 .sortPanel .hint { border-top:1px solid #eee;margin:6px 0 0;padding:10px 9px 4px; }
 .sortNotice { margin:-12px 0 12px;text-align:right; }
 @media(max-width:767px) {
-  .toolbar { flex-wrap:wrap;gap:8px;margin-bottom:24px; }
-  .toolbar .categories { flex-basis:100%; }
-  .controls { margin-left:auto;gap:18px; }
+  .toolbar { margin-bottom:24px; }
+  .controls { gap:18px; }
   .controlButton { font-size:13px; }
 }
