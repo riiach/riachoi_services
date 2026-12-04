@@ -27,7 +27,9 @@
   align-items:center;
   overflow-x:auto;
   scrollbar-width:none;
-  margin:0 0 clamp(30px,4vw,56px);
+  min-width:0;
+  flex:1;
+  margin:0;
   padding:4px 0 8px;
 }
 .categories::-webkit-scrollbar { display:none; }
@@ -38,7 +40,7 @@
   background:none;
   color:#747474;
   font:inherit;
-  font-size:clamp(17px,1.6vw,24px);
+  font-size:clamp(14px,1.25vw,18px);
   font-weight:400;
   line-height:1.25;
   cursor:pointer;
@@ -119,7 +121,8 @@
 @media(max-width:767px) {
   .index { padding-top:calc(var(--landing-header-height,112px) + 28px);padding-bottom:48px; }
   .heading { margin-bottom:20px; }
-  .categories { gap:22px;margin-bottom:28px; }
+  .categories { gap:18px; }
+  .categories button { font-size:14px; }
   .row { grid-template-columns:clamp(82px,23vw,120px) minmax(0,1fr);gap:8px 14px;padding:14px 0;align-items:start; }
   .thumbnail { grid-row:1 / span 2; }
   .copy h2 { font-size:16px;margin-bottom:5px; }
@@ -130,3 +133,89 @@
   .article { padding-top:calc(var(--landing-header-height,112px) + 28px);padding-bottom:48px; }
 }
 @media(prefers-reduced-motion:reduce) { .row { transition:none; } }
+
+/* Category tabs and compact, right-aligned editorial filter controls. */
+.toolbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  margin-bottom:clamp(30px,4vw,56px);
+}
+.controls {
+  position:relative;
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:clamp(14px,2vw,26px);
+  z-index:3;
+}
+.controlButton {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  color:#111;
+  border:0;
+  background:transparent;
+  padding:8px 0;
+  font:inherit;
+  font-size:14px;
+  line-height:1.3;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.controlButton:hover,.controlButton[aria-expanded="true"] { color:#666; }
+.controlButton svg { width:17px;height:17px;flex:none; }
+.controlButton[aria-expanded="true"]:last-of-type svg { transform:rotate(180deg); }
+.controls button:focus-visible,.controls input:focus-visible { outline:2px solid #888;outline-offset:3px; }
+.filterPanel,.sortPanel {
+  position:absolute;
+  right:0;
+  top:calc(100% + 8px);
+  background:#fff;
+  color:#111;
+  border:1px solid #e5e5e5;
+  box-shadow:0 12px 32px rgba(0,0,0,.08);
+  border-radius:12px;
+  width:min(340px,calc(100vw - 40px));
+  box-sizing:border-box;
+  padding:16px;
+}
+.filterPanel[hidden],.sortPanel[hidden] { display:none; }
+.sortPanel { width:min(244px,calc(100vw - 40px));padding:8px; }
+.panelHeading,.panelBottom { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+.panelHeading strong { font-size:14px;font-weight:500; }
+.reset {
+  padding:4px 0;
+  color:#666;
+  border:0;
+  background:none;
+  font:inherit;
+  font-size:12px;
+  cursor:pointer;
+  text-decoration:underline;
+}
+.reset:disabled { opacity:.4;cursor:default; }
+.filterOptions { max-height:min(50dvh,420px);overflow-y:auto;overscroll-behavior:contain;margin:12px 0; }
+.facet { border:0;margin:0;padding:8px 0 12px;min-width:0; }
+.facet + .facet { border-top:1px solid #eee;padding-top:14px; }
+.facet legend { font-size:12px;font-weight:500;color:#666;padding:0;margin:0 0 6px; }
+.facet label { display:flex;align-items:flex-start;gap:9px;padding:7px 2px;font-size:13px;line-height:1.4;cursor:pointer;overflow-wrap:anywhere; }
+.facet input { flex:none;width:15px;height:15px;margin:2px 0 0;accent-color:#111; }
+.panelBottom { border-top:1px solid #eee;padding-top:12px;font-size:12px;color:#666; }
+.done { border:0;border-radius:7px;background:#111;color:#fff;font:inherit;padding:8px 14px;cursor:pointer; }
+.sortOption {
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  border:0;border-radius:6px;background:none;color:#111;padding:10px 9px;text-align:left;font:inherit;font-size:13px;cursor:pointer;
+}
+.sortOption:hover,.sortOption[aria-pressed="true"] { background:#f5f5f5; }
+.hint,.sortNotice { color:#777;font-size:11px;line-height:1.45; }
+.sortPanel .hint { border-top:1px solid #eee;margin:6px 0 0;padding:10px 9px 4px; }
+.sortNotice { margin:-12px 0 12px;text-align:right; }
+@media(max-width:767px) {
+  .toolbar { flex-wrap:wrap;gap:8px;margin-bottom:24px; }
+  .toolbar .categories { flex-basis:100%; }
+  .controls { margin-left:auto;gap:18px; }
+  .controlButton { font-size:13px; }
+}
