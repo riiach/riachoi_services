@@ -382,6 +382,11 @@ function Guestbook() {
   const viewport = useRef(null);
   const revealed = useRef(false);
   const expand = useRef(null);
+  const boardRef = useRef(null);
+  const placeholder = useRef(null);
+  const origin = useRef(null);
+  const morph = useRef(null);
+  const closing = useRef(false);
 
   useEffect(() => {
     try {
@@ -397,13 +402,89 @@ function Guestbook() {
     try { localStorage.setItem(storageKey, JSON.stringify({entries, name})); } catch {}
   }, [entries, name, loaded]);
 
-  useEffect(() => {
-    if (!expanded) return;
-    if (!dialog.current.open) dialog.current.showModal();
+  function centerViewport() {
     const view = viewport.current;
+    if (!view) return;
     view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2;
     view.scrollTop = (view.scrollHeight - view.clientHeight) / 2;
+  }
+
+  function stopMorph() {
+    const current = morph.current;
+    morph.current = null;
+    if (current) {
+      current.observer.disconnect();
+      current.animation.onfinish = null;
+      current.animation.cancel();
+    }
+  }
+
+  function animateFrame(modal, from, to, duration, easing, finish) {
+    const base = modal.getBoundingClientRect();
+    const frame = rect => ({
+      width: rect.width + "px",
+      height: rect.height + "px",
+      transform: "translate(" + (rect.left + rect.width / 2 - base.left - base.width / 2) + "px," +
+        (rect.top + rect.height / 2 - base.top - base.height / 2) + "px)",
+    });
+    const observer = new ResizeObserver(centerViewport);
+    observer.observe(modal);
+    const animation = modal.animate([frame(from), frame(to)], { duration, easing, fill: "both" });
+    morph.current = { animation, observer };
+    animation.onfinish = () => {
+      observer.disconnect();
+      if (morph.current?.animation !== animation) return;
+      morph.current = null;
+      animation.onfinish = null;
+      finish();
+      animation.cancel();
+    };
+  }
+
+  function openCanvas() {
+    if (expanded || !boardRef.current) return;
+    origin.current = boardRef.current.getBoundingClientRect();
+    closing.current = false;
+    setExpanded(true);
+  }
+
+  useLayoutEffect(() => {
+    if (!expanded) return;
+    const modal = dialog.current;
+    if (!modal.open) modal.showModal();
+    centerViewport();
+    if (origin.current && modal.animate && typeof ResizeObserver !== "undefined" &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      modal.dataset.morph = "opening";
+      animateFrame(modal, origin.current, modal.getBoundingClientRect(), 540, "cubic-bezier(.22,1,.36,1)", () => {
+        delete modal.dataset.morph;
+        requestAnimationFrame(centerViewport);
+      });
+    }
+    return () => {
+      stopMorph();
+      delete modal.dataset.morph;
+    };
   }, [expanded]);
+
+  function closeCanvas() {
+    const modal = dialog.current;
+    if (!modal?.open || closing.current) return;
+    if (!placeholder.current || !modal.animate || typeof ResizeObserver === "undefined" ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      modal.close();
+      return;
+    }
+    closing.current = true;
+    const start = modal.getBoundingClientRect();
+    const target = placeholder.current.getBoundingClientRect();
+    stopMorph();
+    modal.dataset.morph = "closing";
+    animateFrame(modal, start, target, 420, "cubic-bezier(.4,0,.2,1)", () => {
+      modal.close();
+      delete modal.dataset.morph;
+    });
+  }
 
   function select(id) {
     setSelected(id);
@@ -469,7 +550,7 @@ function Guestbook() {
 
   function board() {
     const active = entries.find(entry => entry.id === selected);
-    return <div className={styles.guestbookBoard} data-expanded={expanded}>
+    return <div ref={boardRef} className={styles.guestbookBoard} data-expanded={expanded}>
       <div ref={viewport} className={styles.guestbookViewport}>
       <div className={styles.guestbookSurface} data-tool={tool} onPointerDown={start} onPointerMove={move}
         onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} aria-label="Guestbook canvas">
@@ -511,7 +592,7 @@ function Guestbook() {
       <div className={styles.guestbookExpandShell}>
       <button type="button" className={styles.guestbookExpand} ref={expanded ? null : expand}
         aria-label={expanded ? "Close expanded guestbook" : "Expand guestbook"}
-        onClick={() => expanded ? dialog.current.close() : setExpanded(true)}>{expanded ? <Minimize2 size={19} strokeWidth={1.8} /> : <Expand size={19} strokeWidth={1.8} />}</button>
+        onClick={() => expanded ? closeCanvas() : openCanvas()}>{expanded ? <Minimize2 size={19} strokeWidth={1.8} /> : <Expand size={19} strokeWidth={1.8} />}</button>
       </div>
       <div className={styles.guestbookToolbar} role="group" aria-label="Guestbook tools">
         {expanded && <button type="button" aria-label="Pan canvas" title="Pan canvas" aria-pressed={!tool} onClick={() => { setTool(null); select(null); }}><Move size={19} strokeWidth={1.8} /></button>}
@@ -522,9 +603,10 @@ function Guestbook() {
   }
 
   return <>
-    {expanded ? <div className={styles.guestbookPlaceholder} /> : board()}
+    {expanded ? <div ref={placeholder} className={styles.guestbookPlaceholder} aria-hidden="true" /> : board()}
     <dialog ref={dialog} className={styles.guestbookDialog} aria-label="Expanded guestbook"
-      onClose={() => { setExpanded(false); setTool(null); select(null); requestAnimationFrame(() => expand.current?.focus()); }}>
+      onCancel={event => { event.preventDefault(); closeCanvas(); }}
+      onClose={() => { stopMorph(); closing.current = false; setExpanded(false); setTool(null); select(null); requestAnimationFrame(() => expand.current?.focus()); }}>
       {expanded && board()}
     </dialog>
   </>;

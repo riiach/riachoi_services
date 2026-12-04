@@ -354,7 +354,7 @@
 .faqIntro { top:clamp(64px,10vh,120px); }
 @media(max-width:767px) { .faqInner { padding-top:128px; } .faqIntro { top:auto; } }
 
-/* Edge-to-edge opening showreel; square native-aspect frame on scroll. */
+/* Edge-to-edge opening showreel; rounded native-aspect frame on scroll. */
 .showreelRunway { position:relative; overflow-anchor:none; }
 .showreelStage { position:relative; width:100%; padding:0; }
 .showreelGroup { width:100%; display:flex; flex-direction:column; align-items:center; }
@@ -362,7 +362,7 @@
 .showreelViewport { width:100%; height:100svh; display:flex; justify-content:center; align-items:flex-end;  }
 @media(max-width:767px) { .showreelSlot { --reel-resize-distance:clamp(140px,36svh,320px); --reel-extra-top:clamp(36px,7svh,64px); } }
 @media(prefers-reduced-motion:reduce) { .showreelSlot { --reel-resize-distance:0px; --reel-extra-top:0px; } .showreelViewport { transform:none; } }
-.showreelPlayer { flex:none; position:relative; width:var(--reel-width,100%); height:var(--reel-height,100svh); isolation:isolate; overflow:hidden; border-radius:0; background:#fff; box-shadow:0 2px 5px rgba(0,0,0,.09),0 12px 28px rgba(0,0,0,.13),0 28px 56px rgba(0,0,0,.09); }
+.showreelPlayer { flex:none; position:relative; width:var(--reel-width,100%); height:var(--reel-height,100svh); isolation:isolate; overflow:hidden; border-radius:var(--reel-radius,0px); background:#fff; box-shadow:0 2px 5px rgba(0,0,0,.09),0 12px 28px rgba(0,0,0,.13),0 28px 56px rgba(0,0,0,.09); }
 .showreelPlayer video { display:block; width:100%; height:100%; object-fit:cover; object-position:center; cursor:pointer; }
 .showreelPlayer video:focus-visible { outline:2px solid white; outline-offset:-5px; }
 /* No sticky stage or artificially extended scroll runway. */
@@ -673,7 +673,7 @@
   .burstHost .showreelPlayer {
     width:min(80%,calc(34svh * var(--mobile-reel-ratio,1.7777778)));
     height:auto; aspect-ratio:var(--mobile-reel-ratio,1.7777778);
-    border-radius:0;
+    border-radius:18px;
   }
   .burstHost .studioStatement {
     flex:1 1 auto; min-height:0; margin-top:0;
@@ -1063,9 +1063,17 @@
 .guestbookAuthor button { color:white; background:none; border:0; cursor:pointer; }
 .guestbookBubble input,.guestbookBubble textarea { display:block; width:100%; color:#161616; border-radius:5px; padding:4px; }
 .guestbookBubble textarea { min-height:44px; margin-block:4px; }
-.guestbookDialog { width:min(calc(100% - 24px),1120px); max-width:none; max-height:none; padding:0; border:0; border-radius:26px; overflow:visible; }
+.guestbookDialog { position:fixed; inset:0; margin:auto; box-sizing:border-box; width:min(calc(100% - 24px),1120px); height:calc(100dvh - 32px); max-width:none; max-height:none; padding:0; border:0; border-radius:26px; overflow:visible; background:transparent; }
 .guestbookDialog::backdrop { background:#15131acc; }
-.guestbookDialog .guestbookBoard { width:100%; height:calc(100dvh - 32px); }
+.guestbookDialog .guestbookBoard { width:100%; height:100%; }
+.guestbookPlaceholder { visibility:hidden; }
+@media(prefers-reduced-motion:no-preference) {
+  .guestbookDialog[data-morph="opening"]::backdrop { animation:guestbookBackdropIn 540ms cubic-bezier(.22,1,.36,1) both; }
+  .guestbookDialog[data-morph="closing"]::backdrop { animation:guestbookBackdropOut 420ms cubic-bezier(.4,0,.2,1) both; }
+  .guestbookDialog[data-morph] .guestbookBoard { pointer-events:none; }
+  @keyframes guestbookBackdropIn { from { opacity:0; } to { opacity:1; } }
+  @keyframes guestbookBackdropOut { from { opacity:1; } to { opacity:0; } }
+}
 @media(max-width:767px) {
   .guestbookBoard[data-expanded=false] .guestbookToolbar { display:none; }
 }
