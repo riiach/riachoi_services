@@ -7,15 +7,17 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
 concurrency:
   group: github-pages-develop
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
+    if: github.ref_name == 'develop'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -40,6 +42,36 @@ jobs:
       - name: Build static preview
         working-directory: frontend
         run: npm run build
+      - name: Check exported HTML and record current asset hashes
+        run: python3 frontend/scripts/check-pages-preview.py prepare frontend/out "$GITHUB_SHA"
+      - name: Save current hashed static assets for compatibility
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-current-static
+          path: frontend/out/_next/static/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Retain recent static assets for cached HTML
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          previous_runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow pages-preview.yml --branch develop --status success --limit 2 --json databaseId --jq '.[].databaseId')
+          for run_id in $previous_runs; do
+            old=$(mktemp -d)
+            if gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name pages-current-static --dir "$old/static"; then
+              rsync -a --ignore-existing "$old/static/" frontend/out/_next/static/
+            elif gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name github-pages --dir "$old/pages"; then
+              if [ -f "$old/pages/artifact.tar" ]; then
+                tar -xf "$old/pages/artifact.tar" -C "$old" ./_next/static
+                rsync -a --ignore-existing "$old/_next/static/" frontend/out/_next/static/
+              fi
+            else
+              echo "::notice::Previous assets for run $run_id are unavailable or expired."
+            fi
+            rm -rf "$old"
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/out
@@ -53,3 +85,11 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify public GitHub Pages HTML, CSS and JS
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: python3 frontend/scripts/check-pages-preview.py verify "$PAGES_URL" "$GITHUB_SHA"

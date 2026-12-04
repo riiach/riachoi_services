@@ -1,0 +1,125 @@
+"""Validate exported assets and the actual public Pages deployment."""
+import concurrent.futures
+import hashlib
+import json
+import pathlib
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+from html.parser import HTMLParser
+
+BASE = "/riachoi_services/"
+MARKER = "pages-commit"
+
+
+class Assets(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.paths = set()
+        self.commit = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "meta" and attrs.get("name") == MARKER:
+            self.commit = attrs.get("content")
+        url = attrs.get("href") if tag == "link" else attrs.get("src") if tag == "script" else None
+        if not url:
+            return
+        path = urllib.parse.urlsplit(url).path
+        if "_next/static/" not in path:
+            return
+        if not path.startswith(BASE + "_next/static/"):
+            raise ValueError(f"Incorrect Pages asset base path: {path}")
+        self.paths.add(path[len(BASE):])
+
+
+def parse(html):
+    parser = Assets()
+    parser.feed(html)
+    return parser
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def prepare(root, commit):
+    root = pathlib.Path(root)
+    index = root / "index.html"
+    html = index.read_text(encoding="utf-8")
+    page = parse(html)
+    if not any(p.endswith(".css") for p in page.paths) or not any(p.endswith(".js") for p in page.paths):
+        raise ValueError("Export is missing CSS or JS entry references")
+    assets = {}
+    for path in sorted(page.paths):
+        file = root / path
+        if not file.is_file() or not file.stat().st_size:
+            raise ValueError(f"Missing or empty exported asset: {path}")
+        assets[path] = digest(file.read_bytes())
+    # Also check the JS/CSS loaded through dynamic imports.
+    for file in (root / "_next/static").rglob("*"):
+        if file.is_file() and file.suffix in (".js", ".css"):
+            assets[file.relative_to(root).as_posix()] = digest(file.read_bytes())
+    html, count = re.subn(r"</head>", f'<meta name="{MARKER}" content="{commit}"/></head>', html, count=1, flags=re.I)
+    if count != 1:
+        raise ValueError("No HTML head found")
+    index.write_text(html, encoding="utf-8")
+    (root / "build-info.json").write_text(json.dumps({"commit": commit, "assets": assets}, indent=2), encoding="utf-8")
+    print(f"Validated {len(assets)} assets for {commit}")
+
+
+def get(url, fresh=False):
+    headers = {"User-Agent": "Pages-deployment-check/1.0", "Accept-Encoding": "identity"}
+    if fresh:
+        headers["Cache-Control"] = "no-cache"
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=15) as response:
+        return response.read(), response.headers.get_content_type()
+
+
+def verify(base, commit):
+    base = base.rstrip("/") + "/"
+    def check_page():
+        html, _ = get(base)
+        page = parse(html.decode("utf-8"))
+        if page.commit != commit:
+            raise ValueError(f"Public canonical URL is serving {page.commit or 'an older unversioned HTML page'}, expected {commit}")
+        manifest, _ = get(base + "build-info.json?commit=" + commit, fresh=True)
+        info = json.loads(manifest)
+        if info.get("commit") != commit:
+            raise ValueError("Public build-info commit does not match")
+        if not page.paths.issubset(info["assets"]):
+            raise ValueError("HTML references assets outside this build")
+        def check(item):
+            path, expected = item
+            data, mime = get(base + urllib.parse.quote(path, safe="/~"))
+            if digest(data) != expected:
+                raise ValueError(f"Asset mismatch: {path}")
+            if path.endswith(".css") and mime != "text/css":
+                raise ValueError(f"Wrong CSS content type: {path} ({mime})")
+            if path.endswith(".js") and mime not in ("application/javascript", "text/javascript", "application/x-javascript"):
+                raise ValueError(f"Wrong JS content type: {path} ({mime})")
+        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+            list(pool.map(check, info["assets"].items()))
+        print(f"Public canonical URL and {len(info['assets'])} current assets verified for {commit}")
+    for attempt in range(10):
+        try:
+            check_page()
+            return
+        except Exception as exc:
+            print(f"Public verification attempt {attempt+1}: {exc}", flush=True)
+            if attempt == 9:
+                raise
+            time.sleep(15)
+
+
+if __name__ == "__main__":
+    mode, target, commit = sys.argv[1:]
+    if mode == "prepare":
+        prepare(target, commit)
+    elif mode == "verify":
+        verify(target, commit)
+    else:
+        raise SystemExit("Expected prepare or verify")
