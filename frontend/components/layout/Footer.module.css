@@ -76,31 +76,35 @@
 .plain .wordmark {
   position:relative;
   z-index:1;
-  display:grid;
-  grid-template-columns:clamp(54px,13vw,108px) minmax(0,1fr);
-  align-items:center;
-  gap:clamp(10px,3vw,24px);
-  width:100%;
-  max-width:1440px;
-  margin-inline:auto;
-  color:#111;
-}
-.plain .wordmark img { display:block; width:100%; height:auto; object-fit:contain; }
-.plain .wordmark span {
+  flex:none;
+  width:calc(100% + 2 * clamp(24px,6vw,96px));
+  margin-inline:calc(-1 * clamp(24px,6vw,96px));
+  max-width:none;
+  overflow:hidden;
+  pointer-events:none;
+  color:rgba(17,17,17,.16);
   font-family:var(--font-inter),Inter,sans-serif;
-  font-size:clamp(23px,6vw,58px);
+  font-size:168px;
   font-weight:800;
   letter-spacing:-.065em;
-  line-height:1;
-  overflow-wrap:normal;
+  line-height:.88;
 }
+.wordmarkMobile { display:none; }
+.wordmarkDesktop { display:flex; width:max-content; gap:.24em; white-space:nowrap; }
+.wordmark span { flex:none; white-space:nowrap; }
 @media(max-width:767px) {
   .plain { gap:32px; min-height:0; padding:64px 24px 28px; }
   .plain .logo { font-size:26px; }
   .plain .columns { gap:32px; }
   .plain .brand { gap:16px; }
   .plain .siteMapList { gap:12px 24px; }
-  .plain .wordmark { margin-top:12px; }
+  .plain .wordmark {
+    width:calc(100% + 48px);
+    margin:12px -24px 0;
+    font-size:132px;
+  }
+  .wordmarkDesktop { display:none; }
+  .wordmarkMobile { display:flex; width:max-content; gap:.24em; white-space:nowrap; }
 }
 @media(min-width:1024px) and (hover:hover) and (pointer:fine) {
   .plain {
@@ -131,31 +135,7 @@
     gap:4px;
   }
   .plain .copyright { text-align:left; margin-top:12px; }
-  .plain .wordmark {
-    position:relative;
-    z-index:1;
-    display:grid;
-    grid-template-columns:clamp(100px,13vw,212px) minmax(0,1fr);
-    align-items:center;
-    gap:clamp(20px,3vw,52px);
-    width:100%;
-    max-width:1440px;
-    margin-inline:auto;
-    color:#111;
-  }
-  .plain .wordmark img {
-    display:block;
-    width:100%;
-    height:auto;
-    object-fit:contain;
-  }
-  .plain .wordmark span {
-    font-family:var(--font-inter),Inter,sans-serif;
-    font-size:clamp(38px,6.1vw,100px);
-    font-weight:800;
-    letter-spacing:-.075em;
-    line-height:.98;
-  }
+
 }
 @media(min-width:1367px) and (hover:hover) and (pointer:fine) {
   .plain { padding-top:clamp(220px,18vw,310px); }

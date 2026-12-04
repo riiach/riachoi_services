@@ -66,9 +66,13 @@ const Footer = ({ plain = false, art = null } = {}) => {
       </p>
       </div>
       {plain && (
-        <div className={styles.wordmark} aria-label="Ria Choi Digital Solution Studio">
-          <img src={base + "/new_logo_black.png"} alt="" width={200} height={200} />
-          <span>Ria Choi Digital<br />Solution Studio</span>
+        <div className={styles.wordmark} aria-hidden="true">
+          <div className={styles.wordmarkMobile}>
+            {Array.from({length:6},(_,i)=><span key={i}>RIA CHOI</span>)}
+          </div>
+          <div className={styles.wordmarkDesktop}>
+            {Array.from({length:4},(_,i)=><span key={i}>RIA CHOI DIGITAL SOLUTION STUDIO</span>)}
+          </div>
         </div>
       )}
       {plain && art && <div className={styles.blockPile} aria-hidden="true">{art}</div>}
