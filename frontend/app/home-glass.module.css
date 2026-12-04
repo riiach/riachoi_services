@@ -354,7 +354,7 @@
 .faqIntro { top:clamp(64px,10vh,120px); }
 @media(max-width:767px) { .faqInner { padding-top:128px; } .faqIntro { top:auto; } }
 
-/* Edge-to-edge opening showreel; rounded native-aspect frame on scroll. */
+/* Edge-to-edge opening showreel; square native-aspect frame on scroll. */
 .showreelRunway { position:relative; overflow-anchor:none; }
 .showreelStage { position:relative; width:100%; padding:0; }
 .showreelGroup { width:100%; display:flex; flex-direction:column; align-items:center; }
@@ -362,7 +362,7 @@
 .showreelViewport { width:100%; height:100svh; display:flex; justify-content:center; align-items:flex-end;  }
 @media(max-width:767px) { .showreelSlot { --reel-resize-distance:clamp(140px,36svh,320px); --reel-extra-top:clamp(36px,7svh,64px); } }
 @media(prefers-reduced-motion:reduce) { .showreelSlot { --reel-resize-distance:0px; --reel-extra-top:0px; } .showreelViewport { transform:none; } }
-.showreelPlayer { flex:none; position:relative; width:var(--reel-width,100%); height:var(--reel-height,100svh); isolation:isolate; overflow:hidden; border-radius:var(--reel-radius,0px); background:#fff; box-shadow:0 2px 5px rgba(0,0,0,.09),0 12px 28px rgba(0,0,0,.13),0 28px 56px rgba(0,0,0,.09); }
+.showreelPlayer { flex:none; position:relative; width:var(--reel-width,100%); height:var(--reel-height,100svh); isolation:isolate; overflow:hidden; border-radius:0; background:#fff; box-shadow:0 2px 5px rgba(0,0,0,.09),0 12px 28px rgba(0,0,0,.13),0 28px 56px rgba(0,0,0,.09); }
 .showreelPlayer video { display:block; width:100%; height:100%; object-fit:cover; object-position:center; cursor:pointer; }
 .showreelPlayer video:focus-visible { outline:2px solid white; outline-offset:-5px; }
 /* No sticky stage or artificially extended scroll runway. */
@@ -640,7 +640,7 @@
   .burstHost .showreelPlayer {
     width:min(80%,calc(34svh * var(--mobile-reel-ratio,1.7777778)));
     height:auto; aspect-ratio:var(--mobile-reel-ratio,1.7777778);
-    border-radius:18px;
+    border-radius:0;
   }
   .burstHost .studioStatement {
     flex:1 1 auto; min-height:0; margin-top:0;
@@ -938,7 +938,7 @@
   -webkit-mask-image:linear-gradient(#000 52%,rgba(0,0,0,.82) 70%,transparent 100%);
 }
 .specialties .caption { padding:0 clamp(17px,2vw,26px) 24px; margin:0; text-align:left; }
-.specialties .caption h3 { color:#171717; font-size:clamp(18px,1.6vw,24px); line-height:1.18; margin:0 0 9px; }
+.specialties .caption h3 { color:#171717; font-weight:300; font-size:clamp(18px,1.6vw,24px); line-height:1.18; margin:0 0 9px; }
 .specialties .caption p { color:#595959; font-size:15px; line-height:1.48; margin:0; }
 
 @media (prefers-reduced-motion:no-preference) {
