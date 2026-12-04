@@ -178,6 +178,6 @@
 .plain::before { content:none; }
 .plain .blockPile { display:none; }
 @media(max-width:767px) and (pointer:coarse) {
-  :global(html[data-footer-edge]),
-  :global(html[data-footer-edge] body) { background-color:#fff; }
+  :global(html[data-footer-edge]):has(.plain),
+  :global(html[data-footer-edge] body):has(.plain) { background-color:#fff; }
 }
