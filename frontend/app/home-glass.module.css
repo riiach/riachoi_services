@@ -798,7 +798,10 @@
     min-height:min-content;
     grid-template-rows:minmax(64px,1fr) auto;
     padding-top:calc(var(--landing-header-height,96px) + 12px);
-    padding-bottom:clamp(32px,5svh,48px);
+    padding-bottom:clamp(52px,8svh,76px);
+  }
+  .introSurface > .intro > .logoStage {
+    transform:translateY(-10px);
   }
   .intro .logoStage {
     width:min(96%,365px);
