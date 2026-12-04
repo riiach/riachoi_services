@@ -11,7 +11,7 @@ const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
 const cards = [
   { file: "ai.gif", label: "AI Implementation", description: "I build AI chatbots for your customers and design AI workflows for your team.", shadow: "139, 102, 222" },
   { file: "rocket.gif", label: "Startups", description: "I design clean landing pages that show who you are and what makes your brand different.", shadow: "235, 139, 76" },
-  { file: "cart-5000341.gif", label: "E-Commerce", description: "I integrate Shopify and build custom online stores. I study how customers shop to design a secure checkout that helps more of them complete their purchase.", shadow: "76, 175, 165" },
+  { file: "cart-5000341.gif", label: "E-Commerce", description: "I study how customers shop to design a secure checkout that helps more of them complete their purchase.", shadow: "76, 175, 165" },
 ];
 
 // GIFs can begin on a black frame. Accumulate chromatic pixels from
