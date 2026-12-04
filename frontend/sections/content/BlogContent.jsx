@@ -31,6 +31,8 @@ export default function BlogContent({ post, related = [] }) {
   const headings = useMemo(() => getArticleHeadings(post.content), [post.content]);
   const [activeHeading, setActiveHeading] = useState(null);
   const prose = useRef(null);
+  const navigationTimer = useRef(0);
+  const [tocReady, setTocReady] = useState(false);
   const banner = imageFor(post);
   const date = dateLabel(post.publishedAt);
 
@@ -64,7 +66,16 @@ export default function BlogContent({ post, related = [] }) {
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     update();
+    setTocReady(true);
+    const cancelNavigation = () => clearTimeout(navigationTimer.current);
+    for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+      window.addEventListener(event, cancelNavigation, { passive: true });
+    }
     return () => {
+      cancelNavigation();
+      for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+        window.removeEventListener(event, cancelNavigation);
+      }
       cancelAnimationFrame(frame);
       observer?.disconnect();
       window.removeEventListener("scroll", schedule);
@@ -77,15 +88,27 @@ export default function BlogContent({ post, related = [] }) {
     const target = document.getElementById(id);
     if (!target) return;
     event.preventDefault();
-    target.focus({ preventScroll: true });
-    target.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-      block: "start",
-      inline: "nearest",
-    });
+    clearTimeout(navigationTimer.current);
     const url = new URL(window.location.href);
     url.hash = encodeURIComponent(id);
     window.history.replaceState(window.history.state, "", url.href);
+    if (event.detail === 0) target.focus({ preventScroll: true });
+    const offset = () => parseFloat(getComputedStyle(target).scrollMarginTop) || 96;
+    const jump = behavior => window.scrollTo({
+      top: window.scrollY + target.getBoundingClientRect().top - offset(),
+      behavior,
+    });
+    jump(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth");
+    // Late fonts or images can shift the destination during smooth scrolling.
+    // Re-align once if needed, unless the reader has started another interaction.
+    navigationTimer.current = window.setTimeout(() => {
+      const top = target.getBoundingClientRect().top;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (top < 0 || top >= window.innerHeight ||
+          (Math.abs(top - offset()) > 24 && window.scrollY < maxScroll - 2)) {
+        jump("instant");
+      }
+    }, 1000);
   }
 
   async function share() {
@@ -131,7 +154,7 @@ export default function BlogContent({ post, related = [] }) {
       </div>
       <div className={styles.editorialBody}>
         <aside className={styles.articleSidebar}>
-          {headings.length > 0 && <nav aria-label="Article headings" className={styles.articleToc}>
+          {headings.length > 0 && <nav aria-label="Article headings" data-ready={tocReady ? "true" : "false"} className={styles.articleToc}>
             <ul>{headings.map(heading => <li key={heading.id} data-level={heading.level}>
               <a href={"#" + encodeURIComponent(heading.id)} aria-current={activeHeading === heading.id ? "location" : undefined} onClick={event => navigateHeading(event, heading.id)}>{heading.title}</a>
             </li>)}</ul>

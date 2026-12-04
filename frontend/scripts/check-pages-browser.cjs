@@ -85,6 +85,8 @@ async function verify(type, name, viewport, blockCss) {
     assert.equal(await page.locator("article #subscribe").count(),0,"Article subscribe card should be removed");
     const tocLinks = page.getByRole("navigation", {name:"Article headings"}).getByRole("link");
     if (await tocLinks.count()) {
+      await page.waitForSelector('nav[aria-label="Article headings"][data-ready="true"]');
+      await page.evaluate(() => document.fonts.ready);
       const targets = await tocLinks.evaluateAll(links => links.map(link => {
         const id = decodeURIComponent(link.hash.slice(1));
         return { id, exists: !!document.getElementById(id), color: getComputedStyle(link).color, active: link.getAttribute("aria-current") === "location" };
@@ -96,11 +98,19 @@ async function verify(type, name, viewport, blockCss) {
       const last = targets.at(-1);
       await tocLinks.last().click();
       await page.waitForFunction(id => decodeURIComponent(location.hash.slice(1)) === id, last.id);
-      await page.waitForFunction(id => {
-        const target = document.getElementById(id);
-        const rect = target.getBoundingClientRect();
-        return rect.top >= 0 && rect.top < innerHeight;
-      }, last.id);
+      try {
+        await page.waitForFunction(id => {
+          const target = document.getElementById(id);
+          const rect = target.getBoundingClientRect();
+          return rect.top >= 0 && rect.top < innerHeight;
+        }, last.id, {timeout:10000});
+      } catch (error) {
+        console.error("Article heading navigation failed", name, {blockCss, id:last.id}, await page.evaluate(id => ({
+          scrollY, innerHeight, top:document.getElementById(id)?.getBoundingClientRect().top,
+          scrollHeight:document.documentElement.scrollHeight, hash:location.hash
+        }),last.id));
+        throw error;
+      }
       await page.waitForFunction(id => {
         const links = [...document.querySelectorAll('nav[aria-label="Article headings"] a')];
         const active = links.filter(link => link.getAttribute("aria-current") === "location");
