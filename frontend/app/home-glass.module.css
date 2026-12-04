@@ -945,13 +945,10 @@
   .canvas { --arrival-ease:cubic-bezier(.2,.76,.24,1); }
   .canvas .faqSection[data-slide="entered"] .faqIntro,
   .canvas footer[data-slide="entered"] > :first-child,
-  .introReveal[data-slide="entered"] .introText,
-  .workSlide[data-slide="entered"] .item {
+  .introReveal[data-slide="entered"] .introText {
     animation:contentArrival 620ms var(--arrival-ease) backwards;
   }
   .introReveal[data-slide="entered"] .introText { animation-delay:95ms; }
-  .workSlide[data-slide="entered"] .item:nth-child(2) { animation-delay:75ms; }
-  .workSlide[data-slide="entered"] .item:nth-child(3) { animation-delay:150ms; }
   @keyframes contentArrival {
     from { opacity:0; transform:translateY(18px); }
     to { opacity:1; transform:translateY(0); }
@@ -985,7 +982,7 @@
   position:relative;
   background:#fff;
   border-radius:26px;
-  box-shadow:0 18px 60px rgba(33,24,49,.13),inset 0 0 0 1px #eae7ee;
+  box-shadow:0 18px 60px rgba(33,24,49,.13);
 }
 .guestbookSurface {
   position:absolute; inset:0; border-radius:inherit; overflow:hidden;
@@ -1051,10 +1048,10 @@
 .guestbookContacts {
   position:absolute; z-index:1; top:50%; left:50%; transform:translate(-50%,-50%);
   display:grid; gap:10px; justify-items:center; padding:18px 24px;
-  border-radius:16px; border:1px solid #eae7ee; background:#fff;
+  border-radius:16px; background:#fff;
   font-size:clamp(13px,1.6vw,18px); white-space:nowrap;
 }
-.guestbookContacts a { display:flex; align-items:center; gap:.5em; color:#292332; text-decoration:none; }
+.guestbookContacts a { display:flex; align-items:center; gap:.5em; font-weight:650; color:#292332; text-decoration:none; }
 .guestbookContacts a:hover { text-decoration:underline; }
 .guestbookContacts svg { width:1em; height:1em; }
 
@@ -1078,4 +1075,17 @@
 .guestbookToolbar button[aria-pressed=true] { color:#401384; background:#ebe0ff; }
 @media(prefers-reduced-motion:reduce) {
   .guestbookExpandShell button,.guestbookToolbar button { transition:none; }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .specialties .item[data-reveal="waiting"] { opacity:0; }
+  .specialties .item[data-reveal="entered"] {
+    animation:serviceCardArrival 680ms var(--arrival-ease,ease-out) both;
+  }
+  .specialties .item:nth-child(2) { animation-delay:85ms; }
+  .specialties .item:nth-child(3) { animation-delay:170ms; }
+  @keyframes serviceCardArrival {
+    from { opacity:0; transform:translateY(34px) scale(.97); }
+    to { opacity:1; transform:none; }
+  }
 }

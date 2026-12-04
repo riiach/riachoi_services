@@ -567,10 +567,11 @@ export default function Home() {
     const sections = [introReveal.current, processSlide.current, workSlide.current,
       contact.current.previousElementSibling, contact.current.nextElementSibling].filter(Boolean);
     const grid = processGrid.current;
-    const targets = grid ? [...sections, grid] : sections;
+    const serviceCards = Array.from(track.current?.children ?? []);
+    const targets = [...sections, grid, ...serviceCards].filter(Boolean);
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        const key = entry.target === grid ? "reveal" : "slide";
+        const key = entry.target === grid || serviceCards.includes(entry.target) ? "reveal" : "slide";
         if (entry.isIntersecting) {
           entry.target.dataset[key] = "entered";
         } else if (entry.boundingClientRect.top >= (entry.rootBounds?.bottom ?? window.innerHeight)) {
@@ -584,6 +585,7 @@ export default function Home() {
       observer.disconnect();
       sections.forEach(section => delete section.dataset.slide);
       if (grid) delete grid.dataset.reveal;
+      serviceCards.forEach(card => delete card.dataset.reveal);
     };
   }, []);
   useEffect(() => {
