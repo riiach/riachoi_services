@@ -41,6 +41,12 @@ const plexSans = IBM_Plex_Sans_KR({
   variable: "--font-plex-sans",
 });
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export const metadata = {
   icons: {
     icon: { url: "/new_logo_circle.png", type: "image/png" },

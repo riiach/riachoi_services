@@ -11,10 +11,49 @@ const Footer = ({ plain = false, art = null } = {}) => {
   const hrefFor = href => plain && base && href !== "/" && href !== "/#contact" ? "https://riachoi-services.vercel.app" + href : href;
   const cls = (original, simple) => plain ? simple : original;
 
+  // Match the root canvas to the footer near the bottom on iPhone.
+  // The host browser may use this solid color for its native toolbar.
+  const footerRef = React.useRef(null);
+  React.useEffect(() => {
+    if (!plain) return;
+    const el = footerRef.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const mobile = window.matchMedia("(max-width:767px) and (pointer:coarse)");
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const viewport = window.visualViewport;
+      const bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+      const rect = el.getBoundingClientRect();
+      root.toggleAttribute("data-footer-edge", mobile.matches && rect.top < bottom && rect.bottom <= bottom + 96);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const observer = new ResizeObserver(schedule);
+    observer.observe(el);
+    window.addEventListener("scroll",schedule,{passive:true});
+    window.addEventListener("resize",schedule);
+    window.visualViewport?.addEventListener("resize",schedule);
+    window.visualViewport?.addEventListener("scroll",schedule);
+    mobile.addEventListener("change",schedule);
+    update();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("scroll",schedule);
+      window.removeEventListener("resize",schedule);
+      window.visualViewport?.removeEventListener("resize",schedule);
+      window.visualViewport?.removeEventListener("scroll",schedule);
+      mobile.removeEventListener("change",schedule);
+      root.removeAttribute("data-footer-edge");
+    };
+  },[plain]);
+
 
   return (
     <footer
       id="footer"
+      ref={footerRef}
       style={{ "--foreground": "#111111" }}
       className={cls("text-foreground w-full rounded-[2rem] border border-white/45 bg-white/35 p-6 shadow-[0_12px_48px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-xl sm:p-8 dark:text-white", styles.plain)}
     >

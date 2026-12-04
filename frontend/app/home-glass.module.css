@@ -815,3 +815,13 @@
 @media (max-width:767px) and (prefers-reduced-motion:no-preference) {
   .viewport[data-swiping="true"] { filter:var(--swipe-filter); }
 }
+
+
+/* viewport-fit=cover must not place header controls under the system inset. */
+@media(max-width:767px) and (pointer:coarse) {
+  .landingHeader {
+    padding-top:calc(12px + env(safe-area-inset-top,0px));
+    padding-left:max(18px,env(safe-area-inset-left,0px));
+    padding-right:max(18px,env(safe-area-inset-right,0px));
+  }
+}

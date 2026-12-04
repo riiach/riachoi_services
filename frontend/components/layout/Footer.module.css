@@ -146,3 +146,19 @@
 @media(min-width:1367px) and (hover:hover) and (pointer:fine) {
   .plain { padding-top:clamp(220px,18vw,310px); }
 }
+
+
+/* Extend the footer into the device's available bottom safe area.
+   If native browser chrome cannot be transparent, supply a matching
+   solid canvas color for the overscroll / toolbar background instead. */
+@media(max-width:767px) and (pointer:coarse) {
+  .plain {
+    padding-bottom:calc(28px + env(safe-area-inset-bottom,0px));
+    background-color:#d1dae5;
+    background-image:linear-gradient(to bottom,#fff 0%,#fff 86%,#dfe5ed 100%);
+  }
+  :global(html[data-footer-edge]),
+  :global(html[data-footer-edge] body) {
+    background-color:#ccd6e2;
+  }
+}
