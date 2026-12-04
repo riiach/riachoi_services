@@ -244,13 +244,10 @@ function StudioShowreel({ onSmallest }) {
       }
 
 
-      // The statement enters naturally after the video reaches its final size.
-      const vh = window.innerHeight;
-      const t = motion.matches ? 1 : Math.max(0, Math.min(1,(vh*.68-heading.getBoundingClientRect().top)/Math.max(1,vh*.35)));
-      const flip = t*t*(3-2*t);
-      el.style.setProperty("--flip-shift", ((flip-1)*105)+"%");
-      el.style.setProperty("--flip-compression", (.2+.8*flip).toFixed(4));
-      el.style.setProperty("--flip-opacity", Math.min(1,t*2.5).toFixed(4));
+      if (heading.dataset.reelEntry !== "entered") {
+        heading.dataset.reelEntry = heading.getBoundingClientRect().top < window.innerHeight * .8
+          ? "entered" : "waiting";
+      }
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const playIfAllowed = () => {
@@ -448,7 +445,8 @@ export default function Home() {
   const workSlide = useRef(null);
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
-    const sections = [introReveal.current, processSlide.current, workSlide.current];
+    const sections = [introReveal.current, processSlide.current, workSlide.current,
+      contact.current.previousElementSibling, contact.current.nextElementSibling];
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
