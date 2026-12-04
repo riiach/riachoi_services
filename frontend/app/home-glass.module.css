@@ -753,6 +753,17 @@
   position:relative; box-sizing:border-box; min-height:100dvh; background:#fff;
   box-shadow:0 -8px 24px -16px rgba(0,0,0,.06),0 -24px 60px -34px rgba(0,0,0,.12);
 }
+/* A very light cool-gray vignette, using the original footer palette.
+   The large elliptical opening leaves the heading and cards on a white canvas. */
+.workSlide > .hero {
+  background:
+    radial-gradient(ellipse farthest-corner at 50% 50%,
+      transparent 0%, transparent 60%,
+      rgba(214,223,233,.07) 76%,
+      rgba(151,171,193,.09) 90%,
+      rgba(118,138,163,.13) 100%),
+    #fff;
+}
 .processSlide > .processSection { display:flex; align-items:center; }
 @media(prefers-reduced-motion:no-preference) {
   .slideGroup > .introSection, .slideGroup > .processSlide {
