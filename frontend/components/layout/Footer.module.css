@@ -20,6 +20,7 @@
 .brand p { margin:0; max-width:44ch; }
 .logo { display:inline-flex; align-items:center; gap:8px; font-family:var(--font-goudy),Georgia,serif; font-size:36px; line-height:1; letter-spacing:-.035em; }
 .logo img { display:block; object-fit:contain; }
+.plain .logo img { width:32px; height:32px; flex-shrink:0; }
 .studioName { font-family:var(--font-doto),monospace; font-weight:700; }
 .siteMap { min-width:0; justify-self:end; width:min(100%,460px); display:flex; flex-direction:column; }
 .siteMap .social { order:3; }
@@ -87,7 +88,7 @@
    oversized brand lockup, on every screen size. */
 .plain .logo {
   font-family:var(--font-inter),Inter,sans-serif;
-  font-size:40px;
+  font-size:30px;
   font-weight:400;
   line-height:1;
 }
@@ -117,7 +118,7 @@
 }
 @media(max-width:767px) {
   .plain { gap:32px; min-height:0; padding:64px 24px 28px; }
-  .plain .logo { font-size:40px; }
+  .plain .logo { font-size:30px; }
   .plain .columns { gap:32px; }
   .plain .brand { gap:16px; }
   .plain .siteMapList { gap:12px 24px; }
@@ -141,7 +142,7 @@
   }
   .plain .logo {
     font-family:var(--font-inter),Inter,sans-serif;
-    font-size:40px;
+    font-size:30px;
     font-weight:400;
   }
   .plain .brand { gap:18px; }
