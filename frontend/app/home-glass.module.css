@@ -811,23 +811,7 @@
   }
 }
 
-.edgeLens { display:none; }
+/* The stationary map bends only the outer 5.5% at each end of a swipe. */
 @media (max-width:767px) and (prefers-reduced-motion:no-preference) {
-  .edgeLens {
-    position:absolute;
-    inset:0;
-    display:block;
-    pointer-events:none;
-    --edge-mask:linear-gradient(to right,
-      black calc(var(--lens-left,-100vw) - var(--lens-width,0px)),
-      transparent var(--lens-left,-100vw),
-      transparent var(--lens-right,100vw),
-      black calc(var(--lens-right,100vw) + var(--lens-width,0px)));
-    -webkit-mask-image:var(--edge-mask);
-    mask-image:var(--edge-mask);
-  }
-  .glass .edgeLens img {
-    transform:scale(1.38,1.06);
-    transition:none;
-  }
+  .viewport[data-swiping="true"] { filter:var(--swipe-filter); }
 }
