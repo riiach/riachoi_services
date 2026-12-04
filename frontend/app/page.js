@@ -4,6 +4,7 @@ import styles from "./home-glass.module.css";
 import GlassLogo from "./glass-logo";
 import GlassBurst from "./glass-burst";
 import Footer from "../components/layout/Footer";
+import LandingHeader, { ContraLogo } from "../components/layout/LandingHeader";
 
 const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
 const cards = [
@@ -359,77 +360,6 @@ function GlassCta({href, children, className=""}) {
   );
 }
 
-function ContraLogo() {
-  return (
-    <svg viewBox="0 0 818.698 819.872" aria-hidden="true" focusable="false">
-      <g fill="currentColor" stroke="white" strokeMiterlimit="10">
-        <path d="M389.435 0.5 L389.435 0.5 L397.841 0.5 L397.841 389.435 L397.841 397.841 L389.435 397.841 L0.5 397.841 L0.5 389.435 C376.757 239.17 389.431 0.567 389.435 0.5 L389.435 0.5 Z" />
-        <path d="M429.263 0.5 L429.263 0.5 L420.857 0.5 L420.857 389.435 L420.857 397.841 L429.263 397.841 L818.198 397.841 L818.198 389.435 C441.941 239.17 429.267 0.567 429.263 0.5 L429.263 0.5 Z" />
-        <path d="M0.5 430.438 L0.5 422.031 L397.841 422.031 L397.841 819.372 L389.435 819.372 L389.435 819.372 L389.435 819.372 C389.431 819.306 376.757 580.703 0.5 430.438 Z" />
-        <path d="M818.198 430.438 L818.198 422.031 L420.857 422.031 L420.857 819.372 L429.263 819.372 L429.263 819.372 L429.263 819.372 C429.267 819.306 441.941 580.703 818.198 430.438 Z" />
-      </g>
-    </svg>
-  );
-}
-
-function LandingHeader() {
-  const ref = useRef(null);
-  useEffect(() => {
-    const header = ref.current;
-    const player = document.querySelector("[data-reel-slot] video");
-    if (!header || !player) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const h = header.getBoundingClientRect(), v = player.getBoundingClientRect();
-      // Keep the mobile process title below the actual two-row header,
-      // including font loading and viewport-size changes.
-      header.closest("main")?.style.setProperty("--landing-header-height",Math.ceil(h.height)+"px");
-      // Reveal only after the video moves below the header's full height,
-      // or after it has completely scrolled off the top of the viewport.
-      const covered = !window.matchMedia("(max-width:767px)").matches &&
-        v.top < h.bottom+8 && v.bottom > 0;
-      header.inert = covered;
-      header.dataset.covered = covered ? "true" : "false";
-    };
-    const schedule = () => { if (!frame) frame=requestAnimationFrame(update); };
-    const observer = new ResizeObserver(schedule);
-    observer.observe(player);
-    observer.observe(header);
-    window.addEventListener("scroll",schedule,{passive:true});
-    window.addEventListener("resize",schedule);
-    update();
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      window.removeEventListener("scroll",schedule);
-      window.removeEventListener("resize",schedule);
-    };
-  }, []);
-  const route = path => base ? "https://riachoi-services.vercel.app"+path : path;
-  return (
-    <header ref={ref} className={styles.landingHeader} data-covered="true">
-      <a className={styles.landingBrand} href="#home">Ria Choi</a>
-      <nav className={styles.landingNav} aria-label="Main navigation">
-        {[["About","/about"],["Blog","/blog"],["Portfolio","/portfolio"],["Work","/work"]].map(([label,path])=>(
-          <a key={path} href={route(path)}>{label}</a>
-        ))}
-      </nav>
-      <div className={styles.landingPlatforms} aria-label="Freelance platforms">
-        <a href="https://contra.com/ria_choi_wzmyovc8" target="_blank" rel="noopener noreferrer" aria-label="Contra" title="Contra">
-          <ContraLogo />
-        </a>
-        <a href="https://www.fiverr.com/users/riiach/portfolio" target="_blank" rel="noopener noreferrer" aria-label="Fiverr portfolio" title="Fiverr">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 9h2V7a5 5 0 0 1 5-5h3v4h-3a1 1 0 0 0-1 1v2h6v9h2v4h-8v-4h2v-5h-2v9H5v-4h2v-5H5z"/><circle cx="19.5" cy="6" r="2" fill="currentColor"/></svg>
-        </a>
-        <span className={styles.platformPending} aria-label="Upwork profile not linked" title="Upwork — profile URL not configured">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6v6c0 4 6 4 6 0V6c1 4 3 9 7 9a5 5 0 1 0-4.9-6.1L9 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
-        </span>
-      </div>
-    </header>
-  );
-}
-
 // Only the Thoughtful → Process → Specialized boundaries consume a gesture.
 // The earlier hero transition and later FAQ retain their normal scroll behavior.
 const tools = [["pencil", "✎"], ["sticker", "✦"], ["tape", "▰"], ["note", "▤"]];
@@ -689,7 +619,7 @@ export default function Home() {
   }, []);
   return (
     <main id="home" className={styles.canvas} aria-label="Ria Choi Digital Solution Studio">
-      <LandingHeader />
+      <LandingHeader home />
       <div className={styles.slideGroup}>
       <section ref={openingSlide} className={styles.introSection} aria-label="Studio introduction">
         <div ref={burstHost} className={styles.burstHost} data-mobile-hero>

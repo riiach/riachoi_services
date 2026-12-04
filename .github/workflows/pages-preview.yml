@@ -23,6 +23,9 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: '1'
       NEXT_PUBLIC_PAGES_BASE_PATH: '/riachoi_services'
+      NEXT_PUBLIC_SANITY_PROJECT_ID: 'lvpvhyay'
+      NEXT_PUBLIC_SANITY_DATASET: 'blog'
+      NEXT_PUBLIC_SANITY_API_VERSION: '2025-01-01'
     steps:
       - uses: actions/checkout@v5
         with:

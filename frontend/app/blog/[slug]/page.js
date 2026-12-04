@@ -1,8 +1,10 @@
 export const revalidate = false;
 
-// Generate posts on first request, including newly published slugs.
-export function generateStaticParams() {
-  return [];
+// Production generates new articles on demand; Pages exports every published slug.
+export async function generateStaticParams() {
+  if (!process.env.NEXT_PUBLIC_PAGES_BASE_PATH) return [];
+  const posts = await getPosts();
+  return posts.filter(isBlogPost).map(post => ({ slug: post.slug }));
 }
 
 // app/blog/[slug]/page.jsx
@@ -10,7 +12,10 @@ import { notFound } from "next/navigation";
 import { getPost, getPosts } from "../../../sanity/data";
 
 import BlogContent from "../../../sections/content/BlogContent";
-import SidePanel from "../../../sections/blog/SidePanel";
+import Link from "next/link";
+import styles from "../blog.module.css";
+import { isBlogPost } from "../blogFilters";
+import { urlFor } from "../../../sanity/image";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -23,6 +28,10 @@ export async function generateMetadata({ params }) {
     };
   }
 
+  const preview = Boolean(process.env.NEXT_PUBLIC_PAGES_BASE_PATH);
+  const image = preview
+    ? post.featuredImageUrl || (post.featuredImage?.asset?._ref ? urlFor(post.featuredImage).width(1200).height(630).url() : null)
+    : `/api/embedded/${encodeURIComponent(slug)}?format=og`;
   return {
     title: post.seoTitle || post.title,
     description: post.seoDescription || post.summary || "",
@@ -30,11 +39,11 @@ export async function generateMetadata({ params }) {
       type: "article",
       title: post.seoTitle || post.title,
       description: post.seoDescription || post.summary || "",
-      images: [{ url: `/api/embedded/${encodeURIComponent(slug)}?format=og`, width: 1200, height: 630, alt: post.title }],
+      images: image ? [{ url: image, width: 1200, height: 630, alt: post.title }] : [],
     },
     twitter: {
       card: "summary_large_image",
-      images: [`/api/embedded/${encodeURIComponent(slug)}?format=og`],
+      images: image ? [image] : [],
     },
   };
 }
@@ -46,14 +55,10 @@ export default async function BlogPostPage({ params }) {
 
   if (!post) notFound();
 
-  const posts = await getPosts();
-
   return (
-    <main className="min-h-screen w-full bg-background px-4 pt-24 pb-4 xl:px-10 2xl:px-48">
-      <div className="grid w-full min-w-0 grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <aside className="order-2 min-w-0 md:order-1 md:self-stretch md:flex"><SidePanel posts={posts} /></aside>
-        <section className="order-1 min-w-0 md:order-2"><BlogContent post={post} /></section>
-      </div>
-    </main>
+    <section className={styles.article}>
+      <Link href="/blog" className={styles.back}>← Blog</Link>
+      <BlogContent post={post} showExtras={!process.env.NEXT_PUBLIC_PAGES_BASE_PATH} />
+    </section>
   );
 }

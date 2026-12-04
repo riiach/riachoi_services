@@ -8,7 +8,7 @@ import Footer from "./Footer";
 export default function SiteFooter() {
   const pathname = usePathname();
   // Home has its own hero footer; Studio uses the CMS layout.
-  if (pathname === "/" || pathname.startsWith("/studio") || pathname.startsWith("/structure")) return null;
+  if (pathname === "/" || pathname === "/blog" || pathname.startsWith("/blog/") || pathname.startsWith("/studio") || pathname.startsWith("/structure")) return null;
   return (
     <section aria-label="Site footer" className="relative isolate mt-16 grid w-full overflow-hidden">
       <Image

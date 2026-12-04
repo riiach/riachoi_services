@@ -8,7 +8,7 @@ import styles from "./Footer.module.css";
 
 const Footer = ({ plain = false, art = null } = {}) => {
   const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
-  const hrefFor = href => plain && base && href !== "/" && href !== "/#contact" ? "https://riachoi-services.vercel.app" + href : href;
+  const hrefFor = href => plain && base && href !== "/" && href !== "/#contact" && href !== "/blog" ? "https://riachoi-services.vercel.app" + href : href;
   const cls = (original, simple) => plain ? simple : original;
 
   // Match the root canvas to the footer near the bottom on iPhone.
