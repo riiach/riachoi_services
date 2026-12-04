@@ -534,13 +534,10 @@ export default function Home() {
   useLayoutEffect(() => {
     const previous = history.scrollRestoration;
     history.scrollRestoration = "manual";
-    const reset = () => window.scrollTo({top:0, behavior:"instant"});
-    reset();
-    window.addEventListener("pageshow", reset);
-    return () => {
-      window.removeEventListener("pageshow", reset);
-      history.scrollRestoration = previous;
-    };
+    if (!window.location.hash && window.scrollY !== 0) {
+      window.scrollTo({top:0, behavior:"instant"});
+    }
+    return () => { history.scrollRestoration = previous; };
   }, []);
   const track = useRef(null);
   const burstHost = useRef(null);
@@ -568,51 +565,25 @@ export default function Home() {
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
     const sections = [introReveal.current, processSlide.current, workSlide.current,
-      contact.current.previousElementSibling, contact.current.nextElementSibling];
+      contact.current.previousElementSibling, contact.current.nextElementSibling].filter(Boolean);
+    const grid = processGrid.current;
+    const targets = grid ? [...sections, grid] : sections;
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.dataset.slide = "entered";
-        observer.unobserve(entry.target);
+        const key = entry.target === grid ? "reveal" : "slide";
+        if (entry.isIntersecting) {
+          entry.target.dataset[key] = "entered";
+        } else if (entry.boundingClientRect.top >= (entry.rootBounds?.bottom ?? window.innerHeight)) {
+          // Re-arm only after the target moves back below the entry threshold.
+          entry.target.dataset[key] = "waiting";
+        }
       }
-    }, {rootMargin:"0px 0px -6% 0px"});
-    for (const section of sections) {
-      if (section.getBoundingClientRect().top < window.innerHeight * .94) continue;
-      section.dataset.slide = "waiting";
-      observer.observe(section);
-    }
+    }, {rootMargin:"0px 0px -8% 0px"});
+    targets.forEach(target => observer.observe(target));
     return () => {
       observer.disconnect();
       sections.forEach(section => delete section.dataset.slide);
-    };
-  }, []);
-  useEffect(() => {
-    const grid = processGrid.current;
-    if (!grid || !("IntersectionObserver" in window)) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let observer;
-    const reveal = () => {
-      grid.dataset.reveal = "entered";
-      observer?.disconnect();
-    };
-    if (reduced.matches) return;
-    // Trigger the ordered sequence when the first row enters the viewport.
-    // Observe the stable grid, rather than the tilted, translated cards.
-    if (grid.getBoundingClientRect().top < window.innerHeight*.82) {
-      if (grid.getBoundingClientRect().bottom > 0) reveal();
-      return;
-    }
-    grid.dataset.reveal = "waiting";
-    observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) reveal();
-    }, {rootMargin:"0px 0px -12% 0px", threshold:0});
-    observer.observe(grid);
-    const onMotion = () => { if (reduced.matches) reveal(); };
-    reduced.addEventListener("change",onMotion);
-    return () => {
-      observer.disconnect();
-      reduced.removeEventListener("change",onMotion);
-      delete grid.dataset.reveal;
+      if (grid) delete grid.dataset.reveal;
     };
   }, []);
   useEffect(() => {
