@@ -570,55 +570,33 @@ export default function Home() {
   useEffect(() => {
     const el = track.current;
     if (!el) return;
-    const mobile = window.matchMedia("(max-width:767px)");
-    let frame = 0;
     let timer;
-    let scrolling = false;
-    const update = () => {
-      frame = 0;
-      if (!mobile.matches) return;
-      const viewport = el.getBoundingClientRect();
-      const center = viewport.left + viewport.width / 2;
-
-      const edges = el.parentElement.querySelectorAll("[data-side]");
-      const geometry = Array.from(edges, edge => ({edge, rect:edge.getBoundingClientRect()}));
-      for (const [index,item] of Array.from(el.children).entries()) {
-        const box = item.getBoundingClientRect();
-        const distance = Math.abs(box.left + box.width / 2 - center) / (box.width + 24);
-        const art = item.firstElementChild.getBoundingClientRect();
-        for (const {edge,rect} of geometry) {
-          const copy = edge.querySelectorAll("use")[index];
-          const visible = art.right > rect.left - 24 && art.left < rect.right + 24;
-          copy.style.display = visible ? "" : "none";
-          if (visible) copy.setAttribute("transform", `translate(${art.left-rect.left} ${art.top-rect.top}) scale(${art.width/100})`);
-        }
-        const morph = scrolling ? Math.sin(Math.PI * Math.min(1, distance)) : 0;
-        item.style.setProperty("--morph", morph.toFixed(3));
-      }
+    let frame = 0;
+    const clear = () => {
+      for (const item of el.children) item.style.removeProperty("--morph");
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const scroll = () => {
-      scrolling = true;
-
-      schedule();
+      if (!window.matchMedia("(max-width: 767px)").matches) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const rect = el.getBoundingClientRect();
+        const center = rect.left + rect.width / 2;
+        for (const item of el.children) {
+          const box = item.getBoundingClientRect();
+          const distance = Math.abs(box.left + box.width / 2 - center) / (box.width + 24);
+          const morph = Math.sin(Math.PI * Math.min(1, distance));
+          item.style.setProperty("--morph", morph.toFixed(3));
+        }
+      });
       clearTimeout(timer);
-      timer = setTimeout(() => {
-        scrolling = false;
-
-        schedule();
-      }, 140);
+      timer = setTimeout(clear, 140);
     };
-    const observer = new ResizeObserver(schedule);
-    observer.observe(el);
-    mobile.addEventListener("change", schedule);
-    el.addEventListener("scroll", scroll, { passive:true });
-    update();
+    el.addEventListener("scroll", scroll, {passive:true});
     return () => {
-      observer.disconnect();
-      mobile.removeEventListener("change", schedule);
       el.removeEventListener("scroll", scroll);
       clearTimeout(timer);
       cancelAnimationFrame(frame);
+      clear();
     };
   }, []);
   return (
@@ -677,42 +655,17 @@ export default function Home() {
         <h2 id="specialties-heading" className={styles.specialtiesTitle}>What I’m specialized in.</h2>
         <GlassCta href={base ? "https://riachoi-services.vercel.app/portfolio" : "/portfolio"}>See My Work</GlassCta>
       </div>
-      <svg width="0" height="0" aria-hidden="true" style={{position:"absolute"}}>
-        <defs>
-          <filter id="specialty-goo" x="-30%" y="-10%" width="160%" height="120%" colorInterpolationFilters="sRGB">
-            <feGaussianBlur stdDeviation="3" />
-            <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" result="goo" />
-            <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-          </filter>
-          <clipPath id="specialty-round"><rect width="100" height="100" rx="17" /></clipPath>
-        </defs>
-      </svg>
       <div className={styles.viewport}>
       <div ref={track} className={styles.cards} role="region" aria-label="Services" tabIndex={0}>
-        {cards.map(({file,label,shadow}, index) => (
+        {cards.map(({file,label,shadow}) => (
           <figure className={styles.item} key={file} style={{"--card-shadow-rgb":shadow}}>
             <div className={styles.glass}>
-              <svg viewBox="0 0 100 100" role="img" aria-label={label + " animation"} className={styles.cardArtwork}>
-                <g id={"specialty-art-" + index} clipPath="url(#specialty-round)">
-                  <image href={base + "/cards/" + file} width="100" height="100" onLoad={setCardShadow} />
-                </g>
-              </svg>
+              <img src={base + "/cards/" + file} alt={label + " animation"} draggable={false} onLoad={setCardShadow} />
             </div>
             <figcaption className={styles.caption}>{label}</figcaption>
           </figure>
         ))}
       </div>
-      {["left","right"].map(side => (
-        <div key={side} className={styles.liquidEdge} data-side={side} aria-hidden="true">
-          <svg width="100%" height="100%" focusable="false">
-            <g filter="url(#specialty-goo)">
-              {cards.map((card,index) => (
-                <use key={card.file} href={"#specialty-art-" + index} />
-              ))}
-            </g>
-          </svg>
-        </div>
-      ))}
       </div>
       </div>
       </section>
