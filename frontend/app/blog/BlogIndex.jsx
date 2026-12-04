@@ -26,9 +26,9 @@ export default function BlogIndex({ posts, categories }) {
   const visible = sortPosts(filterPosts(scoped, subcategories, tags), order);
   const count = subcategories.length + tags.length;
   const sortOptions = [
+    ["oldest", "Sort by oldest"],
     ["newest", "Sort by newest"],
     ["popular", "Sort by popular posts"],
-    ["oldest", "Sort by oldest"],
   ];
 
   function changeCategory(id) {
@@ -122,11 +122,9 @@ export default function BlogIndex({ posts, categories }) {
                 {label}<span aria-hidden="true">{order === value ? "✓" : ""}</span>
               </button>
             ))}
-            <p className={styles.hint}>Popular posts uses featured posts first until view counts are available.</p>
           </section>
         </div>
       </div>
-      {order === "popular" && <p className={styles.sortNotice}>Featured posts first · View counts are not available yet.</p>}
       <ul className={styles.list} aria-label="Blog posts">
         {visible.map(post => {
           const category = [...new Set((post.categories || []).filter(Boolean).map(item => item.parent?.title || item.title).filter(Boolean))].join(" · ");
