@@ -362,6 +362,19 @@ function GlassCta({href, children, className=""}) {
   );
 }
 
+function ContraLogo() {
+  return (
+    <svg viewBox="0 0 818.698 819.872" aria-hidden="true" focusable="false">
+      <g fill="currentColor" stroke="white" strokeMiterlimit="10">
+        <path d="M389.435 0.5 L389.435 0.5 L397.841 0.5 L397.841 389.435 L397.841 397.841 L389.435 397.841 L0.5 397.841 L0.5 389.435 C376.757 239.17 389.431 0.567 389.435 0.5 L389.435 0.5 Z" />
+        <path d="M429.263 0.5 L429.263 0.5 L420.857 0.5 L420.857 389.435 L420.857 397.841 L429.263 397.841 L818.198 397.841 L818.198 389.435 C441.941 239.17 429.267 0.567 429.263 0.5 L429.263 0.5 Z" />
+        <path d="M0.5 430.438 L0.5 422.031 L397.841 422.031 L397.841 819.372 L389.435 819.372 L389.435 819.372 L389.435 819.372 C389.431 819.306 376.757 580.703 0.5 430.438 Z" />
+        <path d="M818.198 430.438 L818.198 422.031 L420.857 422.031 L420.857 819.372 L429.263 819.372 L429.263 819.372 L429.263 819.372 C429.267 819.306 441.941 580.703 818.198 430.438 Z" />
+      </g>
+    </svg>
+  );
+}
+
 function LandingHeader() {
   const ref = useRef(null);
   useEffect(() => {
@@ -407,7 +420,7 @@ function LandingHeader() {
       </nav>
       <div className={styles.landingPlatforms} aria-label="Freelance platforms">
         <a href="https://contra.com/ria_choi_wzmyovc8" target="_blank" rel="noopener noreferrer" aria-label="Contra" title="Contra">
-          <svg viewBox="0 0 72 72" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d="M36 0 C32 20 26 28 0 36 C26 44 32 52 36 72 C40 52 46 44 72 36 C46 28 40 20 36 0 Z M34 0 H38 V34 H72 V38 H38 V72 H34 V38 H0 V34 H34 Z"/></svg>
+          <ContraLogo />
         </a>
         <a href="https://www.fiverr.com/users/riiach/portfolio" target="_blank" rel="noopener noreferrer" aria-label="Fiverr portfolio" title="Fiverr">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 9h2V7a5 5 0 0 1 5-5h3v4h-3a1 1 0 0 0-1 1v2h6v9h2v4h-8v-4h2v-5h-2v9H5v-4h2v-5H5z"/><circle cx="19.5" cy="6" r="2" fill="currentColor"/></svg>
@@ -674,7 +687,7 @@ export default function Home() {
         >
           <a href="https://github.com/riiach" target="_blank" rel="noreferrer"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1C4.13 1 1 4.21 1 8.18c0 3.14 1.96 5.81 4.69 6.79c.37.09.31-.17.31-.36v-1.25c-2.12.26-2.21-1.19-2.35-1.43c-.29-.5-.97-.63-.76-.87c.48-.26.98.06 1.55.93c.41.63 1.22.52 1.63.42c.09-.38.28-.71.54-.98c-2.2-.4-3.12-1.78-3.12-3.42c0-.8.25-1.53.76-2.12c-.32-.97.03-1.8.08-1.93c.91-.08 1.85.67 1.93.73c.52-.14 1.11-.22 1.77-.22s1.25.08 1.78.22c.18-.14 1.05-.78 1.9-.71c.05.12.39.94.09 1.9c.51.59.76 1.33.76 2.13c0 1.64-.92 3.02-3.13 3.42a2 2 0 0 1 .44.67c.1.25.15.52.15.79v1.81c.01.14 0 .29.23.29c2.77-.96 4.76-3.65 4.76-6.81c0-3.97-3.13-7.19-7-7.19Z"/></svg>riiach</a>
           <a href="mailto:riiachoii@gmail.com"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 8.608v8.142a3.25 3.25 0 0 1-3.066 3.245L18.75 20H5.25a3.25 3.25 0 0 1-3.245-3.066L2 16.75V8.608l9.652 5.056a.75.75 0 0 0 .696 0L22 8.608ZM5.25 4h13.5a3.25 3.25 0 0 1 3.234 2.924L12 12.154l-9.984-5.23a3.25 3.25 0 0 1 3.048-2.919L5.25 4h13.5h-13.5Z"/></svg>riiachoii@gmail.com</a>
-          <a href="https://contra.com/ria_choi_wzmyovc8" target="_blank" rel="noreferrer"><svg viewBox="0 0 72 72" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d="M36 0 C32 20 26 28 0 36 C26 44 32 52 36 72 C40 52 46 44 72 36 C46 28 40 20 36 0 Z M34 0 H38 V34 H72 V38 H38 V72 H34 V38 H0 V34 H34 Z"/></svg>Ria Choi</a>
+          <a href="https://contra.com/ria_choi_wzmyovc8" target="_blank" rel="noreferrer"><ContraLogo />Ria Choi</a>
         </div>
         </div>
         </div>
