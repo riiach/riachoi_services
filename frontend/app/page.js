@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import styles from "./home-glass.module.css";
 import GlassLogo from "./glass-logo";
 import GlassBurst, { FooterGlassPile } from "./glass-burst";
+import Guestbook from "./guestbook";
 import Footer from "../components/layout/Footer";
 
 const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
@@ -433,6 +434,19 @@ function LandingHeader() {
 // Only the Thoughtful → Process → Specialized boundaries consume a gesture.
 // The earlier hero transition and later FAQ retain their normal scroll behavior.
 export default function Home() {
+  useEffect(() => {
+    const previous = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    const reset = () => window.scrollTo({top:0, behavior:"instant"});
+    reset();
+    const frame = requestAnimationFrame(reset);
+    window.addEventListener("pageshow", reset);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pageshow", reset);
+      history.scrollRestoration = previous;
+    };
+  }, []);
   const track = useRef(null);
   const burstHost = useRef(null);
   const burstLayer = useRef(null);
@@ -506,90 +520,6 @@ export default function Home() {
       delete grid.dataset.reveal;
     };
   }, []);
-  useEffect(() => {
-    const section = contact.current;
-    const stage = section?.firstElementChild;
-    const panel = stage?.firstElementChild;
-    if (!section || !stage || !panel) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const sectionTop = section.getBoundingClientRect().top;
-      const faq = section.previousElementSibling;
-      const remaining = Math.max(1, faq.offsetHeight * .2);
-      const height = stage.clientHeight;
-      const header = window.matchMedia("(max-width:767px)").matches
-        ? parseFloat(getComputedStyle(section).getPropertyValue("--landing-header-height")) || 0
-        : 0;
-      const progress = Math.max(0, Math.min(1, 1 - sectionTop / remaining));
-      const eased = progress * progress * (3 - 2 * progress);
-      // The sticky stage supplies the pin. Move only from 75% to 50%
-      // within the usable viewport, leaving the final offset constant.
-      const rise = header / 2 + (height - header) * .25 * (1 - eased);
-      section.dataset.entered = String(reduced.matches || sectionTop <= remaining);
-      panel.style.setProperty("--contact-rise",rise+"px");
-    };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-    const observer = new ResizeObserver(schedule);
-    observer.observe(section);
-    observer.observe(section.previousElementSibling);
-    observer.observe(stage);
-    observer.observe(panel);
-    const landingHeader = document.querySelector("header[data-covered]");
-    if (landingHeader) observer.observe(landingHeader);
-    window.addEventListener("scroll",schedule,{passive:true});
-    window.addEventListener("resize",schedule);
-    reduced.addEventListener("change",schedule);
-    update();
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      window.removeEventListener("scroll",schedule);
-      window.removeEventListener("resize",schedule);
-      reduced.removeEventListener("change",schedule);
-      delete section.dataset.entered;
-      panel.style.removeProperty("--contact-rise");
-
-    };
-  }, []);
-  const lastSticker = useRef({ x: 0, y: 0, time: -Infinity, index: -1 });
-  const showSticker = (event) => {
-    const tap = event.type === "click";
-    const coarse = window.matchMedia("(pointer: coarse)").matches;
-    const smallScreen = window.matchMedia("(max-width: 767px)").matches;
-    const touchClick = event.nativeEvent?.pointerType === "touch";
-    const touchMode = smallScreen || coarse || touchClick;
-    if (tap ? !touchMode : touchMode || event.pointerType === "touch") return;
-
-    const panel = event.currentTarget;
-    const rect = panel.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    const now = performance.now();
-    const previous = lastSticker.current;
-    if (!tap && event.type === "pointermove" &&
-        (now - previous.time < 100 || Math.hypot(x-previous.x,y-previous.y)<42)) return;
-
-    // Stamp one block per interaction, keeping all previous stickers.
-    // Avoid stacking repeated hover stamps on the same small area.
-    if (!tap && Array.from(panel.querySelectorAll("[data-contact-sticker]")).some(node =>
-      Math.hypot(parseFloat(node.style.left)*rect.width/100-x,parseFloat(node.style.top)*rect.height/100-y)<32
-    )) return;
-    let index = Math.floor(Math.random()*(previous.index<0?12:11));
-    if (previous.index>=0 && index>=previous.index) index++;
-    const sticker=document.createElement("span");
-    sticker.className=styles.contactSticker;
-    sticker.setAttribute("aria-hidden","true");
-    sticker.dataset.contactSticker=tap?"tap":"hover";
-    sticker.style.left=(x/Math.max(1,rect.width)*100)+"%";
-    sticker.style.top=(y/Math.max(1,rect.height)*100)+"%";
-    sticker.style.backgroundImage='url("'+base+'/stickers/contact-blocks.svg")';
-    sticker.style.backgroundPosition=(index%4*100/3)+"% "+(Math.floor(index/4)*50)+"%";
-    sticker.style.setProperty("--turn",(Math.random()*24-12)+"deg");
-    panel.appendChild(sticker);
-    lastSticker.current={x,y,time:now,index};
-  };
   useEffect(() => {
     const el = track.current;
     if (!el) return;
@@ -699,20 +629,7 @@ export default function Home() {
       </div>
       <FrequentlyAskedQuestions />
       <section ref={contact} id="contact" className={styles.contactSection} style={{"--contact-art":`url("${base}/contact-ribbons.jpg")`}} aria-label="Contact">
-        <div className={styles.contactStage}>
-        <div className={styles.contactFrame}>
-        <div
-          className={styles.contactPanel}
-          onPointerEnter={showSticker}
-          onPointerMove={showSticker}
-          onClick={showSticker}
-        >
-          <a href="https://github.com/riiach" target="_blank" rel="noreferrer"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1C4.13 1 1 4.21 1 8.18c0 3.14 1.96 5.81 4.69 6.79c.37.09.31-.17.31-.36v-1.25c-2.12.26-2.21-1.19-2.35-1.43c-.29-.5-.97-.63-.76-.87c.48-.26.98.06 1.55.93c.41.63 1.22.52 1.63.42c.09-.38.28-.71.54-.98c-2.2-.4-3.12-1.78-3.12-3.42c0-.8.25-1.53.76-2.12c-.32-.97.03-1.8.08-1.93c.91-.08 1.85.67 1.93.73c.52-.14 1.11-.22 1.77-.22s1.25.08 1.78.22c.18-.14 1.05-.78 1.9-.71c.05.12.39.94.09 1.9c.51.59.76 1.33.76 2.13c0 1.64-.92 3.02-3.13 3.42a2 2 0 0 1 .44.67c.1.25.15.52.15.79v1.81c.01.14 0 .29.23.29c2.77-.96 4.76-3.65 4.76-6.81c0-3.97-3.13-7.19-7-7.19Z"/></svg>riiach</a>
-          <a href="mailto:riiachoii@gmail.com"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 8.608v8.142a3.25 3.25 0 0 1-3.066 3.245L18.75 20H5.25a3.25 3.25 0 0 1-3.245-3.066L2 16.75V8.608l9.652 5.056a.75.75 0 0 0 .696 0L22 8.608ZM5.25 4h13.5a3.25 3.25 0 0 1 3.234 2.924L12 12.154l-9.984-5.23a3.25 3.25 0 0 1 3.048-2.919L5.25 4h13.5h-13.5Z"/></svg>riiachoii@gmail.com</a>
-          <a href="https://contra.com/ria_choi_wzmyovc8" target="_blank" rel="noreferrer"><ContraLogo />Ria Choi</a>
-        </div>
-        </div>
-        </div>
+        <Guestbook />
       </section>
       <Footer plain art={<FooterGlassPile base={base} />} />
     </main>
