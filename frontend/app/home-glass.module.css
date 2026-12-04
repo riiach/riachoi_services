@@ -415,7 +415,37 @@
 @media(max-width:767px) { .specialtiesHeader { gap:20px; margin-bottom:24px; padding-inline:20px; } }
 
 .introReveal { position:relative; z-index:4; width:100%; }
-.introSurface { position:relative; width:100%; background:#fff; box-shadow:0 -8px 24px -16px rgba(0,0,0,.045),0 -24px 60px -34px rgba(0,0,0,.09); }
+.introSurface { position:relative; width:100%; isolation:isolate; background:#fff; box-shadow:0 -8px 24px -16px rgba(0,0,0,.045),0 -24px 60px -34px rgba(0,0,0,.09); }
+
+/* Fine canvas dots remain concentrated in the lower-right corner.
+   A diagonal white fade and a soft radial mask keep the logo and copy clear. */
+.introSurface::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background-image:
+    linear-gradient(135deg,#fff 0%,#fff 47%,rgba(255,255,255,.94) 57%,rgba(255,255,255,.48) 74%,rgba(255,255,255,0) 96%),
+    radial-gradient(circle at center,#a9a9a9 .55px,transparent .85px);
+  background-size:100% 100%,7px 7px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 80% at 100% 100%,#000 0%,#000 18%,rgba(0,0,0,.75) 39%,rgba(0,0,0,.24) 66%,transparent 92%);
+  mask-image:radial-gradient(ellipse 90% 80% at 100% 100%,#000 0%,#000 18%,rgba(0,0,0,.75) 39%,rgba(0,0,0,.24) 66%,transparent 92%);
+}
+.introSurface > .intro {
+  position:relative;
+  z-index:1;
+}
+@media(max-width:767px) {
+  .introSurface::before {
+    background-image:
+      linear-gradient(150deg,#fff 0%,#fff 62%,rgba(255,255,255,.96) 70%,rgba(255,255,255,.5) 83%,rgba(255,255,255,0) 99%),
+      radial-gradient(circle at center,#a9a9a9 .55px,transparent .85px);
+    -webkit-mask-image:radial-gradient(ellipse 100% 48% at 100% 100%,#000 0%,#000 18%,rgba(0,0,0,.6) 43%,transparent 90%);
+    mask-image:radial-gradient(ellipse 100% 48% at 100% 100%,#000 0%,#000 18%,rgba(0,0,0,.6) 43%,transparent 90%);
+  }
+}
+
 
 /* Diffuse colored light lives outside the white card and follows its rise.
    Reuse the glass-block palette when it becomes available. */
