@@ -118,7 +118,12 @@
 }
 .back { display:inline-block;margin:0 0 30px;text-decoration:none;color:#666;font-size:14px; }
 .back:hover { color:#111; }
-.shell > :global(footer) { margin-top:0; padding-top:clamp(48px,6vw,96px); }
+.shell > :global(footer) {
+  margin-top:0;
+  padding-top:clamp(48px,6vw,96px);
+  padding-inline:calc(max(0px,(100% - 1600px) / 2) + var(--blog-gutter));
+}
+.shell > :global(footer) > div { max-width:none; }
 @media(max-width:767px) {
   .index { padding-top:calc(var(--landing-header-height,112px) + 28px);padding-bottom:48px; }
   .heading { margin-bottom:20px; }
