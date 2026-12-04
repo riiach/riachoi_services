@@ -721,12 +721,16 @@
 }
 .processSlide > .processSection { display:flex; align-items:center; }
 @media(prefers-reduced-motion:no-preference) {
+  .slideGroup > .introSection, .slideGroup > .processSlide {
+    position:sticky;
+    top:min(0px, calc(100svh - var(--slide-height,100svh)));
+  }
   .slideGroup [data-slide="waiting"] > :first-child { opacity:0; }
   .slideGroup [data-slide="entered"] > :first-child {
     animation:sectionArrival 820ms cubic-bezier(.18,.76,.22,1) both;
   }
   @keyframes sectionArrival {
-    from { opacity:0; transform:translateY(clamp(40px,9svh,96px)); }
+    from { opacity:0; transform:translateY(clamp(100px,26svh,240px)); }
     to { opacity:1; transform:none; }
   }
   .contactStage { position:sticky; top:0; }
