@@ -851,16 +851,34 @@
 
 /* The background fills the actual sticky viewport, not the taller
    scroll runway. Fade only at the final section edge into the footer. */
-.contactSection {
-  --contact-art-current:var(--contact-art);
+.canvas {
+  display:block;
+  width:100%;
+  max-width:none;
+  padding:0;
+}
+.canvas > .contactSection {
+  box-sizing:border-box;
+  width:100%;
+  max-width:none;
+  min-width:0;
+  justify-self:stretch;
+  align-self:stretch;
+  margin-inline:0;
+  padding:0;
   background:#fff;
   margin-bottom:0;
 }
-.contactStage {
+.contactSection > .contactStage {
+  box-sizing:border-box;
   width:100%;
+  max-width:none;
+  min-width:0;
   min-height:100svh;
+  grid-template-columns:minmax(0,1fr);
+  margin-inline:0;
   overflow:visible;
-  background:var(--contact-art-current) center center / cover no-repeat;
+  background:var(--contact-art) center center / cover no-repeat;
 }
 .contactSection::after {
   content:"";
@@ -893,13 +911,7 @@
    slide shadow without removing the intended shadows on earlier sections. */
 .faqSection { position:relative; z-index:7; box-shadow:none; }
 
-/* Desktop artwork is the landscape version, not the mobile crop.
-   Preserve the card aspect ratio and cap its size on short displays. */
-/* Landscape tablets use the wide artwork as well. Card sizing remains
-   independent of the background selection. */
-@media(min-width:768px) and (orientation:landscape), (min-width:1024px) and (hover:hover) and (pointer:fine) {
-  .contactSection { --contact-art-current:var(--contact-art-desktop); }
-}
+/* Use the supplied original artwork at every width. Card size is independent. */
 @media(min-width:1024px) and (hover:hover) and (pointer:fine) {
   .contactFrame { width:min(70vw,760px,132svh); max-width:760px; }
 }

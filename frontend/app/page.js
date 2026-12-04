@@ -676,7 +676,7 @@ export default function Home() {
       </div>
       </div>
       <FrequentlyAskedQuestions />
-      <section ref={contact} id="contact" className={styles.contactSection} style={{"--contact-art":`url("${base}/contact-ribbons.jpg")`,"--contact-art-desktop":`url("${base}/contact-ribbons-desktop.webp")`}} aria-label="Contact">
+      <section ref={contact} id="contact" className={styles.contactSection} style={{"--contact-art":`url("${base}/contact-ribbons.jpg")`}} aria-label="Contact">
         <div className={styles.contactStage}>
         <div className={styles.contactFrame}>
         <div
