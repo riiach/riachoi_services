@@ -873,3 +873,20 @@
     pointer-events:none;
   }
 }
+
+
+/* Keep the FAQ transition clean: the opaque section covers any preceding
+   slide shadow without removing the intended shadows on earlier sections. */
+.faqSection { position:relative; z-index:7; box-shadow:none; }
+
+/* Desktop artwork is the landscape version, not the mobile crop.
+   Preserve the card aspect ratio and cap its size on short displays. */
+@media(min-width:1024px) and (hover:hover) and (pointer:fine) {
+  .contactSection {
+    background-image:linear-gradient(to top,#fff,rgba(255,255,255,.88) 22%,rgba(255,255,255,.45) 52%,transparent),var(--contact-art-desktop);
+    background-position:center bottom,center top;
+    background-size:100% clamp(112px,23svh,240px),cover;
+    background-repeat:no-repeat;
+  }
+  .contactFrame { width:min(70vw,760px,132svh); max-width:760px; }
+}
