@@ -137,14 +137,18 @@ export default function WorkProjectDetail({ project }) {
   const [active, setActive] = useState(null);
   const entries = project.entries || [];
   const onClose = () => setActive(null);
+  const workMonth = entries.map(entry => entry.workMonth).filter(Boolean).sort().at(-1);
 
   return (
     <section className={"work-shell work-detail work-detail--" + workFolderColor(project, 0)}>
       <Link href="/work" className="work-back"><ArrowLeft aria-hidden="true" size={17} /> All work</Link>
-      <header className="work-detail__header">
-        <p className="work-eyebrow">PROJECT / {project.title.toUpperCase()}</p>
-        <h1 className="work-heading">{project.title}<span className="work-heading-dot">.</span></h1>
-        <p className="work-lead">{entries.length} {entries.length === 1 ? "piece of work" : "pieces of work"}</p>
+      <header className="work-detail__header work-project-hero">
+        <div className="work-project-hero__copy">
+          {workMonth && <time className="work-project-hero__date" dateTime={workMonth}>{workMonth}</time>}
+          <h1 className="work-heading">{project.title}</h1>
+          <p className="work-project-hero__description">{project.title} is a brand with a focus on creating meaningful experiences and connecting with its audience through thoughtful design.</p>
+        </div>
+        <div className="work-project-hero__image" aria-hidden="true" />
       </header>
       {entries.length ? (
         <div className="work-pieces">
