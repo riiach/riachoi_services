@@ -7,7 +7,7 @@ import { getSwipeDirection, getWrappedImageIndex } from "../../lib/util/portfoli
 const slideInterval = 1400;
 
 export default function ProjectThumbnailCarousel({ images, title }) {
-  const [position, setPosition] = useState(1);
+  const [position, setPosition] = useState(images.length > 1 ? 1 : 0);
   const [hovered, setHovered] = useState(false);
   const [dragOffset, setDragOffset] = useState(0);
   const [animate, setAnimate] = useState(true);
@@ -55,7 +55,7 @@ export default function ProjectThumbnailCarousel({ images, title }) {
     <div
       aria-label={title + " thumbnails"}
       aria-roledescription="carousel"
-      className="relative aspect-[4/3] overflow-hidden rounded-xl bg-primary"
+      className="relative aspect-[16/10] overflow-hidden bg-primary"
       style={{ touchAction: count > 1 ? "pan-y" : "auto" }}
       onPointerEnter={(event) => {
         if (count < 2 || event.pointerType !== "mouse") return;
@@ -66,7 +66,7 @@ export default function ProjectThumbnailCarousel({ images, title }) {
         if (event.pointerType !== "mouse") return;
         setHovered(false);
         setAnimate(false);
-        setPosition(1);
+        setPosition(count > 1 ? 1 : 0);
         setDragOffset(0);
       }}
       onTouchStart={(event) => {
@@ -135,7 +135,7 @@ export default function ProjectThumbnailCarousel({ images, title }) {
                 unoptimized={image.unoptimized}
                 fill
                 draggable={false}
-                sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 100vw"
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                 className="select-none object-cover"
               />
             </div>
