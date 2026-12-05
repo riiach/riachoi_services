@@ -37,7 +37,7 @@
 .articles { box-sizing:border-box; width:min(100%,1600px); margin-inline:auto; padding:clamp(64px,8vw,128px) var(--about-gutter); background:#fff; }
 .articleHeading { position:relative; margin:clamp(28px,4vw,56px) 0 32px; padding-right:100px; }
 .articleHeading h2 { margin:0; font-size:clamp(36px,4vw,64px); font-weight:500; letter-spacing:-.055em; line-height:1.1; }
-.articleHeading p { margin:18px 0 0; padding-top:18px; border-top:1px solid #d9dce0; max-width:42ch; color:#62666b; line-height:1.5; }
+.articleHeading p { margin:18px 0 0; padding-top:0; border-top:0; max-width:42ch; color:#62666b; line-height:1.5; }
 .viewMore,.readMore { display:inline-flex; width:fit-content; text-decoration:none; font-size:13px; padding:9px 14px; border:1px solid #222; color:#111; }
 .viewMore { position:absolute; right:0; bottom:0; background:#111; color:#fff; }
 .articleGrid { display:grid; grid-template-columns:minmax(0,1.42fr) minmax(0,1fr); gap:12px; align-items:stretch; }
