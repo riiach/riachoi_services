@@ -502,6 +502,7 @@ function restoreCanvasEntry(entry) {
 function Guestbook() {
   const [entries, setEntries] = useState([]);
   const [name, setName] = useState("User1");
+  const [ownerId, setOwnerId] = useState(null);
   const [loaded, setLoaded] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [tool, setTool] = useState(null);
@@ -514,6 +515,7 @@ function Guestbook() {
   const [draft, setDraft] = useState(null);
   const [fresh, setFresh] = useState(new Set());
   const [editing, setEditing] = useState(false);
+  const [editingNote, setEditingNote] = useState(false);
   const dialog = useRef(null);
   const toolButtons = useRef({});
   const gesture = useRef(null);
@@ -530,19 +532,30 @@ function Guestbook() {
   const closing = useRef(false);
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey));
-      if (Array.isArray(saved?.entries)) setEntries(saved.entries.filter(entry => entry && Number.isFinite(entry.x) && Number.isFinite(entry.y) &&
-        (!isDrawing(entry.type) || Array.isArray(entry.points))).map(restoreCanvasEntry));
-      if (typeof saved?.name === "string") setName(saved.name);
-    } catch {}
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
+    const visitorId = typeof saved?.ownerId === "string" && saved.ownerId ? saved.ownerId : crypto.randomUUID();
+    const visitorName = typeof saved?.name === "string" && saved.name.trim() ? saved.name : "User1";
+    setOwnerId(visitorId);
+    setName(visitorName);
+    if (Array.isArray(saved?.entries)) {
+      setEntries(saved.entries.filter(entry => entry && Number.isFinite(entry.x) && Number.isFinite(entry.y) &&
+        (!isDrawing(entry.type) || Array.isArray(entry.points))).map(entry => {
+          const restored = restoreCanvasEntry(entry);
+          return {
+            ...restored,
+            ownerId:entry.ownerId ?? visitorId,
+            authorName:entry.authorName ?? (entry.ownerId && entry.ownerId !== visitorId ? "Guest" : visitorName),
+          };
+        }));
+    }
     setLoaded(true);
   }, []);
 
   useEffect(() => {
     if (!loaded) return;
-    try { localStorage.setItem(storageKey, JSON.stringify({entries, name})); } catch {}
-  }, [entries, name, loaded]);
+    try { localStorage.setItem(storageKey, JSON.stringify({entries, name, ownerId})); } catch {}
+  }, [entries, name, ownerId, loaded]);
 
   function updateCamera(next) {
     const frame = viewport.current;
@@ -569,7 +582,7 @@ function Guestbook() {
     const frame = viewport.current;
     if (!expanded || tool || !frame) return;
     const wheel = event => {
-      if (event.target.closest("form")) return;
+      if (event.target.closest("form,textarea")) return;
       event.preventDefault();
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? frame.clientHeight : 1);
       zoomAt(camera.current.zoom * Math.exp(-delta * .0015),{x:event.clientX,y:event.clientY});
@@ -654,6 +667,7 @@ function Guestbook() {
   function select(id) {
     setSelected(id);
     setEditing(false);
+    setEditingNote(false);
   }
 
   function chooseTool(value) {
@@ -670,9 +684,10 @@ function Guestbook() {
 
   function add(entry) {
     const id = crypto.randomUUID();
-    setEntries(current => [...current, {...entry, id, space:"world"}]);
+    setEntries(current => [...current, {...entry, id, space:"world", ownerId, authorName:name}]);
     setFresh(current => new Set(current).add(id));
     select(entry.type === "note" || !revealed.current ? id : null);
+    if (entry.type === "note") setEditingNote(true);
     revealed.current = true;
   }
 
@@ -696,7 +711,7 @@ function Guestbook() {
   }
 
   function start(event) {
-    if (!loaded || event.button !== 0 || event.target.closest("form,a")) return;
+    if (!loaded || event.button !== 0 || event.target.closest("form,a,textarea")) return;
     const surface = event.currentTarget;
     const point = {x:event.clientX,y:event.clientY};
     if (gesture.current) {
@@ -707,7 +722,8 @@ function Guestbook() {
       return;
     }
     const onMark = Boolean(event.target.closest("button,[role=button]"));
-    if (onMark && event.pointerType !== "touch") return;
+    const onDrawing = Boolean(event.target.closest("[data-drawing]")) && isDrawing(tool);
+    if (onMark && !onDrawing && event.pointerType !== "touch") return;
     if (!tool && !expanded) return;
     if (picker) {
       setPicker(null);
@@ -715,7 +731,7 @@ function Guestbook() {
     }
     const startPoint = position(surface,point);
     const touch = event.pointerType === "touch";
-    const mode = onMark || !tool ? "pan" : isDrawing(tool) ? "draw" : tool === "tape" ? "tape" : "stamp";
+    const mode = onDrawing ? "draw" : onMark || !tool ? "pan" : isDrawing(tool) ? "draw" : tool === "tape" ? "tape" : "stamp";
     gesture.current = {id:event.pointerId,mode,startPoint,point,moved:false,touch,onMark};
     pointers.current.set(event.pointerId,point);
     if (!onMark) {
@@ -726,7 +742,7 @@ function Guestbook() {
       const [x,y] = startPoint;
       const entry = {type:tool,ink:ink[tool],x,y,points:[[x,y],[x + .5,y]]};
       gesture.current.entry = entry;
-      setDraft(entry);
+      if (!onMark) setDraft(entry);
     }
   }
 
@@ -755,7 +771,11 @@ function Guestbook() {
     }
     const end = position(event.currentTarget,point);
     if (current.mode === "draw") {
-      current.entry.points.push(end);
+      if (current.onMark && !current.moved) return;
+      const samples = current.entry.points;
+      const [lastX,lastY] = samples[samples.length - 1];
+      if (Math.hypot(end[0] - lastX,end[1] - lastY) * camera.current.zoom < 1.4) return;
+      samples.push(end);
       setDraft({...current.entry});
     } else if (current.mode === "tape" && current.moved) {
       setDraft(tapeEntry(current.startPoint,end));
@@ -777,8 +797,14 @@ function Guestbook() {
     gesture.current = null;
     setDraft(null);
     if (event.type !== "pointerup") return;
-    if (current.mode === "draw") add(current.entry);
-    else if (current.mode === "tape") {
+    if (current.mode === "draw") {
+      if (current.onMark && !current.moved) return;
+      const end = position(event.currentTarget,{x:event.clientX,y:event.clientY});
+      const samples = current.entry.points;
+      const [lastX,lastY] = samples[samples.length - 1];
+      if (Math.hypot(end[0] - lastX,end[1] - lastY) * camera.current.zoom >= 1) samples.push(end);
+      add(current.entry);
+    } else if (current.mode === "tape") {
       add(tapeEntry(current.startPoint,position(event.currentTarget,{x:event.clientX,y:event.clientY})));
     } else if (current.mode === "stamp" && !current.moved) {
       const [x,y] = current.startPoint;
@@ -794,16 +820,26 @@ function Guestbook() {
     }} />;
   }
 
-  function renderStroke(entry) {
-    const points = entry.points.map(point => point.join(",")).join(" ");
+  function renderStroke(entry, interactive = false) {
+    const samples = entry.points;
+    if (!samples.length) return null;
+    let path = "M" + samples[0].join(",");
+    for (let index = 1; index < samples.length - 1; index++) {
+      const [x,y] = samples[index];
+      const [nextX,nextY] = samples[index + 1];
+      path += ` Q${x},${y} ${(x + nextX) / 2},${(y + nextY) / 2}`;
+    }
+    path += " L" + samples[samples.length - 1].join(",");
     const palette = inkPalettes[entry.type];
     const color = (palette[entry.ink] || palette[0])[1];
-    if (entry.type === "highlighter") {
-      return <polyline className={styles.guestbookHighlighter} stroke={color} points={points} vectorEffect="non-scaling-stroke" />;
-    }
     return <>
-      <polyline className={styles.guestbookPencilBase} stroke={color} points={points} vectorEffect="non-scaling-stroke" />
-      <polyline className={styles.guestbookPencilGrain} stroke={color} points={points} vectorEffect="non-scaling-stroke" />
+      {entry.type === "highlighter"
+        ? <path className={styles.guestbookHighlighter} stroke={color} d={path} vectorEffect="non-scaling-stroke" />
+        : <>
+          <path className={styles.guestbookPencilBase} stroke={color} d={path} vectorEffect="non-scaling-stroke" />
+          <path className={styles.guestbookPencilGrain} stroke={color} d={path} vectorEffect="non-scaling-stroke" />
+        </>}
+      {interactive && <path className={styles.guestbookStrokeHit} d={path} vectorEffect="non-scaling-stroke" />}
     </>;
   }
 
@@ -817,7 +853,23 @@ function Guestbook() {
       width:(frame?.clientWidth || 320) / view.zoom,
       height:(frame?.clientHeight || 240) / view.zoom,
     };
-    const bubbleInset = Math.min(visible.width / 2,110 / view.zoom);
+    const ownsActive = Boolean(active && ownerId && active.ownerId === ownerId);
+    let right = active?.x;
+    let top = active?.y;
+    if (active && isDrawing(active.type)) {
+      for (const [x,y] of active.points) {
+        right = Math.max(right,x);
+        top = Math.min(top,y);
+      }
+    } else if (active?.type === "tape" && active.width) {
+      const angle = active.angle * Math.PI / 180;
+      right += (Math.abs(Math.cos(angle)) * active.width + Math.abs(Math.sin(angle)) * 28) / 2;
+      top -= (Math.abs(Math.sin(angle)) * active.width + Math.abs(Math.cos(angle)) * 28) / 2;
+    } else if (active) {
+      right += active.type === "note" ? 56 : 44;
+      top -= active.type === "note" ? 49 : 24;
+    }
+    const labelInset = Math.min(visible.width / 2,(ownsActive ? 150 : 92) / view.zoom);
     return <div ref={boardRef} className={styles.guestbookBoard} data-expanded={expanded}>
       <div ref={viewport} className={styles.guestbookViewport}>
       <div className={styles.guestbookSurface} data-tool={tool} style={{
@@ -827,10 +879,11 @@ function Guestbook() {
         onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} aria-label="Guestbook canvas">
         <svg className={styles.guestbookDrawing} viewBox={`0 0 ${canvasSize.width} ${canvasSize.height}`} preserveAspectRatio="none" aria-label="Canvas drawings">
           {entries.filter(entry => isDrawing(entry.type)).map(entry =>
-            <g key={entry.id} role="button" tabIndex={0} aria-label="Show drawing author"
+            <g key={entry.id} className={styles.guestbookStroke} data-drawing data-fresh={fresh.has(entry.id)}
+              role="button" tabIndex={0} aria-label="Show drawing author"
               onClick={() => select(entry.id)}
               onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(entry.id); } }}>
-              {renderStroke(entry)}
+              {renderStroke(entry,true)}
             </g>)}
           {draft && isDrawing(draft.type) && renderStroke(draft)}
         </svg>
@@ -838,18 +891,28 @@ function Guestbook() {
         {entries.filter(entry => !isDrawing(entry.type)).map(entry => {
           const sticker = entry.type === "sticker" || entry.type === "tape" ? stickersById.get(entry.stickerId) : null;
           const note = entry.type === "note" ? notesById.get(entry.noteId) : null;
-          return <button type="button" key={entry.id} className={styles.guestbookMark} data-kind={entry.type}
+          const inline = entry.type === "note" && editingNote && entry.id === selected &&
+            ownerId && entry.ownerId === ownerId;
+          const Mark = inline ? "div" : "button";
+          return <Mark type={inline ? undefined : "button"} key={entry.id} className={styles.guestbookMark} data-kind={entry.type}
             data-designed-note={note ? true : undefined} data-tape-strip={entry.width ? true : undefined}
             data-fresh={fresh.has(entry.id)} style={{left:entry.x,top:entry.y}}
-            aria-label={entry.type === "note" ? entry.text || "Guestbook note" : "Show " + entry.type + " author"}
-            onClick={() => select(entry.id)}>
+            aria-label={inline ? undefined : entry.type === "note" ? entry.text || "Guestbook note" : "Show " + entry.type + " author"}
+            onClick={inline ? undefined : () => select(entry.id)}>
             {entry.type === "tape" && entry.width && sticker ? renderTape(entry)
               : sticker ? <img className={styles.guestbookStickerArt} src={sticker.src} alt="" draggable={false} />
-              : note ? <>
-                <img className={styles.guestbookNoteArt} src={note.src} alt="" draggable={false} />
-                {entry.text && <span className={styles.guestbookNoteText}>{entry.text}</span>}
+              : entry.type === "note" ? <>
+                {note ? <img className={styles.guestbookNoteArt} src={note.src} alt="" draggable={false} />
+                  : <span className={styles.guestbookLegacyNote} aria-hidden="true" />}
+                {inline ? <textarea className={styles.guestbookNoteText} aria-label="Guestbook note"
+                  placeholder="Leave a note…" maxLength={120} value={entry.text || ""} autoFocus
+                  onBlur={() => setEditingNote(false)}
+                  onChange={event => {
+                    const text = event.target.value;
+                    setEntries(current => current.map(item => item.id === entry.id && item.ownerId === ownerId ? {...item,text} : item));
+                  }} /> : entry.text && <span className={styles.guestbookNoteText}>{entry.text}</span>}
               </> : <span>{entry.type === "sticker" ? "✦" : entry.text}</span>}
-          </button>;
+          </Mark>;
         })}
         <div className={styles.guestbookContacts} aria-label="Contact links">
           <a href="https://github.com/riiach" target="_blank" rel="noreferrer" aria-label="GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1C4.13 1 1 4.21 1 8.18c0 3.14 1.96 5.81 4.69 6.79c.37.09.31-.17.31-.36v-1.25c-2.12.26-2.21-1.19-2.35-1.43c-.29-.5-.97-.63-.76-.87c.48-.26.98.06 1.55.93c.41.63 1.22.52 1.63.42c.09-.38.28-.71.54-.98c-2.2-.4-3.12-1.78-3.12-3.42c0-.8.25-1.53.76-2.12c-.32-.97.03-1.8.08-1.93c.91-.08 1.85.67 1.93.73c.52-.14 1.11-.22 1.77-.22s1.25.08 1.78.22c.18-.14 1.05-.78 1.9-.71c.05.12.39.94.09 1.9c.51.59.76 1.33.76 2.13c0 1.64-.92 3.02-3.13 3.42a2 2 0 0 1 .44.67c.1.25.15.52.15.79v1.81c.01.14 0 .29.23.29c2.77-.96 4.76-3.65 4.76-6.81c0-3.97-3.13-7.19-7-7.19Z"/></svg> <span>riiach</span></a>
@@ -857,25 +920,28 @@ function Guestbook() {
           <a href="https://contra.com/ria_choi_wzmyovc8" target="_blank" rel="noreferrer"><ContraLogo /> <span>Ria Choi</span></a>
         </div>
         {active && <form className={styles.guestbookBubble} style={{
-          left:clamp(active.x,visible.left+bubbleInset,visible.left+visible.width-bubbleInset),
-          top:clamp(active.y,visible.top+Math.min(visible.height,(active.type === "note" ? 125 : 70) / view.zoom),visible.top+visible.height),
-        }}
-          onSubmit={event => { event.preventDefault(); setEditing(false); }}>
-          <button type="button" className={styles.guestbookDelete} aria-label={"Delete " + active.type}
-            onClick={() => {
-              setEntries(current => current.filter(entry => entry.id !== active.id));
-              setFresh(current => { const next = new Set(current); next.delete(active.id); return next; });
-              select(null);
-            }}><X size={14} /></button>
-          {editing ? <input aria-label="Display name" maxLength={24} defaultValue={name} autoFocus
-            onBlur={event => { setName(event.target.value.trim() || "User1"); setEditing(false); }}
-            onKeyDown={event => { if (event.key === "Enter") event.currentTarget.blur(); }} />
-            : <div className={styles.guestbookAuthor}><span>{name}</span><button type="button" aria-label="Edit display name" onClick={() => setEditing(true)}>✎</button></div>}
-          {active.type === "note" && <textarea aria-label="Guestbook note" placeholder="Leave a note…" maxLength={120}
-            value={active.text} onChange={event => {
-              const text = event.target.value;
-              setEntries(current => current.map(entry => entry.id === active.id ? {...entry,text} : entry));
-            }} />}
+          left:clamp(right,visible.left+labelInset,visible.left+visible.width-6 / view.zoom),
+          top:clamp(top,visible.top+Math.min(visible.height,42 / view.zoom),visible.top+visible.height),
+        }} onSubmit={event => { event.preventDefault(); setEditing(false); }}>
+          <div className={styles.guestbookAuthor}>
+            {ownsActive && editing ? <input aria-label="Display name" maxLength={24} defaultValue={name} autoFocus
+              onBlur={event => {
+                const next = event.target.value.trim() || "User1";
+                setName(next);
+                setEntries(current => current.map(entry => entry.ownerId === ownerId ? {...entry,authorName:next} : entry));
+                setEditing(false);
+              }} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); event.currentTarget.blur(); } }} />
+              : ownsActive ? <button type="button" className={styles.guestbookAuthorName} aria-label="Edit display name"
+                onClick={() => setEditing(true)}>{active.authorName}</button> : <span>{active.authorName}</span>}
+            {ownsActive && active.type === "note" && <button type="button" aria-label="Edit note"
+              onClick={() => setEditingNote(true)}><Pencil size={14} /></button>}
+            {ownsActive && <button type="button" aria-label={"Delete " + active.type}
+              onClick={() => {
+                setEntries(current => current.filter(entry => entry.id !== active.id || entry.ownerId !== ownerId));
+                setFresh(current => { const next = new Set(current); next.delete(active.id); return next; });
+                select(null);
+              }}><X size={15} /></button>}
+          </div>
         </form>}
       </div>
       </div>

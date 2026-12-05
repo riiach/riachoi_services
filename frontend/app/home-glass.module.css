@@ -1053,12 +1053,21 @@
 }
 .guestbookSurface[data-tool] { cursor:crosshair; touch-action:none; }
 .guestbookDrawing { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-.guestbookDrawing polyline { fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.guestbookDrawing path { fill:none; stroke-linecap:round; stroke-linejoin:round; }
 .guestbookPencilBase { stroke-width:1.7px; opacity:.38; }
 .guestbookPencilGrain { stroke-width:2px; opacity:.84; stroke-dasharray:1.3px .65px .55px .7px 2.2px .55px; }
 .guestbookHighlighter { stroke-width:12px; opacity:.38; }
 .guestbookDrawing g { pointer-events:stroke; cursor:pointer; }
-.guestbookSurface:is([data-tool=pencil],[data-tool=highlighter]) .guestbookDrawing g { pointer-events:none; }
+.guestbookStrokeHit { stroke:transparent; stroke-width:18px; }
+.guestbookStroke { transform-box:fill-box; transform-origin:center; }
+@media(prefers-reduced-motion:no-preference) {
+  .guestbookStroke[data-fresh=true] { animation:strokeStamp .34s cubic-bezier(.22,.76,.3,1) both; }
+  @keyframes strokeStamp {
+    0% { transform:scale(1); }
+    43% { transform:scale(1.09); }
+    100% { transform:scale(1); }
+  }
+}
 .guestbookExpand,.guestbookToolbar button {
   color:#25202c; background:white; border:1px solid #e4e0e8;
   border-radius:11px; cursor:pointer; width:42px; height:42px; font-size:21px;
@@ -1097,18 +1106,22 @@
 
 .guestbookMark[data-kind=sticker] span { color:#8152de; font-size:56px; line-height:1; text-shadow:0 3px 5px #dfcef9; }
 .guestbookMark[data-kind=tape]:not([data-tape-strip]) span { width:76px; height:23px; background:#febacb; opacity:.8; transform:rotate(-12deg); }
-.guestbookMark[data-kind=note]:not([data-designed-note]) span {
-  width:96px; min-height:84px; padding:9px; background:#fff0a8; color:#272017;
-  box-shadow:0 3px 8px #24201a26; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere;
+.guestbookLegacyNote {
+  width:96px; height:84px; background:#fff0a8; box-shadow:0 3px 8px #24201a26;
 }
 .guestbookNoteArt { display:block; width:112px; height:98px; object-fit:contain; }
 .guestbookNoteText {
   position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-  box-sizing:border-box; max-width:86px; max-height:70px; overflow:hidden;
-  padding:3px 5px; border-radius:4px; background:rgba(255,255,255,.88);
+  display:block; box-sizing:border-box; width:70%; max-height:74%; height:70%;
+  padding:2px 3px; margin:0; border:0; background:transparent;
   color:#272017; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere;
-  font-size:11px; line-height:1.2;
+  font-family:inherit; font-size:13px; font-weight:500; line-height:1.3;
 }
+.guestbookNoteText:not(textarea) { overflow:hidden; }
+textarea.guestbookNoteText {
+  resize:none; box-shadow:none; outline:none; touch-action:auto;
+}
+.guestbookMark:has(.guestbookNoteText:focus) { z-index:2; }
 .guestbookInkPicker { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; }
 .guestbookInkSwatch { width:22px; height:22px; border:1px solid #24202b24; border-radius:50%; }
 @media(prefers-reduced-motion:no-preference) {
@@ -1120,19 +1133,17 @@
   }
 }
 .guestbookBubble {
-  position:absolute; z-index:2; max-width:min(180px,65%); transform:translate(-50%,calc(-100% - 10px));
-  padding:6px 10px; border-radius:10px; background:#161616; color:white; font-size:13px;
+  position:absolute; z-index:3; max-width:174px; transform:translate(-100%,calc(-100% - 4px));
+  margin:0; padding:3px 5px; border-radius:9px; background:#161616; color:white; font-size:12px;
 }
-.guestbookAuthor { display:flex; gap:8px; align-items:center; overflow-wrap:anywhere; }
-.guestbookAuthor button { color:white; background:none; border:0; cursor:pointer; }
-.guestbookBubble input,.guestbookBubble textarea { display:block; width:100%; color:#161616; border-radius:5px; padding:4px; }
-.guestbookBubble textarea { min-height:44px; margin-block:4px; }
-.guestbookDelete {
-  position:absolute; top:-13px; right:-13px; width:28px; height:28px;
-  display:grid; place-items:center; padding:0; border:1px solid #e4e0e8;
-  border-radius:50%; background:white; color:#25202c; cursor:pointer;
-  box-shadow:0 2px 8px rgba(32,24,48,.18);
+.guestbookAuthor { display:flex; align-items:center; gap:3px; overflow-wrap:anywhere; }
+.guestbookAuthor button {
+  display:grid; place-items:center; min-width:24px; height:25px; padding:0 3px;
+  color:white; background:none; border:0; border-radius:4px; cursor:pointer;
 }
+.guestbookAuthor button:hover { background:#ffffff26; }
+.guestbookAuthorName { max-width:96px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.guestbookAuthor input { width:88px; min-width:0; color:#161616; border:0; border-radius:4px; padding:3px 4px; }
 .guestbookTapeDraft { position:absolute; transform:translate(-50%,-50%); pointer-events:none; }
 .guestbookTapeStrip {
   display:block; height:28px; background-repeat:repeat-x; background-size:88px 100%;
