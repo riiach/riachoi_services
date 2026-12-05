@@ -23,7 +23,7 @@ export default function WorkExplorer({ projects }) {
                 <h2>{project.title}</h2>
                 <div className="work-gallery-bottom">{cardDescription && <p className="work-gallery-description">{cardDescription}</p>}</div>
               </div>
-              <span className="work-gallery-action">Explore more <span aria-hidden="true">⟶</span></span>
+              <span className="work-gallery-action">Explore more <span aria-hidden="true">↗</span></span>
             </Link>
           );
         })}
