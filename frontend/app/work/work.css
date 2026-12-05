@@ -579,3 +579,8 @@
 .work-detail-entry[data-selected="true"]{animation:work-category-enter 380ms cubic-bezier(.22,1,.36,1) both;}
 @keyframes work-category-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.work-detail-nav__description,.work-detail-nav__item button{transition:none}.work-detail-entry[data-selected="true"]{animation:none}}
+
+/* Explore more: directional arrow feedback. */
+.work-gallery-action svg { transition:transform 280ms cubic-bezier(.22,1,.36,1); }
+.work-gallery-action:is(:hover,:focus-visible) svg { transform:translate(4px,-4px); }
+@media(prefers-reduced-motion:reduce){.work-gallery-action svg{transition:none}.work-gallery-action:is(:hover,:focus-visible) svg{transform:none}}
