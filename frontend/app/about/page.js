@@ -4,6 +4,7 @@ import LandingHeader from "../../components/layout/LandingHeader";
 import Footer from "../../components/layout/Footer";
 import Link from "next/link";
 import { urlFor } from "../../sanity/image";
+import { client } from "../../sanity/client";
 import styles from "./about.module.css";
 
 const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
@@ -19,7 +20,8 @@ const principles = [
 ];
 
 export default async function About() {
-  const [posts, blogPosts, projects] = await Promise.all([getAboutPosts(), getPosts(), getWorkProjects()]);
+  const [posts, blogPosts, projects, systemsArticle] = await Promise.all([getAboutPosts(), getPosts(), getWorkProjects(), client.fetch('*[_type == "article" && slug.current == "systems-and-technical-documents"][0]{featuredImage, featuredImageUrl}', {}, { perspective: "published", next: { revalidate: 60, tags: ["sanity-content"] } })]);
+  const systemsThumbnail = systemsArticle?.featuredImageUrl || (systemsArticle?.featuredImage?.asset ? urlFor(systemsArticle.featuredImage).width(900).auto("format").url() : null);
   const featured = blogPosts.find(post => /semantic\s+caching/i.test(post.title || "") && /context\s+caching/i.test(post.title || ""))
     || blogPosts.find(post => post.slug === "context-caching-vs-semantic-memory");
   const verde = projects.find(project => project.slug === "verde");
@@ -30,7 +32,7 @@ export default async function About() {
       href: brand ? `/work/${verde.slug}#brand-system` : undefined,
       image: brand?.image?.url || verde?.thumbnails?.[0]?.url },
     { title: "Systems & Technical Documents", description: "Discover how I document systems and evaluate engineering choices to find the right solution.",
-      href: "/about/systems-and-technical-documents" },
+      href: "/about/systems-and-technical-documents", image: systemsThumbnail },
     { title: "Certifications & Awards", description: "Explore the certifications I’ve earned, what I’ve learned along the way, and the awards I’ve received.", href: "/certification", image: base + "/about/get_to_know_me.png" },
   ];
   return (
