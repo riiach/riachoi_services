@@ -301,8 +301,3 @@
   .relatedGrid { grid-template-columns:minmax(0,1fr); gap:32px; }
   .relatedHeader { margin-bottom:20px; }
 }
-
-/* Smooth heading selection without shifting the reading layout. */
-@media(prefers-reduced-motion:no-preference) {
-  .articleToc a { transition:color 240ms ease, opacity 240ms ease; }
-}
