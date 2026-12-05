@@ -2,6 +2,7 @@ import { getAboutPosts, getPosts } from "../../sanity/data";
 import BlogContent from "../../sections/content/BlogContent";
 import LandingHeader from "../../components/layout/LandingHeader";
 import Footer from "../../components/layout/Footer";
+import AboutVideo from "./about-video";
 import Link from "next/link";
 import { urlFor } from "../../sanity/image";
 import styles from "./about.module.css";
@@ -80,7 +81,7 @@ export default async function About() {
         </div>
       </section>
       <section className={styles.videoSection} aria-label="Studio video">
-        <div className={styles.videoFrame} aria-hidden="true" />
+        <AboutVideo />
       </section>
       <Footer plain />
     </main>

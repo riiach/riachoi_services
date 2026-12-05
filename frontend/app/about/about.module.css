@@ -59,5 +59,61 @@
 @media(max-width:480px) { .articleHeading { padding-right:0; } .viewMore { position:static; margin-top:16px; } .smallArticle { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); } .articlePlaceholder { min-height:160px; } }
 
 .videoSection { width:min(100%,1600px); margin-inline:auto; padding:0 var(--about-gutter) clamp(40px,6vw,88px); box-sizing:border-box; }
-.videoFrame { width:100%; aspect-ratio:16/9; background:#f5f5f5; overflow:hidden; border-radius:0; }
-.videoFrame video { display:block; width:100%; height:100%; object-fit:cover; }
+.videoFrame {
+  position:relative; width:100%; aspect-ratio:16/9; overflow:hidden;
+  border-radius:clamp(8px,1vw,14px); background:#111;
+}
+.videoFrame video { display:block; width:100%; height:100%; object-fit:contain; }
+.videoFrame:fullscreen { width:100%; height:100%; border-radius:0; }
+.videoControls {
+  position:absolute; inset:auto 0 0; display:flex; align-items:center;
+  gap:clamp(4px,1.2vw,20px); padding:clamp(18px,3.5vw,52px) clamp(10px,2vw,28px) clamp(7px,1.4vw,20px);
+  color:white; background:linear-gradient(to bottom,transparent,rgba(0,0,0,.58));
+}
+.videoControls > button,.videoOptions summary {
+  appearance:none; display:grid; place-items:center; flex:none;
+  width:40px; height:40px; padding:0; border:0; border-radius:8px;
+  color:inherit; background:transparent; cursor:pointer;
+}
+.videoControls svg { width:20px; height:20px; }
+.videoControls button:hover,.videoOptions summary:hover { background:rgba(255,255,255,.16); }
+.videoControls :is(button,input,summary):focus-visible { outline:2px solid white; outline-offset:2px; }
+.videoTime {
+  flex:none; white-space:nowrap; font-size:clamp(12px,1.2vw,18px);
+  font-variant-numeric:tabular-nums; text-shadow:0 1px 3px rgba(0,0,0,.75);
+}
+.videoProgress {
+  appearance:none; flex:1; min-width:24px; height:32px; margin:0;
+  background:transparent; cursor:pointer;
+}
+.videoProgress:disabled { cursor:default; }
+.videoProgress::-webkit-slider-runnable-track {
+  height:8px; border-radius:999px;
+  background:linear-gradient(to right,white var(--video-progress),rgba(255,255,255,.34) var(--video-progress));
+}
+.videoProgress::-moz-range-track {
+  height:8px; border-radius:999px;
+  background:linear-gradient(to right,white var(--video-progress),rgba(255,255,255,.34) var(--video-progress));
+}
+.videoProgress::-webkit-slider-thumb { appearance:none; width:8px; height:8px; border:0; border-radius:50%; background:white; }
+.videoProgress::-moz-range-thumb { width:8px; height:8px; border:0; border-radius:50%; background:white; }
+.videoOptions { position:relative; flex:none; }
+.videoOptions summary { list-style:none; }
+.videoOptions summary::-webkit-details-marker { display:none; }
+.videoSpeeds {
+  position:absolute; right:0; bottom:calc(100% + 6px); display:flex; gap:3px;
+  padding:5px; border-radius:9px; background:rgba(26,26,26,.92);
+}
+.videoSpeeds button {
+  min-width:40px; min-height:36px; padding:3px; border:0; border-radius:5px;
+  color:white; background:transparent; font:inherit; cursor:pointer;
+}
+.videoSpeeds button[aria-pressed=true] { background:#555; }
+.videoError {
+  position:absolute; inset:0 0 auto; margin:0; padding:12px;
+  text-align:center; color:white; background:rgba(0,0,0,.7);
+}
+@media(max-width:640px) {
+  .videoControls > button,.videoOptions summary { width:32px; height:36px; }
+  .videoControls svg { width:17px; height:17px; }
+}
