@@ -28,8 +28,9 @@ export default async function About() {
   const articles = [
     { title: "The VERDE Brand System", description: "Explore how I develop and deliver a cohesive brand system.",
       href: brand ? `/work/${verde.slug}#brand-system` : undefined,
-      image: brand?.image?.url || verde?.thumbnails?.[0]?.url },
-    { title: "Systems & Technical Documentation", description: "Discover how I document systems and evaluate engineering choices to find the right solution." },
+      image: brand?.image?.url || verde?.thumbnails?.[0]?.url, linkLabel: "View brand system" },
+    { title: "Systems & Technical Documents", description: "Discover how I document systems and evaluate engineering choices to find the right solution.",
+      href: "/about/systems-and-technical-documents", linkLabel: "Read more" },
     { title: "Get to Know Me", description: "Learn about my computer science studies and the journey that shaped my approach to programming." },
   ];
   return (
@@ -82,7 +83,7 @@ export default async function About() {
           </article>
           <div className={styles.articleStack}>
             {articles.map(article => <article className={styles.smallArticle} key={article.title}>
-              <div className={styles.articleCopy}><h3>{article.title}</h3><p>{article.description}</p>{article.href && <Link className={styles.readMore} href={article.href}>View brand system</Link>}</div>
+              <div className={styles.articleCopy}><h3>{article.title}</h3><p>{article.description}</p>{article.href && <Link className={styles.readMore} href={article.href}>{article.linkLabel}</Link>}</div>
               <div className={styles.articlePlaceholder}>{article.image && <img src={article.image} alt="" />}</div>
             </article>)}
           </div>
