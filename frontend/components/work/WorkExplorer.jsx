@@ -13,14 +13,16 @@ export default function WorkExplorer({ projects }) {
         {slots.map((project, index) => {
           if (!project) return <div key={"empty-" + index} className="work-gallery-tile work-gallery-empty" aria-hidden="true" />;
           const photo = workFolderImages(project)[0];
+          const description = project.entries?.find(entry => typeof entry.description === "string" && entry.description.trim())?.description;
           const subtitle = (project.workTypes || []).filter(Boolean).join(" · ") || project.entries?.[0]?.workType || "";
           return (
             <Link className="work-gallery-tile" key={project._id || project.slug} href={"/work/" + encodeURIComponent(project.slug)} aria-label={"Open " + project.title + " project"}>
               {photo?.url && <Image src={photo.url} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw" className="work-gallery-image" />}
               <div className="work-gallery-overlay">
                 <h2>{project.title}</h2>
-                {subtitle && <p>{subtitle}</p>}
+                <div className="work-gallery-bottom">{subtitle && <p>{subtitle}</p>}{description && <p className="work-gallery-description">{description}</p>}</div>
               </div>
+              <span className="work-gallery-action">EXPLORE MORE <span aria-hidden="true">⟶</span></span>
             </Link>
           );
         })}
