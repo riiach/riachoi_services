@@ -54,5 +54,7 @@ await fs.writeFile(workDetail,(await fs.readFile(workDetail,'utf8')).replace('im
 const dataFile = path.join(root,'sanity','data.js');
 await fs.writeFile(dataFile,(await fs.readFile(dataFile,'utf8')).replace('const workOptions = { cache: "no-store" };','const workOptions = options;'));
 
+const portfolioIndex = path.join(app,'portfolio','page.js');
+await fs.writeFile(portfolioIndex,(await fs.readFile(portfolioIndex,'utf8')).replace('export const revalidate = 60;','export const dynamic = "force-static";'));
 const portfolioDetail = path.join(app,'portfolio','[slug]','page.js');
-await fs.writeFile(portfolioDetail,(await fs.readFile(portfolioDetail,'utf8')).replace('import { getPortfolioProject }','import { getPortfolioProject, getPortfolioProjects }').replace('export function generateStaticParams() { return []; }','export async function generateStaticParams() { return (await getPortfolioProjects()).filter(project => project.slug).map(project => ({slug:project.slug})); }'));
+await fs.writeFile(portfolioDetail,(await fs.readFile(portfolioDetail,'utf8')).replace('export const revalidate = 60;','export const dynamic = "force-static";').replace('import { getPortfolioProject }','import { getPortfolioProject, getPortfolioProjects }').replace('export function generateStaticParams() { return []; }','export async function generateStaticParams() { const params = (await getPortfolioProjects()).filter(project => project.slug).map(project => ({slug:project.slug})); return params.length ? params : [{slug:"__empty"}]; }'));
