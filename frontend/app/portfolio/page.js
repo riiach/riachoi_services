@@ -12,7 +12,7 @@ export default async function Portfolio() {
   return (
     <main aria-label="Portfolio" className="portfolio-editorial">
       <LandingHeader activePage="/portfolio" />
-      <div className="portfolio-content"><div className="portfolio-intro"><h1>Portfolio</h1><p>Explore my projects across design, development and digital experiences.</p></div>
+      <div className="portfolio-content"><div className="portfolio-intro"><div className="portfolio-hero-copy"><h1>Portfolio</h1><p>Explore my projects across design, development and digital experiences.</p></div><div className="portfolio-hero-blocks" aria-hidden="true">{Array.from({length:4}, (_, index) => <div key={index} className="portfolio-hero-block" />)}</div></div>
       <PortfolioList projects={projects} categories={categories} /></div>
       <Footer plain />
     </main>
