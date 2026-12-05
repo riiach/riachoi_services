@@ -256,7 +256,7 @@
 }
 .articleShare button svg { width:18px; height:18px; flex-shrink:0; color:#111; }
 .articleShare button svg :is([fill="white"],[fill="#ffffff"]) { fill:#111; }
-.articleShare button svg.fill-white { fill:#111; }
+.articleShare button svg:global(.fill-white) { fill:#111; }
 .articleShare button:is(:hover,:focus-visible) { opacity:1; transform:scale(1.18); background:rgba(255,255,255,.85); }
 .articleShare button:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
 @media(prefers-reduced-motion:no-preference) {
