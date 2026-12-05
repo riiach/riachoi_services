@@ -85,7 +85,7 @@ export default function Certification() {
      .cert-panel {display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .48s cubic-bezier(.22,.61,.36,1),opacity .32s ease; }
      .cert-panel[data-open="true"] {grid-template-rows:1fr;opacity:1;}
      .cert-clip {min-height:0;overflow:hidden;}
-     .cert-detail {display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:clamp(16px,4vw,64px);align-items:start;padding:12px 0 28px;}
+     .cert-detail {display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:clamp(16px,4vw,64px);align-items:end;padding:12px 0 28px;}
      .cert-image {width:100%;aspect-ratio:4/3;background:#f5f5f5;}
      .cert-detail p {margin:0;color:#51555a;font-size:clamp(14px,1.12vw,17px);line-height:1.65;}
      .cert-shell {overflow-anchor:none;}
