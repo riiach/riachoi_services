@@ -6,7 +6,7 @@ if (process.env.GITHUB_ACTIONS !== 'true') throw new Error('CI-only preview prep
 const root = fileURLToPath(new URL('../', import.meta.url));
 const app = path.join(root, 'app');
 const originalGlobals = await fs.readFile(path.join(app, 'globals.css'), 'utf8');
-const keep = new Set(['page.js', 'home-glass.module.css', 'glass-logo.js', 'glass-burst.js', 'blog', 'about', 'pointer-focus.css']);
+const keep = new Set(['page.js', 'home-glass.module.css', 'glass-logo.js', 'glass-burst.js', 'blog', 'about', 'work', 'pointer-focus.css']);
 for (const entry of await fs.readdir(app)) {
   if (!keep.has(entry)) await fs.rm(path.join(app, entry), { recursive: true, force: true });
 }
@@ -45,3 +45,11 @@ export const client = createClient({
 `);
 await fs.rm(path.join(root,'package-lock.json'),{force:true});
 for (const name of ['tsconfig.json']) await fs.rm(path.join(root,name),{force:true});
+
+ // Convert only the disposable Pages checkout to static Work routes.
+const workIndex = path.join(app,'work','page.js');
+const workDetail = path.join(app,'work','[slug]','page.js');
+await fs.writeFile(workIndex,(await fs.readFile(workIndex,'utf8')).replace('export const dynamic = "force-dynamic";','export const dynamic = "force-static";'));
+await fs.writeFile(workDetail,(await fs.readFile(workDetail,'utf8')).replace('import { getWorkProject }','import { getWorkProject, getWorkProjects }').replace('export const dynamic = "force-dynamic";','export const dynamic = "force-static";').replace('export function generateStaticParams() { return []; }','export async function generateStaticParams() { return (await getWorkProjects()).filter(project => project.slug).map(project => ({slug:project.slug})); }'));
+const dataFile = path.join(root,'sanity','data.js');
+await fs.writeFile(dataFile,(await fs.readFile(dataFile,'utf8')).replace('const workOptions = { cache: "no-store" };','const workOptions = options;'));
