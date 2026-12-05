@@ -722,8 +722,8 @@ function Guestbook() {
       return;
     }
     const onMark = Boolean(event.target.closest("button,[role=button]"));
-    const onDrawing = Boolean(event.target.closest("[data-drawing]")) && isDrawing(tool);
-    if (onMark && !onDrawing && event.pointerType !== "touch") return;
+    const drawing = isDrawing(tool);
+    if (onMark && !drawing && event.pointerType !== "touch") return;
     if (!tool && !expanded) return;
     if (picker) {
       setPicker(null);
@@ -731,7 +731,7 @@ function Guestbook() {
     }
     const startPoint = position(surface,point);
     const touch = event.pointerType === "touch";
-    const mode = onDrawing ? "draw" : onMark || !tool ? "pan" : isDrawing(tool) ? "draw" : tool === "tape" ? "tape" : "stamp";
+    const mode = drawing ? "draw" : onMark || !tool ? "pan" : tool === "tape" ? "tape" : "stamp";
     gesture.current = {id:event.pointerId,mode,startPoint,point,moved:false,touch,onMark};
     pointers.current.set(event.pointerId,point);
     if (!onMark) {
@@ -787,6 +787,7 @@ function Guestbook() {
   }
 
   function finish(event) {
+    if (event.type === "lostpointercapture" && event.target !== event.currentTarget) return;
     const current = gesture.current;
     if (!current || !pointers.current.delete(event.pointerId)) return;
     if (pointers.current.size) {
@@ -877,18 +878,17 @@ function Guestbook() {
         transform:`translate(calc(-50% + ${view.x}px),calc(-50% + ${view.y}px)) scale(${view.zoom})`,
       }} onPointerDown={start} onPointerMove={move}
         onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} aria-label="Guestbook canvas">
-        <svg className={styles.guestbookDrawing} viewBox={`0 0 ${canvasSize.width} ${canvasSize.height}`} preserveAspectRatio="none" aria-label="Canvas drawings">
-          {entries.filter(entry => isDrawing(entry.type)).map(entry =>
-            <g key={entry.id} className={styles.guestbookStroke} data-drawing data-fresh={fresh.has(entry.id)}
-              role="button" tabIndex={0} aria-label="Show drawing author"
-              onClick={() => select(entry.id)}
-              onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(entry.id); } }}>
-              {renderStroke(entry,true)}
-            </g>)}
-          {draft && isDrawing(draft.type) && renderStroke(draft)}
-        </svg>
-        {draft?.type === "tape" && <div className={styles.guestbookTapeDraft} style={{left:draft.x,top:draft.y}}>{renderTape(draft)}</div>}
-        {entries.filter(entry => !isDrawing(entry.type)).map(entry => {
+        {entries.map(entry => {
+          if (isDrawing(entry.type)) {
+            return <svg key={entry.id} className={styles.guestbookDrawing}>
+              <g className={styles.guestbookStroke} data-drawing data-fresh={fresh.has(entry.id)}
+                role="button" tabIndex={0} aria-label="Show drawing author"
+                onClick={() => select(entry.id)}
+                onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(entry.id); } }}>
+                {renderStroke(entry,true)}
+              </g>
+            </svg>;
+          }
           const sticker = entry.type === "sticker" || entry.type === "tape" ? stickersById.get(entry.stickerId) : null;
           const note = entry.type === "note" ? notesById.get(entry.noteId) : null;
           const inline = entry.type === "note" && editingNote && entry.id === selected &&
@@ -914,6 +914,8 @@ function Guestbook() {
               </> : <span>{entry.type === "sticker" ? "✦" : entry.text}</span>}
           </Mark>;
         })}
+        {draft && isDrawing(draft.type) && <svg className={styles.guestbookDrawing} aria-hidden="true">{renderStroke(draft)}</svg>}
+        {draft?.type === "tape" && <div className={styles.guestbookTapeDraft} style={{left:draft.x,top:draft.y}}>{renderTape(draft)}</div>}
         <div className={styles.guestbookContacts} aria-label="Contact links">
           <a href="https://github.com/riiach" target="_blank" rel="noreferrer" aria-label="GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1C4.13 1 1 4.21 1 8.18c0 3.14 1.96 5.81 4.69 6.79c.37.09.31-.17.31-.36v-1.25c-2.12.26-2.21-1.19-2.35-1.43c-.29-.5-.97-.63-.76-.87c.48-.26.98.06 1.55.93c.41.63 1.22.52 1.63.42c.09-.38.28-.71.54-.98c-2.2-.4-3.12-1.78-3.12-3.42c0-.8.25-1.53.76-2.12c-.32-.97.03-1.8.08-1.93c.91-.08 1.85.67 1.93.73c.52-.14 1.11-.22 1.77-.22s1.25.08 1.78.22c.18-.14 1.05-.78 1.9-.71c.05.12.39.94.09 1.9c.51.59.76 1.33.76 2.13c0 1.64-.92 3.02-3.13 3.42a2 2 0 0 1 .44.67c.1.25.15.52.15.79v1.81c.01.14 0 .29.23.29c2.77-.96 4.76-3.65 4.76-6.81c0-3.97-3.13-7.19-7-7.19Z"/></svg> <span>riiach</span></a>
           <a href="mailto:riiachoii@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 8.608v8.142a3.25 3.25 0 0 1-3.066 3.245L18.75 20H5.25a3.25 3.25 0 0 1-3.245-3.066L2 16.75V8.608l9.652 5.056a.75.75 0 0 0 .696 0L22 8.608ZM5.25 4h13.5a3.25 3.25 0 0 1 3.234 2.924L12 12.154l-9.984-5.23a3.25 3.25 0 0 1 3.048-2.919L5.25 4h13.5h-13.5Z"/></svg> <span>riiachoii@gmail.com</span></a>
