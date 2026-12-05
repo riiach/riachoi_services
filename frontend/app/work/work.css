@@ -501,7 +501,7 @@
 .work-editorial .work-piece__copy{padding:8px 12px 8px 0;min-height:0;min-width:0;}
 .work-editorial .work-piece__copy h2{font-family:var(--font-inter),Inter,sans-serif;font-size:clamp(24px,3vw,40px);font-weight:500;line-height:1.15;letter-spacing:-.035em;margin:14px 0 8px;max-width:none;}
 .work-editorial .work-piece__copy p{font-size:15px;line-height:1.55;color:#666;margin:0;padding:0;max-width:none;}
-.work-editorial .work-piece__copy > :first-child{background:#eee!important;color:#333!important;border-color:transparent!important;box-shadow:none!important;}
+
 .work-editorial .work-piece__meta{gap:16px 24px;margin:18px 0;}
 .work-editorial .work-piece__meta dt{font-size:10px;color:#777;font-weight:500;}
 .work-editorial .work-piece__meta dd{font-size:14px;color:#222;}
@@ -518,7 +518,7 @@
 
 /* Square cards and consistent left-aligned metadata. */
 .work-editorial .work-gallery-tile,.work-editorial .work-piece,.work-editorial .work-piece__art{border-radius:0;}
-.work-editorial .work-piece__copy > :first-child{font-family:var(--font-inter),Inter,sans-serif;font-weight:400;font-style:normal;}
+
 .work-editorial .work-piece__meta{margin-top:auto;margin-bottom:0;padding-top:24px;gap:18px clamp(24px,4vw,56px);justify-content:flex-start;align-items:start;text-align:left;width:100%;}
 .work-editorial .work-piece__meta div{gap:7px;text-align:left;justify-items:start;}
 .work-editorial .work-piece__meta dd{margin:0;text-align:left;}
@@ -529,3 +529,14 @@
 .work-editorial .work-detail{padding-top:calc(var(--landing-header-height,72px) + 32px);}
 .work-editorial .work-detail .work-back{margin-bottom:24px;}
 .work-editorial .work-project-hero{margin-top:0;}
+
+.work-detail-browser{display:grid;grid-template-columns:minmax(180px,24%) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start;}
+.work-detail-nav{position:sticky;top:calc(var(--landing-header-height,72px) + 24px);}
+.work-detail-nav__item{border-bottom:1px solid #dedede;padding:18px 0;}
+.work-detail-nav__item:first-child{padding-top:0;}
+.work-detail-nav__item button{display:block;width:100%;text-align:left;border:0;background:none;padding:0;color:#111;font:inherit;font-size:17px;cursor:pointer;}
+.work-detail-nav__item button[aria-expanded="true"]{font-size:clamp(22px,2.2vw,30px);font-weight:500;}
+.work-detail-nav__item p{margin:18px 0 8px;color:#666;font-size:15px;line-height:1.65;}
+.work-detail-entry[data-selected="false"]{display:none;}
+.work-editorial .work-piece__copy h2{margin-top:0;}
+@media(max-width:767px){.work-detail-browser{display:block;}.work-detail-nav{display:none;}.work-detail-entry[data-selected="false"]{display:block;}}
