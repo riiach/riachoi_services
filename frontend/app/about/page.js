@@ -79,6 +79,9 @@ export default async function About() {
           </div>
         </div>
       </section>
+      <section className={styles.videoSection} aria-label="Studio video">
+        <div className={styles.videoFrame} aria-hidden="true" />
+      </section>
       <Footer plain />
     </main>
   );
