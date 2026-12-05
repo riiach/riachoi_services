@@ -1207,3 +1207,34 @@
 
 /* Square corners for the introductory See How I Work CTA only. */
 .introText .glassCta { border-radius:0; }
+
+/* Minimal outlined intro CTA; fill from left to right on interaction. */
+.introText .glassCta {
+  border:1px solid #111;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  backdrop-filter:none;
+  color:#111;
+  overflow:hidden;
+}
+.introText .glassCta::before {
+  background:#111;
+  transform:scaleX(0);
+  transform-origin:left center;
+  transition:transform 320ms ease;
+  border-radius:0;
+}
+.introText .glassCta::after,
+.introText .glassCtaLight,
+.introText .glassCtaArrow { display:none; }
+.introText .glassCta .glassCtaLabel { color:#111; text-shadow:none; transition:color 240ms ease; }
+.introText .glassCta:is(:focus-visible,:active,[data-pressed="true"])::before { transform:scaleX(1); }
+.introText .glassCta:is(:focus-visible,:active,[data-pressed="true"]) .glassCtaLabel { color:#fff; text-shadow:none; }
+@media(hover:hover) {
+  .introText .glassCta:hover::before { transform:scaleX(1); }
+  .introText .glassCta:hover .glassCtaLabel { color:#fff; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .introText .glassCta::before,.introText .glassCta .glassCtaLabel { transition:none; }
+}
