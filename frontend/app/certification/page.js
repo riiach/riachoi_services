@@ -69,6 +69,7 @@ export default function Certification() {
    <Footer plain />
    <style jsx>{`
      .cert-shell {background:#fff;color:#111;min-height:100dvh;font-family:var(--font-inter),Inter,sans-serif;}
+     .cert-shell > :global(footer) {padding-inline:calc(max(0px,(100% - 1600px)/2) + clamp(24px,6.5vw,112px));} .cert-shell > :global(footer) > div {max-width:none;}
      .cert-content {box-sizing:border-box;width:min(100%,1600px);margin:auto;padding:calc(var(--landing-header-height,72px) + 64px) clamp(24px,6.5vw,112px) 96px;}
      .cert-heading {display:flex;justify-content:space-between;align-items:flex-start;gap:16px;}
      h1 {margin:0;font-size:clamp(36px,4.1vw,64px);font-weight:500;letter-spacing:-.06em;line-height:1.02;}
