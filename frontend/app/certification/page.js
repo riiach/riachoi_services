@@ -20,7 +20,7 @@ const credentials = [
  [2025,"IBM Full-Stack JavaScript Developer","Coursera"],
  [2025,"AWS Cloud Practitioner Certification","Coursera"],
  [2026,"3 Portfolio Projects with Laravel + Blade, Vue JS, React JS","Udemy"],
- [2026,"Sparta AI & JAVA Boot Camp","Sparta Boot Camp"],
+ ["2026.09","Sparta Java Backend Bootcamp (7th Cohort)","Sparta Coding Club"],
 ];
 
 export default function Certification() {
@@ -28,7 +28,7 @@ export default function Certification() {
  const [active,setActive] = useState(-1);
  const current = useRef(-1);
  const lastScroll = useRef(0);
- const descriptions = ["Digital image editing, compositing, and visual design with Photoshop.","Vector illustration, typography, and scalable graphic design with Illustrator.","Editorial layouts, typography, and document design with InDesign.","Foundational cloud concepts and Microsoft Azure services.","Responsive layouts, semantic HTML, and CSS for different screen sizes.","JavaScript fundamentals, algorithms, and programming concepts.","Front-end libraries and component-based web development.","JavaScript syntax, browser programming, and core language concepts.","React components, state, and interactive user interfaces.","Full-stack JavaScript development across client and server applications.","AWS cloud concepts, core services, security, and pricing fundamentals.","Portfolio projects using Laravel, Blade, Vue.js, and React.","Java backend development and AI application development."];
+ const descriptions = ["Digital image editing, compositing, and visual design with Photoshop.","Vector illustration, typography, and scalable graphic design with Illustrator.","Editorial layouts, typography, and document design with InDesign.","Foundational cloud concepts and Microsoft Azure services.","Responsive layouts, semantic HTML, and CSS for different screen sizes.","JavaScript fundamentals, algorithms, and programming concepts.","Front-end libraries and component-based web development.","JavaScript syntax, browser programming, and core language concepts.","React components, state, and interactive user interfaces.","Full-stack JavaScript development across client and server applications.","AWS cloud concepts, core services, security, and pricing fundamentals.","Portfolio projects using Laravel, Blade, Vue.js, and React.","Java and object-oriented programming, Spring backend development, authentication and authorization, data processing, technical documentation, and performance optimization through team projects."];
  const select = index => { current.current=index; setActive(index); };
  useEffect(() => {
    document.title = "Certification | Ria Choi";
