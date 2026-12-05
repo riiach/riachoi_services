@@ -872,6 +872,11 @@ function Guestbook() {
     }
     const labelInset = Math.min(visible.width / 2,(ownsActive ? 150 : 92) / view.zoom);
     return <div ref={boardRef} className={styles.guestbookBoard} data-expanded={expanded}>
+      <div className={styles.guestbookExpandShell}>
+      <button type="button" className={styles.guestbookExpand} ref={expanded ? null : expand}
+        aria-label={expanded ? "Close expanded guestbook" : "Expand guestbook"}
+        onClick={() => expanded ? closeCanvas() : openCanvas()}>{expanded ? <Minimize2 size={19} strokeWidth={1.8} /> : <Expand size={19} strokeWidth={1.8} />}</button>
+      </div>
       <div ref={viewport} className={styles.guestbookViewport}>
       <div className={styles.guestbookSurface} data-tool={tool} style={{
         width:canvasSize.width,height:canvasSize.height,
@@ -946,11 +951,6 @@ function Guestbook() {
           </div>
         </form>}
       </div>
-      </div>
-      <div className={styles.guestbookExpandShell}>
-      <button type="button" className={styles.guestbookExpand} ref={expanded ? null : expand}
-        aria-label={expanded ? "Close expanded guestbook" : "Expand guestbook"}
-        onClick={() => expanded ? closeCanvas() : openCanvas()}>{expanded ? <Minimize2 size={19} strokeWidth={1.8} /> : <Expand size={19} strokeWidth={1.8} />}</button>
       </div>
       {artworkPicker && <div className={styles.guestbookStickerPicker} role="group" aria-label={artworkPicker.label}>
         <div className={styles.guestbookStickerGrid}>
