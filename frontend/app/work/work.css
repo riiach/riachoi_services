@@ -515,3 +515,11 @@
 .work-project-hero__description{font-size:clamp(16px,1.6vw,22px);line-height:1.5;max-width:42ch;color:#333;margin:0;}
 .work-project-hero__image{width:100%;aspect-ratio:1;background:#f5f5f5;border-radius:8px;}
 @media(max-width:767px){.work-editorial .work-project-hero{grid-template-columns:minmax(0,1fr);gap:24px;}.work-project-hero__copy{gap:14px;padding:0;}.work-project-hero__image{aspect-ratio:1;}}
+
+/* Square cards and consistent left-aligned metadata. */
+.work-editorial .work-gallery-tile,.work-editorial .work-piece,.work-editorial .work-piece__art{border-radius:0;}
+.work-editorial .work-piece__copy > :first-child{font-family:var(--font-inter),Inter,sans-serif;font-weight:400;font-style:normal;}
+.work-editorial .work-piece__meta{margin-top:auto;margin-bottom:0;padding-top:24px;gap:18px clamp(24px,4vw,56px);justify-content:flex-start;align-items:start;text-align:left;width:100%;}
+.work-editorial .work-piece__meta div{gap:7px;text-align:left;justify-items:start;}
+.work-editorial .work-piece__meta dd{margin:0;text-align:left;}
+.work-editorial .work-piece__action{margin-top:0;padding-top:22px;}
