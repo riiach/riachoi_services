@@ -1214,3 +1214,5 @@
 .introText .glassCta { background:#111; border:1px solid #111; border-radius:0; box-shadow:none; backdrop-filter:none; color:#fff; transition:none; }
 .introText .glassCta::before,.introText .glassCta::after,.introText .glassCtaLight,.introText .glassCtaArrow { display:none; }
 .introText .glassCta .glassCtaLabel,.introText .glassCta:is(:hover,:active,[data-pressed="true"]) .glassCtaLabel { color:#fff; text-shadow:none; transition:none; }
+
+.glassCta, .glassCtaLabel { text-transform:none; }
