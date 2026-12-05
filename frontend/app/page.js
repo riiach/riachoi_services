@@ -1038,7 +1038,7 @@ export default function Home() {
         <div className={styles.introText}>
           <h1>Thoughtful Digital Solutions.</h1>
           <p>As a computer science student, I build professional websites from initial design to secure implementation, delivering engineering solutions tailored to your business.</p>
-          <GlassCta href="#process">See How I Work</GlassCta>
+          <GlassCta href="#process">See how I work</GlassCta>
         </div>
         </div>
         </div>
@@ -1074,7 +1074,7 @@ export default function Home() {
       <div className={styles.specialties}>
       <div className={styles.specialtiesHeader}>
         <h2 id="specialties-heading" className={styles.specialtiesTitle}>What I’m specialized in.</h2>
-        <GlassCta href={base ? "https://riachoi-services.vercel.app/portfolio" : "/portfolio"} className={styles.underlineCta}>See My Work</GlassCta>
+        <GlassCta href={base ? "https://riachoi-services.vercel.app/portfolio" : "/portfolio"} className={styles.underlineCta}>See my work</GlassCta>
       </div>
       <div className={styles.viewport}>
       <div ref={track} className={styles.cards} role="region" aria-label="Services" tabIndex={0}>
