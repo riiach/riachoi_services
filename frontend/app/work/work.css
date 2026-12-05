@@ -595,3 +595,5 @@
 .work-detail-page > footer{padding-inline:calc(max(0px,(100% - 1360px)/2) + clamp(22px,5vw,74px));}
 .work-index-page > footer > div,.work-detail-page > footer > div{max-width:none;}
 @media(max-width:640px){.work-detail-page > footer{padding-inline:18px;}}
+
+@media(max-width:767px){.work-editorial .work-gallery-heading{padding-top:calc(var(--landing-header-height,112px) + 64px);}}
