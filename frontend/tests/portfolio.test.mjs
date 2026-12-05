@@ -5,7 +5,7 @@ import { getPortfolioImages } from '../lib/util/portfolio-images.js';
 import { matchesCategory } from '../lib/util/category-filter.js';
 import test from 'node:test';
 import { parse, evaluate } from 'groq-js';
-import { filterPortfolioProjects, getProjectHref, getProjectTags, getPortfolioTags, groupPortfolioProjects } from '../lib/util/portfolio.js';
+import { filterPortfolioProjects, assignPortfolioRoutes, getProjectHref, getProjectTags, getPortfolioTags, groupPortfolioProjects } from '../lib/util/portfolio.js';
 
 const projects = [
   { _id: 'old', title: 'Old', projectDate: '2025-12-02', tags: ['UI', 'Semantic Search'] },
@@ -153,12 +153,13 @@ test('tools and checked classifications become deduplicated card tags and filter
   assert.deepEqual(getProjectTags({ tags: ['Figma'], isTeam: false, isBootCamp: false }), ['Figma']);
 });
 
-test('project cards use the entered link and preserve legacy routes when absent', () => {
-  assert.equal(getProjectHref({ link: ' https://example.com/work ', slug: 'old' }), 'https://example.com/work');
-  assert.equal(getProjectHref({ link: '/blog/my-project', slug: 'old' }), '/blog/my-project');
-  assert.equal(getProjectHref({ slug: 'old' }), '/portfolio/old');
-  assert.equal(getProjectHref({ link: 'javascript:alert(1)', slug: 'old' }), '/portfolio/old');
+test('project cards use title-based detail routes instead of external links', () => {
+  assert.equal(getProjectHref({title:'26 Seoul', link:'https://example.com'}), '/portfolio/26-seoul');
+  assert.equal(getProjectHref({title:'My Project', slug:'old'}), '/portfolio/my-project');
+  assert.equal(getProjectHref({slug:'old'}), '/portfolio/old');
   assert.equal(getProjectHref({}), '/portfolio');
+  const routes = assignPortfolioRoutes([{_id:'a',title:'Same'},{_id:'b',title:'Same'}]);
+  assert.deepEqual(routes.map(getProjectHref), ['/portfolio/same','/portfolio/same-2']);
 });
 
 
