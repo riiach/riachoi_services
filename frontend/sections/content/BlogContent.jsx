@@ -25,6 +25,23 @@ function categoriesFor(post) {
   return [...new Set((post.categories || []).filter(Boolean).map(item => item.parent?.title || item.title).filter(Boolean))];
 }
 
+function ProjectLinks({ post }) {
+  const links = [
+    { label: "Live Site", url: post.liveSite },
+    { label: "GitHub", url: post.githubRepo },
+    ...(post.documentation || []).map(item => ({ label: item.label || "Documentation", url: item.url })),
+  ].filter(item => {
+    try { return ["https:", "http:"].includes(new URL(item.url).protocol); }
+    catch { return false; }
+  });
+  if (!links.length) return null;
+  return <nav className={styles.articleActions + " " + styles.projectLinks} aria-label="Project links">
+    {links.map(({label,url}, index) => <a key={index + url} href={url} target="_blank" rel="noopener noreferrer">
+      {label}<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+    </a>)}
+  </nav>;
+}
+
 export default function BlogContent({ post, related = [], hideNavigation = false, portfolio = false }) {
   const tags = (post.keyword || "").split(",").map(tag => tag.trim()).filter(Boolean);
   const headings = useMemo(() => getArticleHeadings(post.content), [post.content]);
@@ -125,9 +142,9 @@ export default function BlogContent({ post, related = [], hideNavigation = false
         </div>}
       </header>
       {banner && <div className={styles.articleBanner}><img src={banner} alt={post.title} /></div>}
-      <div className={styles.articleActions}>
+      {portfolio ? <ProjectLinks post={post} /> : <div className={styles.articleActions}>
         <ShareWide title={post.title} slug={portfolio || process.env.NEXT_PUBLIC_PAGES_BASE_PATH ? undefined : post.slug} compact className={styles.articleShare} />
-      </div>
+      </div>}
       <div className={styles.editorialBody} style={hideNavigation ? {gridTemplateColumns:"minmax(0,var(--reading-width))",justifyContent:"center"} : undefined}>
         {!hideNavigation && <aside className={styles.articleSidebar}>
           {headings.length > 0 && <nav aria-label="Article headings" data-ready={tocReady ? "true" : "false"} className={styles.articleToc}>
