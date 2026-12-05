@@ -105,7 +105,7 @@ export default function BlogContent({ post, related = [], hideNavigation = false
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       if (top < 0 || top >= window.innerHeight ||
           (Math.abs(top - offset()) > 24 && window.scrollY < maxScroll - 2)) {
-        jump("instant");
+        jump(portfolio && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant");
       }
     }, 1000);
   }
