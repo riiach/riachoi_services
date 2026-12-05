@@ -73,3 +73,8 @@
 .articleTitleLink { color:inherit; text-decoration:none; text-underline-offset:4px; }
 .articleTitleLink:hover,.articleTitleLink:focus-visible { text-decoration:underline; }
 .stories,:global(#approach-heading) { scroll-margin-top:calc(var(--landing-header-height,112px) + 24px); }
+
+/* Stretch the existing accessible link across the entire article card. */
+.featuredArticle,.smallArticle{position:relative;}
+.articleTitleLink::after,.featuredArticle .readMore::after{content:"";position:absolute;inset:0;z-index:2;cursor:pointer;}
+.featuredArticle:focus-within,.smallArticle:focus-within{outline:2px solid #777;outline-offset:3px;}
