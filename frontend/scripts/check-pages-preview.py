@@ -50,10 +50,12 @@ def digest(data):
 
 def prepare(root, commit):
     root = pathlib.Path(root)
-    pages = [root / "index.html", root / "about/index.html", root / "blog/index.html"]
+    pages = [root / "index.html", root / "about/index.html", root / "blog/index.html", root / "work/index.html"]
     articles = sorted((root / "blog").glob("*/index.html"))
     if not articles:
         raise ValueError("No exported blog articles")
+    works = sorted((root / "work").glob("*/index.html"))
+    articles += works
     assets = {}
     for index in pages + articles:
         prepare_html(root, index, commit, assets)
@@ -123,9 +125,9 @@ def verify(base, commit):
         if not page.paths.issubset(info["assets"]):
             raise ValueError("HTML references assets outside this build")
         routes = info.get("routes", [])
-        if "about" not in routes or "blog" not in routes or not any(route.startswith("blog/") for route in routes):
-            raise ValueError("About or blog routes missing from deployment manifest")
-        for route in ["about", "blog", next(route for route in routes if route.startswith("blog/"))]:
+        if "work" not in routes or "about" not in routes or "blog" not in routes or not any(route.startswith("blog/") for route in routes):
+            raise ValueError("Work, About or blog routes missing from deployment manifest")
+        for route in ["about", "blog", "work", next(route for route in routes if route.startswith("blog/"))] + [route for route in routes if route.startswith("work/")]:
             content, mime = get(base + urllib.parse.quote(route, safe="/") + "/")
             parsed = parse(content.decode("utf-8"))
             if mime != "text/html" or parsed.commit != commit or not parsed.paths.issubset(info["assets"]):
