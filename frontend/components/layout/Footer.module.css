@@ -199,3 +199,17 @@
   :global(html[data-footer-edge]):has(.plain),
   :global(html[data-footer-edge] body):has(.plain) { background-color:#fff; }
 }
+
+/* All editorial footers share the fixed landing header's viewport gutters.
+   Override historical route-specific footer spacing, not page content. */
+.plain:global(#footer) {
+  padding-inline:clamp(20px,2.4vw,44px) !important;
+}
+.plain:global(#footer) > .columns,
+.plain:global(#footer) > .bottom { max-width:none; }
+@media(max-width:767px) {
+  .plain:global(#footer) {
+    padding-left:max(18px,env(safe-area-inset-left,0px)) !important;
+    padding-right:max(18px,env(safe-area-inset-right,0px)) !important;
+  }
+}
