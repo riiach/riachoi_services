@@ -1243,3 +1243,8 @@ textarea.guestbookNoteText {
 /* Expanded guestbook fills the viewport; inline card retains its dimensions. */
 .guestbookDialog,.guestbookDialog .guestbookBoard{border-radius:0;}
 .guestbookDialog .guestbookExpandShell{top:max(17px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));}
+
+/* Align the homepage footer to the editorial process content grid. */
+.canvas :global(footer#footer){padding-inline:calc(max(0px,(100% - 1440px)/2) + clamp(24px,5vw,80px));}
+.canvas :global(footer#footer) > div{max-width:none;}
+@media(max-width:767px){.canvas :global(footer#footer){padding-inline:24px;}}
