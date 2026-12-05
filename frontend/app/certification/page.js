@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import LandingHeader from "../../components/layout/LandingHeader";
 import Footer from "../../components/layout/Footer";
-import { FooterGlassPile } from "../glass-burst";
+import { CertificationGlassShapes } from "../glass-burst";
 
 const credentials = [
  [2019,"Adobe Photoshop Certificate","Adobe"],
@@ -54,7 +54,7 @@ export default function Certification() {
    <LandingHeader activePage="/about" />
    <section className="cert-content">
      <div className="cert-heading"><h1>Certification</h1><Link href="/about">← Back</Link></div>
-     <div className="cert-glass" aria-hidden="true"><FooterGlassPile /></div>
+     <div className="cert-glass" aria-hidden="true"><CertificationGlassShapes /></div>
      <div className="cert-labels"><span>Name</span><span>Issuer</span><span>Year</span></div>
      <div ref={list}>
        {credentials.map(([year,name,issuer],i) => <article className="cert-row" key={name}>
@@ -72,7 +72,7 @@ export default function Certification() {
      .cert-heading {display:flex;justify-content:space-between;align-items:flex-start;gap:16px;}
      h1 {margin:0;font-size:clamp(36px,4.1vw,64px);font-weight:500;letter-spacing:-.06em;line-height:1.02;}
      .cert-heading :global(a) {color:#666;text-decoration:none;font-size:14px;}
-     .cert-glass {height:50svh;min-height:220px;overflow:hidden;margin:24px 0 48px;}
+     .cert-glass {position:relative;--cert-shape:clamp(100px,18vw,260px);height:50svh;min-height:calc(var(--cert-shape) * 1.35);margin:24px 0 8px;pointer-events:none;} .cert-content {overflow-x:clip;}
      .cert-labels,button {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 64px;gap:16px;align-items:center;}
      .cert-labels {color:#73777d;font-size:13px;padding:12px 0;}
      .cert-row {border-top:1px solid #d9dce0;overflow-anchor:none;}
@@ -89,7 +89,7 @@ export default function Certification() {
      .cert-image {width:100%;aspect-ratio:4/3;background:#f5f5f5;}
      .cert-detail p {margin:0;color:#51555a;font-size:clamp(14px,1.12vw,17px);line-height:1.65;}
      .cert-shell {overflow-anchor:none;}
-     @media(max-width:600px){.cert-content{padding-top:calc(var(--landing-header-height,112px) + 40px)}.cert-labels,button{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 42px;gap:8px;}.cert-glass{margin-bottom:24px;}.cert-detail{grid-template-columns:minmax(0,35%) minmax(0,1fr);gap:14px;}}
+     @media(max-width:600px){.cert-content{padding-top:calc(var(--landing-header-height,112px) + 40px)}.cert-labels,button{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 42px;gap:8px;}.cert-glass{--cert-shape:clamp(65px,23vw,138px);height:calc(var(--cert-shape) * 1.35);min-height:0;margin:20px 0 4px;}.cert-detail{grid-template-columns:minmax(0,35%) minmax(0,1fr);gap:14px;}}
      @media(prefers-reduced-motion:reduce){ .cert-panel{transition:none}}
    `}</style>
  </main>;
