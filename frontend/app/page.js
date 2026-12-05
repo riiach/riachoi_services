@@ -1119,7 +1119,7 @@ export default function Home() {
             <h2 id="process-heading">My professional<br />process.</h2>
             <div className={styles.processIntroduction}>
               <p>From understanding your business to building a secure website, I work with you at every step.</p>
-              <GlassCta href={base ? base + "/about/" : "/about"} className={styles.processLink+" "+styles.underlineCta}>About</GlassCta>
+              <GlassCta href={base ? base + "/about/#approach-heading" : "/about#approach-heading"} className={styles.processLink+" "+styles.underlineCta}>About</GlassCta>
             </div>
           </div>
           <div className={styles.processBody}>
