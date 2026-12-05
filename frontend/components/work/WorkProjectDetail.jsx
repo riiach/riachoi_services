@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Download, Expand, Minimize2, X } from "lucide-react";
 import { workFolderColor, isWebsiteWork, websitePreviewUrl } from "../../lib/work";
-import Tag from "../ui/Tag";
 import BrandSystemPreview from "./BrandSystemPreview";
 import { isBrandSystem } from "../../lib/brandSystem";
 
@@ -114,7 +113,6 @@ function WorkPiece({ entry, index, onOpen }) {
   return (
     <button className="work-piece" type="button" onClick={() => onOpen(entry)} aria-label={"Open " + title + " workspace"}>
       <div className="work-piece__copy">
-        <Tag tag={`${String(index + 1).padStart(2, "0")} / ${type}`} />
         <h2>{title}</h2>
         <p>{entry.description || "Explore this piece of work in its interactive workspace."}</p>
         {details.length > 0 && (
@@ -136,6 +134,11 @@ function WorkPiece({ entry, index, onOpen }) {
 export default function WorkProjectDetail({ project }) {
   const [active, setActive] = useState(null);
   const entries = project.entries || [];
+  const categoryFor = entry => isBrandSystem(entry.workType) ? "Brand System" : isWebsiteWork(entry) ? "Website" : entry.workType || "Work";
+  const categories = [...new Set(entries.map(categoryFor))];
+  const [selected, setSelected] = useState(null);
+  const current = categories.includes(selected) ? selected : categories[0];
+  const descriptions = { Website: "Explore a responsive digital experience designed to communicate the brand clearly and make every interaction intuitive.", "Brand System": "Discover a cohesive visual identity, from typography and color to reusable components and consistent brand guidelines." };
   const onClose = () => setActive(null);
   const workMonth = entries.map(entry => entry.workMonth).filter(Boolean).sort().at(-1);
 
@@ -151,8 +154,16 @@ export default function WorkProjectDetail({ project }) {
         <div className="work-project-hero__image" aria-hidden="true" />
       </header>
       {entries.length ? (
-        <div className="work-pieces">
-          {entries.map((entry, index) => <WorkPiece entry={entry} index={index} key={entry._id || index} onOpen={setActive} />)}
+        <div className="work-detail-browser">
+          <nav className="work-detail-nav" aria-label="Project work categories">
+            {categories.map(category => <div className="work-detail-nav__item" key={category}>
+              <button type="button" aria-expanded={current === category} onClick={() => setSelected(category)}>{category}</button>
+              {current === category && <p>{descriptions[category] || "Explore the design and development behind this piece of work."}</p>}
+            </div>)}
+          </nav>
+          <div className="work-pieces">
+            {entries.map((entry, index) => <div className="work-detail-entry" data-selected={categoryFor(entry) === current} key={entry._id || index}><WorkPiece entry={entry} index={index} onOpen={setActive} /></div>)}
+          </div>
         </div>
       ) : (
         <div className="work-empty">
