@@ -19,6 +19,7 @@ const navigationItems = [
 ];
 
 export default function Header( { posts }) {
+    const [mounted, setMounted] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
     const [contactOpen, setContactOpen] = useState(false);
     const menuButtonRef = useRef(null);
@@ -28,8 +29,11 @@ export default function Header( { posts }) {
     const pathname = rawPathname == null ? null : ((base && (rawPathname === base || rawPathname.startsWith(base + "/")) ? rawPathname.slice(base.length) : rawPathname).replace(/\/+$/, "") || "/");
     const isHome = pathname === "/";
     const isArticle = /^\/blog\/[^/]+\/?$/.test(pathname);
-    const isStudio = (pathname || "").startsWith("/studio") || pathname.startsWith("/structure");
+    const isStudio = (pathname || "").startsWith("/studio") || (pathname || "").startsWith("/structure");
 
+    // The newer routes supply their own header. Wait for the client router
+    // before showing legacy chrome so an unresolved path never paints it.
+    useEffect(() => { setMounted(true); }, []);
     useEffect(() => {
         if (!isOpen) return;
         function closeOutside(event) {
@@ -48,7 +52,7 @@ export default function Header( { posts }) {
 
 
     // The home route renders its own minimal header beneath the showreel.
-    if (!pathname || isHome || (pathname === "/work" || pathname.startsWith("/work/")) || (pathname === "/portfolio" || pathname.startsWith("/portfolio/")) || pathname === "/about" || pathname.startsWith("/about/") || pathname === "/blog" || pathname.startsWith("/blog/")) return null;
+    if (!mounted || !pathname || isStudio || isHome || (pathname === "/work" || pathname.startsWith("/work/")) || (pathname === "/portfolio" || pathname.startsWith("/portfolio/")) || pathname === "/about" || pathname.startsWith("/about/") || pathname === "/blog" || pathname.startsWith("/blog/")) return null;
 
     return (
         <header ref={headerRef} className={`fixed z-40 ${isHome ? "left-4 top-6 w-[calc(100%-2rem)] md:left-[var(--home-gutter)] md:top-5 md:w-[var(--page-nav-width)]" : "left-[var(--page-gutter)] top-4 w-[calc(100%-var(--page-gutter)-var(--page-gutter))] md:w-[var(--page-nav-width)]"} ${isStudio ? "hidden" : ""}`}>
