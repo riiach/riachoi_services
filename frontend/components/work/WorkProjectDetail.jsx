@@ -163,7 +163,7 @@ export default function WorkProjectDetail({ project }) {
           <nav className="work-detail-nav" aria-label="Project work categories">
             {categories.map(category => <div className="work-detail-nav__item" key={category}>
               <button type="button" aria-expanded={current === category} onClick={() => setSelected(category)}>{category}</button>
-              {current === category && <p>{descriptions[category] || "Explore the design and development behind this piece of work."}</p>}
+              <div className="work-detail-nav__description" data-expanded={current === category} aria-hidden={current !== category}><div><p>{descriptions[category] || "Explore the design and development behind this piece of work."}</p></div></div>
             </div>)}
           </nav>
           <div className="work-pieces">
