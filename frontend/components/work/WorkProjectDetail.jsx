@@ -5,14 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Download, Expand, Minimize2, X } from "lucide-react";
 import { workFolderColor, isWebsiteWork, websitePreviewUrl } from "../../lib/work";
-import Tag from "../ui/Tag";
 import BrandSystemPreview from "./BrandSystemPreview";
 import { isBrandSystem } from "../../lib/brandSystem";
 
 function WorkWindow({ entry, project, onClose }) {
   const brand = isBrandSystem(entry.workType);
   const website = !brand && isWebsiteWork(entry);
-  const url = website ? websitePreviewUrl(entry.websiteUrl) : null;
+  const url = websitePreviewUrl(entry.websiteUrl);
   const dialogRef = useRef(null);
   const [maximized, setMaximized] = useState(false);
   const closeRef = useRef(null);
@@ -94,7 +93,7 @@ function WorkWindow({ entry, project, onClose }) {
             {url ? <a href={url} target="_blank" rel="noopener noreferrer" title="Open website in a new tab">{url}</a> : <span>Website preview</span>}
           </div>
           {url ? <iframe className="work-website__frame" src={url} title={project.title + " website preview"} referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads" /> : <div className="work-website__empty">Website preview is not available yet.</div>}
-        </div> : <div aria-label="Empty interactive workspace" />}</div>
+        </div> : url ? <a href={url} target="_blank" rel="noopener noreferrer">Open workspace</a> : <div aria-label="Empty interactive workspace" />}</div>
       </div>
     </div>
   );
@@ -114,9 +113,9 @@ function WorkPiece({ entry, index, onOpen }) {
   return (
     <button className="work-piece" type="button" onClick={() => onOpen(entry)} aria-label={"Open " + title + " workspace"}>
       <div className="work-piece__copy">
-        <Tag tag={`${String(index + 1).padStart(2, "0")} / ${type}`} />
         <h2>{title}</h2>
-        <p>{entry.description || "Explore this piece of work in its interactive workspace."}</p>
+        {entry.introduction && <p>{entry.introduction}</p>}
+        {entry.description && <p>{entry.description}</p>}
         {details.length > 0 && (
           <dl className="work-piece__meta">
             {details.map((detail) => (
@@ -136,19 +135,40 @@ function WorkPiece({ entry, index, onOpen }) {
 export default function WorkProjectDetail({ project }) {
   const [active, setActive] = useState(null);
   const entries = project.entries || [];
+  const categoryFor = entry => isBrandSystem(entry.workType) ? "Brand System" : isWebsiteWork(entry) ? "Website" : entry.workType || "Work";
+  const categories = [...new Set(entries.map(categoryFor))];
+  const [selected, setSelected] = useState(null);
+  useEffect(() => {
+    if (window.location.hash === "#brand-system") setSelected("Brand System");
+  }, []);
+  const current = categories.includes(selected) ? selected : categories[0];
+  const descriptions = { Website: "Explore a responsive digital experience designed to communicate the brand clearly and make every interaction intuitive.", "Brand System": "Discover a cohesive visual identity, from typography and color to reusable components and consistent brand guidelines." };
   const onClose = () => setActive(null);
+  const workMonth = project.projectDate || entries.map(entry => entry.workMonth).filter(Boolean).sort().at(-1);
 
   return (
     <section className={"work-shell work-detail work-detail--" + workFolderColor(project, 0)}>
       <Link href="/work" className="work-back"><ArrowLeft aria-hidden="true" size={17} /> All work</Link>
-      <header className="work-detail__header">
-        <p className="work-eyebrow">PROJECT / {project.title.toUpperCase()}</p>
-        <h1 className="work-heading">{project.title}<span className="work-heading-dot">.</span></h1>
-        <p className="work-lead">{entries.length} {entries.length === 1 ? "piece of work" : "pieces of work"}</p>
+      <header className="work-detail__header work-project-hero">
+        <div className="work-project-hero__copy">
+          {workMonth && <time className="work-project-hero__date" dateTime={workMonth}>{workMonth}</time>}
+          <h1 className="work-heading">{project.title}</h1>
+          {project.companyIntro && <p className="work-project-hero__description">{project.companyIntro}</p>}
+          {project.workDescription && <p>{project.workDescription}</p>}
+        </div>
+        <div className="work-project-hero__image">{project.workImage?.url && <img src={project.workImage.url} alt={project.workImage.alt || ""} style={{width:"100%",height:"100%",objectFit:"cover"}} />}</div>
       </header>
       {entries.length ? (
-        <div className="work-pieces">
-          {entries.map((entry, index) => <WorkPiece entry={entry} index={index} key={entry._id || index} onOpen={setActive} />)}
+        <div className="work-detail-browser">
+          <nav className="work-detail-nav" aria-label="Project work categories">
+            {categories.map(category => <div className="work-detail-nav__item" key={category}>
+              <button type="button" aria-expanded={current === category} onClick={() => setSelected(category)}>{category}</button>
+              {current === category && <p>{descriptions[category] || "Explore the design and development behind this piece of work."}</p>}
+            </div>)}
+          </nav>
+          <div className="work-pieces">
+            {entries.map((entry, index) => <div className="work-detail-entry" data-selected={categoryFor(entry) === current} key={entry._id || index}><WorkPiece entry={entry} index={index} onOpen={setActive} /></div>)}
+          </div>
         </div>
       ) : (
         <div className="work-empty">

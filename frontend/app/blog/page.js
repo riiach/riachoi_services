@@ -1,12 +1,9 @@
 import { getPosts, getCategories } from "../../sanity/data";
-// app/blog/page.jsx - Blog ListCard Page
+import { urlFor } from "../../sanity/image";
+import BlogIndex from "./BlogIndex";
+import { isBlogPost, isBlogCategory } from "./blogFilters";
 
 export const revalidate = false;
-
-import BlogBanner from "../../components/card/BlogBanner"
-import Category from "../../components/Category"
-import BlogList from "../../sections/blog/BlogList"
-import SidePanel from "../../sections/blog/SidePanel"
 
 export const metadata = {
   title: "Blog | Ria Choi",
@@ -14,34 +11,15 @@ export const metadata = {
 };
 
 export default async function Blog() {
-  const posts = await getPosts();
-  const categories = await getCategories();
-
-  const filteredPosts = posts.filter(
-    (post) =>
-      !post.categories?.some((category) =>
-        (["About", "Services"].includes(category.title) || ["About", "Services"].includes(category.parent?.title))
-      )
-  );
-
-  const filteredCategories = categories.filter(
-    (category) =>
-      category.title !== "About" &&
-      category.title !== "Services" &&
-      !["About", "Services"].includes(category.parent?.title)
-  );
-
-  return (
-    <main className="bg-background min-h-screen px-4 pt-24 xl:px-10 2xl:px-48">
-      <div className="grid min-w-0 grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <aside className="order-2 min-w-0 md:order-1 md:self-stretch md:flex"><SidePanel posts={filteredPosts} /></aside>
-        <div className="order-1 min-w-0 md:order-2">
-          <Category categories={filteredCategories} />
-          <BlogBanner posts={filteredPosts} categories={filteredCategories} />
-          <BlogList posts={filteredPosts} />
-        </div>
-      </div>
-
-    </main>
-  );
+  const [posts, categories] = await Promise.all([getPosts(), getCategories()]);
+  const filteredPosts = posts.filter(isBlogPost).map(post => ({
+    ...post,
+    thumbnail: post.featuredImageUrl || (post.featuredImage?.asset?._ref
+      ? urlFor(post.featuredImage).width(480).height(300).fit("crop").auto("format").url()
+      : null),
+  }));
+  if (process.env.NEXT_PUBLIC_PAGES_BASE_PATH && !filteredPosts.length) {
+    throw new Error("No published blog posts returned by Sanity; refusing to deploy an empty blog.");
+  }
+  return <BlogIndex posts={filteredPosts} categories={categories.filter(isBlogCategory)} />;
 }

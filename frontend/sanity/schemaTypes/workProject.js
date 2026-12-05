@@ -1,10 +1,6 @@
-const workProject = {
-  name: "workProject",
-  title: "Work Project",
-  type: "document",
-  fields: [
-    { name: "title", title: "Project name", type: "string", validation: (Rule) => Rule.required() },
-    { name: "slug", title: "URL slug", type: "slug", options: { source: "title", maxLength: 96 }, validation: (Rule) => Rule.required() },
+import { webLink } from "./editorial";
+
+const legacyFields = [
     {
       name: "thumbnails",
       title: "Folder thumbnails (0–3)",
@@ -36,12 +32,44 @@ const workProject = {
       initialValue: "amber",
     },
     { name: "order", title: "Display order", type: "number", initialValue: 0, validation: (Rule) => Rule.integer().min(0) },
-  ],
-  orderings: [{ title: "Display order", name: "orderAsc", by: [{ field: "order", direction: "asc" }] }],
-  preview: {
-    select: { title: "title", media: "thumbnails.0", subtitle: "slug.current" },
-    prepare: ({ title, media, subtitle }) => ({ title, media, subtitle }),
-  },
-};
+].map(field => ({ ...field, hidden: true }));
 
-export default workProject;
+const image = (name, title) => ({
+  name, title, type: "image", options: { hotspot: true },
+  fields: [{ name: "alt", title: "Alt text", type: "string" }],
+});
+
+export default {
+  name: "workProject",
+  title: "Work Project",
+  type: "document",
+  fields: [
+    ...legacyFields,
+    image("thumbnail", "썸네일"),
+    { ...image("workImage", "작업 사진 또는 GIF"), options: { accept: "image/*" } },
+    { name: "title", title: "이름", type: "string", validation: Rule => Rule.required() },
+    { name: "slug", title: "URL", type: "slug", options: { source: "title" }, validation: Rule => Rule.required() },
+    { name: "projectDate", title: "작업 날짜", type: "date" },
+    { name: "companyIntro", title: "회사 소개", type: "text", rows: 4 },
+    { name: "workDescription", title: "작업 내용", type: "text", rows: 6 },
+    {
+      name: "deliverables", title: "작업 내용 추가", type: "array",
+      of: [{
+        name: "workDeliverable", title: "작업 내용 추가", type: "object",
+        fields: [
+          image("previewImage", "썸네일"),
+          { name: "workType", title: "작업 구분", type: "string", validation: Rule => Rule.required() },
+          { name: "introduction", title: "작업 소개", type: "text", rows: 3 },
+          { name: "description", title: "작업 내용", type: "text", rows: 6 },
+          { name: "duration", title: "Time", type: "string" },
+          { name: "price", title: "Price", type: "number", validation: Rule => Rule.min(0) },
+          { name: "client", title: "Client", type: "string" },
+          { name: "date", title: "Date", type: "date" },
+          webLink("websiteUrl", "Workspace"),
+        ],
+        preview: { select: { title: "workType", subtitle: "introduction", media: "previewImage" } },
+      }],
+    },
+  ],
+  preview: { select: { title: "title", subtitle: "projectDate", media: "thumbnail" } },
+};

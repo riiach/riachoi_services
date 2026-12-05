@@ -1,0 +1,201 @@
+/* Frosted homepage variant; the original blog footer is unchanged. */
+.plain { position:relative; isolation:isolate; overflow:hidden; box-sizing:border-box; width:100%; min-height:0; padding:clamp(76px,9vw,144px) clamp(24px,6vw,96px) 0; display:flex; flex-direction:column; gap:clamp(36px,5vw,72px); color:#111; background:#fff; border:0; border-radius:0; box-shadow:none; font-family:var(--font-inter),Inter,sans-serif; font-size:14px; line-height:1.5; }
+/* Soft gray-blue glass along the two sides and base, with a clear white
+   opening at the top-center: a diffuse U, not a hard-edged frame. */
+.plain::before { content:""; position:absolute; z-index:-1; inset:0; pointer-events:none; background:
+ radial-gradient(ellipse 28% 100% at 0% 90%,rgba(118,138,163,.30),transparent 100%),
+ radial-gradient(ellipse 28% 100% at 100% 90%,rgba(118,138,163,.30),transparent 100%),
+ linear-gradient(0deg,rgba(151,171,193,.38) 0%,rgba(214,223,233,.26) 27%,transparent 66%); 
+ mask-image:linear-gradient(to bottom,transparent,#000 22%); }
+/* Let the pile occupy the same space as the footer copy, not a separate row. */
+.blockPile { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; opacity:.82; }
+.plain { min-height:clamp(440px,36vw,620px); justify-content:flex-end; padding-bottom:36px; }
+.plain .columns,.plain .bottom { position:relative; z-index:1; }
+.plain a { color:inherit; text-decoration:none; }
+.plain a:hover { opacity:.6; }
+.plain a:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+.columns,.bottom { width:100%; max-width:1440px; margin-inline:auto; }
+.columns { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); align-items:start; gap:clamp(36px,12vw,180px); }
+.brand { display:flex; min-width:0; flex-direction:column; align-items:flex-start; gap:16px; }
+.brand p { margin:0; max-width:44ch; }
+.logo { display:inline-flex; align-items:center; gap:8px; font-family:var(--font-goudy),Georgia,serif; font-size:36px; line-height:1; letter-spacing:-.035em; }
+.logo img { display:block; object-fit:contain; }
+.plain .logo img { width:32px; height:32px; flex-shrink:0; }
+.studioName { font-family:var(--font-doto),monospace; font-weight:700; }
+.siteMap { min-width:0; justify-self:end; width:min(100%,460px); display:flex; flex-direction:column; }
+.siteMap .social { order:3; }
+.siteMapTitle { order:1; }
+.siteMapList { order:2; }
+.siteMapTitle { font-size:16px; margin:0 0 16px; font-weight:600; }
+.siteMapList { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 24px; list-style:none; padding:0; margin:0; }
+.siteLink { display:inline-block; }
+.social { margin-top:24px; }
+.social > div { display:flex; flex-wrap:wrap; justify-content:flex-start; align-items:center; gap:8px; }
+.social a { display:inline-flex; width:36px; height:36px; align-items:center; justify-content:center; flex-shrink:0; border:1px solid rgba(17,17,17,.18); border-radius:50%; background:transparent; }
+/* Use exactly the guestbook expand shell's frosted glass material. */
+.plain .social a {
+  border:1px solid rgba(255,255,255,.85);
+  border-radius:999px;
+  background:rgba(238,239,241,.8);
+  box-shadow:0 3px 15px rgba(0,0,0,.08);
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+  color:#393a3d;
+}
+.plain .social a:is(:hover,:focus-visible) { opacity:1; transform:scale(1.18); background:rgba(255,255,255,.85); }
+@media(prefers-reduced-motion:no-preference) {
+  .plain .social a { transition:transform 200ms cubic-bezier(.2,.8,.2,1),background 200ms; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .plain .social a:is(:hover,:focus-visible) { transform:none; }
+}
+.social svg { width:18px; height:18px; fill:currentColor; }
+.bottom { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 24px; align-items:end; }
+.address,.details,.copyright { color:#111; font-size:12px; line-height:1.6; margin:0; overflow-wrap:anywhere; }
+.address { grid-column:1; }
+.details { grid-column:1; }
+.copyright { grid-column:2; grid-row:1 / span 2; text-align:right; }
+@media(max-width:767px) { .plain { min-height:clamp(540px,145vw,720px); padding:64px 24px 28px; gap:36px; } .siteMap .social { order:0; margin-top:0; margin-bottom:26px; } .columns { grid-template-columns:1fr; gap:30px; } .siteMap { width:100%; justify-self:start; } .logo { font-size:32px; } .bottom { display:block; } .details { margin-top:4px; } .copyright { margin-top:12px; text-align:left; }  }
+@media(prefers-reduced-motion:no-preference) { .plain a { transition:opacity 200ms ease; } }
+
+.plain .social svg { fill:#111; color:#111; }
+
+
+/* Preserve the original feathered U gradient from 86a77f1, but use
+   a smaller overlap to reveal white breathing room above the footer. */
+@media(min-width:768px) {
+  .plain {
+    --footer-overlap:clamp(64px,8svh,96px);
+    margin-top:calc(-1 * var(--footer-overlap));
+    background:transparent;
+  }
+  .plain::before {
+    background:
+      radial-gradient(ellipse 30% 100% at 0% 100%,rgba(118,138,163,.30),transparent 100%),
+      radial-gradient(ellipse 30% 100% at 100% 100%,rgba(118,138,163,.30),transparent 100%),
+      linear-gradient(to top,rgba(151,171,193,.38) 0%,rgba(214,223,233,.25) 27%,rgba(235,240,246,.12) 48%,transparent 78%);
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0%,transparent 8%,rgba(0,0,0,.05) 17%,rgba(0,0,0,.26) 30%,rgba(0,0,0,.65) 45%,#000 64%);
+    mask-image:linear-gradient(to bottom,transparent 0%,transparent 8%,rgba(0,0,0,.05) 17%,rgba(0,0,0,.26) 30%,rgba(0,0,0,.65) 45%,#000 64%);
+  }
+  .plain .blockPile {
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0%,transparent 8%,rgba(0,0,0,.08) 19%,rgba(0,0,0,.4) 35%,rgba(0,0,0,.8) 50%,#000 65%);
+    mask-image:linear-gradient(to bottom,transparent 0%,transparent 8%,rgba(0,0,0,.08) 19%,rgba(0,0,0,.4) 35%,rgba(0,0,0,.8) 50%,#000 65%);
+  }
+}
+
+
+/* Reference-style footer: editorial information above a full-width
+   oversized brand lockup, on every screen size. */
+.plain .logo {
+  font-family:var(--font-inter),Inter,sans-serif;
+  font-size:30px;
+  font-weight:400;
+  line-height:1;
+}
+.plain .brand .social { margin-top:2px; }
+.plain .wordmark {
+  position:relative;
+  z-index:1;
+  flex:none;
+  width:calc(100% + 2 * clamp(24px,6vw,96px));
+  margin-inline:calc(-1 * clamp(24px,6vw,96px));
+  max-width:none;
+  overflow:hidden;
+  pointer-events:none;
+  color:rgba(100,104,112,.22);
+  font-family:var(--font-inter),Inter,sans-serif;
+  font-size:168px;
+  font-weight:800;
+  letter-spacing:-.065em;
+  line-height:.88;
+}
+.wordmarkMobile { display:none; }
+.wordmarkDesktop { display:flex; width:max-content; gap:.24em; white-space:nowrap; }
+.wordmark span { flex:none; white-space:nowrap; }
+.wordmarkMobile,.wordmarkDesktop {
+  transform:skewX(-12deg);
+  transform-origin:left bottom;
+}
+@media(max-width:767px) {
+  .plain { gap:32px; min-height:0; padding:64px 24px 28px; }
+  .plain .logo { font-size:30px; }
+  .plain .columns { gap:32px; }
+  .plain .brand { gap:16px; }
+  .plain .siteMapList { gap:12px 24px; }
+  .plain .wordmark {
+    width:calc(100% + 48px);
+    margin:12px -24px 0;
+    font-size:132px;
+  }
+  .wordmarkDesktop { display:none; }
+  .wordmarkMobile { display:flex; width:max-content; gap:.24em; white-space:nowrap; }
+}
+@media(min-width:1024px) and (hover:hover) and (pointer:fine) {
+  .plain {
+    min-height:0;
+    padding-bottom:clamp(24px,3vw,48px);
+    gap:clamp(36px,4.5vw,72px);
+  }
+  .plain .columns {
+    grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+    gap:clamp(48px,12vw,180px);
+  }
+  .plain .logo {
+    font-family:var(--font-inter),Inter,sans-serif;
+    font-size:30px;
+    font-weight:400;
+  }
+  .plain .brand { gap:18px; }
+  .plain .siteMap { width:min(100%,460px); }
+  .plain .siteMapList {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px clamp(24px,4vw,64px);
+    font-size:15px;
+  }
+  .plain .bottom {
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:4px;
+  }
+  .plain .copyright { text-align:left; margin-top:12px; }
+
+}
+@media(min-width:768px) {
+  .plain {
+    padding-top:clamp(200px,18vw,310px);
+  }
+}
+@media(max-width:767px) {
+  .plain .blockPile {
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.1) 8%,rgba(0,0,0,.55) 24%,#000 40%);
+    mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.1) 8%,rgba(0,0,0,.55) 24%,#000 40%);
+  }
+}
+
+
+/* Extend the footer into the device's available bottom safe area.
+   If native browser chrome cannot be transparent, supply a matching
+   solid canvas color for the overscroll / toolbar background instead. */
+@media(max-width:767px) and (pointer:coarse) {
+  .plain {
+    padding-bottom:calc(28px + env(safe-area-inset-bottom,0px));
+    background-color:#d1dae5;
+    background-image:linear-gradient(to bottom,#fff 0%,#fff 86%,#dfe5ed 100%);
+  }
+  :global(html[data-footer-edge]):has(.plain),
+  :global(html[data-footer-edge] body):has(.plain) {
+    background-color:#ccd6e2;
+  }
+}
+
+
+/* Home footer: clean white canvas without decorative glass blocks or gradients.
+   Keep existing content spacing and the contact section's own fade intact. */
+.plain { background:#fff; }
+.plain::before { content:none; }
+.plain .blockPile { display:none; }
+@media(max-width:767px) and (pointer:coarse) {
+  :global(html[data-footer-edge]):has(.plain),
+  :global(html[data-footer-edge] body):has(.plain) { background-color:#fff; }
+}

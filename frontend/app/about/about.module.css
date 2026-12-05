@@ -1,0 +1,71 @@
+.shell {
+  --about-gutter:clamp(24px,6.5vw,112px);
+  width:100%; min-height:100dvh; background:#fff; color:#111;
+  font-family:var(--font-inter),Inter,sans-serif; color-scheme:light;
+}
+.approach {
+  box-sizing:border-box; width:min(100%,1600px); margin:0 auto; min-height:85svh;
+  padding:clamp(64px,8vw,128px) var(--about-gutter) clamp(64px,8vw,128px);
+}
+.eyebrow { display:flex; align-items:center; justify-content:space-between; gap:16px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:11px; letter-spacing:.045em; color:#666; }
+.headingGroup { margin:clamp(42px,5.8vw,88px) 0 clamp(40px,5vw,76px); }
+.headingGroup h2 { margin:0; font-size:clamp(50px,6vw,100px); font-weight:500; line-height:1; letter-spacing:-.065em; }
+.headingGroup p { margin:12px 0 0; max-width:24ch; font-size:clamp(22px,3.15vw,48px); font-weight:400; line-height:1.12; letter-spacing:-.045em; color:#73777d; }
+.principles { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-top:1px solid #d9dce0; }
+.principle { min-width:0; display:grid; grid-template-columns:clamp(32px,4vw,64px) minmax(0,1fr); align-content:start; padding:clamp(24px,3vw,44px) clamp(20px,3.6vw,64px) clamp(24px,3vw,44px) 0; border-bottom:1px solid #d9dce0; }
+.principle:nth-child(even) { border-left:1px solid #d9dce0; padding-left:clamp(20px,2.5vw,40px); padding-right:0; }
+.number { padding-top:5px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:11px; color:#667789; }
+.copy h3 { font-size:clamp(21px,2.05vw,32px); letter-spacing:-.04em; font-weight:500; line-height:1.2; margin:0 0 12px; }
+.copy p { max-width:54ch; margin:0; color:#51555a; font-size:clamp(14px,1.12vw,17px); line-height:1.65; }
+.stories { width:min(100%,1600px); margin-inline:auto; padding:0 var(--about-gutter); }
+.shell > :global(footer) { margin-top:0; padding-top:clamp(48px,6vw,96px); padding-inline:calc(max(0px,(100% - 1600px) / 2) + var(--about-gutter)); }
+.shell > :global(footer) > div { max-width:none; }
+@media(max-width:767px) {
+  .approach { min-height:0; padding-top:64px; }
+  .headingGroup { margin:36px 0 38px; }
+  .principles { grid-template-columns:minmax(0,1fr); }
+  .principle,.principle:nth-child(even) { border-left:0; padding:24px 0; }
+}
+
+.hero { width:100%; background:#fff; }
+.heroCopy { box-sizing:border-box; width:min(100%,1600px); margin-inline:auto; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:end; gap:clamp(32px,6vw,96px); padding:calc(var(--landing-header-height,72px) + clamp(64px,8vw,120px)) var(--about-gutter) clamp(64px,10vw,150px); }
+.heroCopy h1 { max-width:15ch; margin:0; font-size:clamp(36px,4.1vw,64px); font-weight:500; line-height:1.02; letter-spacing:-.06em; }
+.heroCopy p { max-width:32ch; margin:0; color:#333; font-size:clamp(18px,2.1vw,30px); font-weight:400; line-height:1.25; letter-spacing:-.035em; }
+.heroImage { position:relative; container-type:size; width:100%; height:clamp(220px,30vw,480px); background:#f5f5f5; overflow:hidden; }
+.heroImage img {
+  position:absolute; top:50%; left:50%; width:100cqh; height:100cqw;
+  max-width:none; object-fit:cover; transform:translate(-50%,-50%) rotate(90deg);
+}
+@media(max-width:767px) { .heroCopy { grid-template-columns:minmax(0,1fr); gap:20px; padding-top:calc(var(--landing-header-height,112px) + 56px); padding-bottom:48px; } .heroCopy h1 { font-size:clamp(34px,7vw,46px); } .heroCopy p { font-size:clamp(17px,4vw,22px); } .heroImage { height:clamp(200px,55vw,340px); } }
+
+.articles { box-sizing:border-box; width:min(100%,1600px); margin-inline:auto; padding:clamp(64px,8vw,128px) var(--about-gutter); background:#fff; }
+.articleHeading { position:relative; margin:clamp(28px,4vw,56px) 0 32px; padding-right:100px; }
+.articleHeading h2 { margin:0; font-size:clamp(36px,4vw,64px); font-weight:500; letter-spacing:-.055em; line-height:1.1; }
+.articleHeading p { margin:18px 0 0; padding-top:0; border-top:0; max-width:42ch; color:#62666b; line-height:1.5; }
+.viewMore,.readMore { display:inline-flex; width:fit-content; text-decoration:none; font-size:13px; padding:9px 14px; border:1px solid #222; color:#111; }
+.viewMore { position:absolute; right:0; bottom:0; background:#111; color:#fff; }
+.articleGrid { display:grid; grid-template-columns:minmax(0,1.42fr) minmax(0,1fr); gap:12px; align-items:stretch; }
+.featuredArticle,.smallArticle { background:#fff; border:1px solid #e1e1e1; min-width:0; }
+.featuredArticle { display:flex; flex-direction:column; }
+.featuredMedia { aspect-ratio:5/3; background:#f5f5f5; overflow:hidden; }
+.featuredMedia img { display:block; width:100%; height:100%; object-fit:cover; }
+.articleCopy { display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:clamp(16px,2vw,28px); min-width:0; }
+.featuredArticle .articleCopy { flex:1; }
+.articleCopy h3 { margin:0; font-size:clamp(19px,1.8vw,28px); font-weight:500; letter-spacing:-.035em; line-height:1.2; }
+.articleCopy p { margin:0; color:#51555a; font-size:14px; line-height:1.55; }
+.articleMeta { font-size:12px; color:#73777d; }
+.readMore { margin-top:auto; }
+.articleStack { display:grid; grid-template-rows:repeat(3,minmax(0,1fr)); gap:12px; }
+.smallArticle { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); }
+.smallArticle .articleCopy { justify-content:center; }
+.articlePlaceholder { background:#f5f5f5; min-height:150px; }
+@media(max-width:900px) { .articleGrid { grid-template-columns:1fr; } .articleStack { grid-template-rows:auto; } }
+@media(max-width:480px) { .articleHeading { padding-right:0; } .viewMore { position:static; margin-top:16px; } .smallArticle { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); } .articlePlaceholder { min-height:160px; } }
+
+.videoSection { width:min(100%,1600px); margin-inline:auto; padding:0 var(--about-gutter) clamp(40px,6vw,88px); box-sizing:border-box; }
+.videoFrame {
+  display:block; width:100%; min-height:200px; aspect-ratio:16/9;
+  border:0; border-radius:clamp(8px,1vw,14px); background:#111;
+}
+
+.articlePlaceholder img { display:block; width:100%; height:100%; object-fit:cover; }

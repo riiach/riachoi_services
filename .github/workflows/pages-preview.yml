@@ -1,30 +1,35 @@
 name: Deploy develop to GitHub Pages
 
 on:
+  push:
+    branches: [develop]
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
 concurrency:
   group: github-pages-develop
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
+    if: github.ref_name == 'develop'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     env:
-      NEXT_PUBLIC_SANITY_PROJECT_ID: lvpvhyay
-      NEXT_PUBLIC_SANITY_DATASET: blog
-      NEXT_PUBLIC_SANITY_API_VERSION: '2026-01-01'
       NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_PAGES_BASE_PATH: '/riachoi_services'
+      NEXT_PUBLIC_SANITY_PROJECT_ID: 'lvpvhyay'
+      NEXT_PUBLIC_SANITY_DATASET: 'blog'
+      NEXT_PUBLIC_SANITY_API_VERSION: '2025-01-01'
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: develop
+          ref: ${{ github.ref_name == 'develop' && github.sha || 'develop' }}
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
@@ -36,16 +41,49 @@ jobs:
         run: node frontend/scripts/prepare-pages-preview.mjs
       - name: Install dependencies
         working-directory: frontend
-        run: npm ci
+        run: npm install --no-audit --no-fund
       - name: Build static preview
         working-directory: frontend
         run: npm run build
+      - name: Check exported HTML and record current asset hashes
+        run: python3 frontend/scripts/check-pages-preview.py prepare frontend/out "$GITHUB_SHA"
+      - name: Save current hashed static assets for compatibility
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-current-static
+          path: frontend/out/_next/static/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Retain recent static assets for cached HTML
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          previous_runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow pages-preview.yml --branch develop --status success --limit 2 --json databaseId --jq '.[].databaseId')
+          for run_id in $previous_runs; do
+            old=$(mktemp -d)
+            if gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name pages-current-static --dir "$old/static"; then
+              rsync -a --ignore-existing "$old/static/" frontend/out/_next/static/
+            elif gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name github-pages --dir "$old/pages"; then
+              if [ -f "$old/pages/artifact.tar" ]; then
+                tar -xf "$old/pages/artifact.tar" -C "$old" ./_next/static
+                rsync -a --ignore-existing "$old/_next/static/" frontend/out/_next/static/
+              fi
+            else
+              echo "::notice::Previous assets for run $run_id are unavailable or expired."
+            fi
+            rm -rf "$old"
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/out
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -53,3 +91,37 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify public GitHub Pages HTML, CSS and JS
+        timeout-minutes: 4
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: python3 frontend/scripts/check-pages-preview.py verify "$PAGES_URL" "$GITHUB_SHA"
+
+  browser-check:
+    name: Browser layout check (after Pages deployment)
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Install browser verification tools
+        timeout-minutes: 4
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pages-browser" --no-save --no-package-lock playwright@1.56.1
+          "$RUNNER_TEMP/pages-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - name: Verify browser header layout and inline CSS fallback
+        timeout-minutes: 3
+        env:
+          PAGES_URL: ${{ needs.deploy.outputs.page_url }}
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright
+        run: node frontend/scripts/check-pages-browser.cjs

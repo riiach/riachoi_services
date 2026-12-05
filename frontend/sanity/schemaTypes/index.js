@@ -1,3 +1,4 @@
+import article from "./article";
 import post from "./post";
 import portfolio from "./portfolio";
 import category from "./category";
@@ -9,4 +10,4 @@ import workProject from "./workProject";
 import workEntry from "./workEntry";
 import brandSystem from "./brandSystem";
 
-export const schemaTypes = [post, portfolio, portfolioCategory, portfolioSubCategory, category, subCategory, author, workProject, workEntry, brandSystem];
+export const schemaTypes = [post, article, portfolio, portfolioCategory, portfolioSubCategory, category, subCategory, author, workProject, workEntry, brandSystem];

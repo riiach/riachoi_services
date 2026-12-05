@@ -111,7 +111,7 @@ const PORTFOLIO_FIELDS = `
   projectDate,
   summary,
   tags,
-  link,
+  link, liveSite, githubRepo, documentation[]{label, url}, featuredImage, featuredImageUrl,
   isTeam,
   isBootCamp,
   isOngoing,
@@ -124,7 +124,7 @@ const PORTFOLIO_FIELDS = `
     subCategory->_type == "portfolioSubCategory" =>
       subCategory->{_id, "parentId": parent._ref}
   ),
-  thumbnails[]{_type, _key, url, alt, asset, crop, hotspot}
+  "thumbnails": select(count(thumbnails) > 0 => thumbnails[]{_type, _key, url, alt, asset, crop, hotspot}, defined(featuredImage.asset) => [featuredImage], defined(featuredImageUrl) => [{"_type": "imageUrl", "url": featuredImageUrl}], [])
 `;
 
 export const PORTFOLIO_QUERY = `
@@ -152,12 +152,17 @@ const BRAND_SYSTEM_FIELDS = `
 // Work is separate from Portfolio. Deliverables are fetched with their parent project.
 const WORK_FIELDS = `
   _id, title, "slug": slug.current, folderColor, workTypes, order,
-  thumbnails[]{_key, alt, "url": asset->url},
-  "entries": *[_type == "workEntry" && project._ref == ^._id] | order(order asc, _createdAt asc) {
+  projectDate, companyIntro, workDescription, "workImage": workImage{alt, "url": asset->url},
+  "thumbnails": select(defined(thumbnail.asset) => [thumbnail{alt, "url": asset->url}], thumbnails[]{_key, alt, "url": asset->url}),
+  "entries": coalesce(deliverables[]{
+    "_id": _key, workType, introduction, description, duration, price, client, "workMonth": date, websiteUrl,
+    "image": previewImage{alt, "url": asset->url},
+    "brandSystem": select(lower(workType) == "brand system" => *[_type == "brandSystem" && project._ref == ^.^._id] | order(_updatedAt desc)[0]{${BRAND_SYSTEM_FIELDS}})
+  }, []) + (*[_type == "workEntry" && project._ref == ^._id] | order(order asc, _createdAt asc) {
     _id, title, workType, description, duration, price, currency, client, workMonth, order, websiteUrl,
     "image": previewImage{alt, "url": asset->url},
     "brandSystem": select(lower(workType) == "brand system" => *[_type == "brandSystem" && project._ref == ^.project._ref] | order(_updatedAt desc)[0]{${BRAND_SYSTEM_FIELDS}})
-  }
+  })
 `;
 
 export const WORK_PROJECTS_QUERY = `

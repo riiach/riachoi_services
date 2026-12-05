@@ -23,11 +23,11 @@ export const studioStructure = (S) =>
             .title("Work")
             .items([
               S.documentTypeListItem("workProject").title("Projects"),
-              S.documentTypeListItem("workEntry").title("Project Detail"),
               S.documentTypeListItem("brandSystem").title("Brand System"),
             ])
         ),
       S.divider(),
+      S.documentTypeListItem("article").title("Articles"),
       S.documentTypeListItem("post").title("Blog Posts"),
       S.documentTypeListItem("category").title("Blog Categories"),
       S.documentTypeListItem("subCategory").title("Blog Subcategories"),
