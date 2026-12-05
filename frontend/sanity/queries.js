@@ -128,10 +128,12 @@ const PORTFOLIO_FIELDS = `
 `;
 
 export const PORTFOLIO_QUERY = `
-  *[_type == "portfolio" && (defined(link) || defined(slug.current))] | order(projectDate desc) {
+  *[_type == "portfolio" && (defined(title) || defined(link) || defined(slug.current))] | order(projectDate desc) {
     ${PORTFOLIO_FIELDS}
   }
 `;
+
+export const PORTFOLIO_BY_ID_QUERY = `*[_type == "portfolio" && _id == $id][0] { ${PORTFOLIO_FIELDS}, content }`;
 
 export const PORTFOLIO_BY_SLUG_QUERY = `
   *[_type == "portfolio" && slug.current == $slug][0] {
