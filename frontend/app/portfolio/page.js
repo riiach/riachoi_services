@@ -14,12 +14,22 @@ export default async function Portfolio() {
   return (
     <main aria-label="Portfolio" className="portfolio-editorial">
       <LandingHeader activePage="/portfolio" />
-      <div className="portfolio-content"><div className="portfolio-intro"><div className="portfolio-hero-copy"><h1>Portfolio</h1><p>Explore my projects across design, development and digital experiences.</p></div><div className="portfolio-hero-blocks" aria-hidden="true">{[1, 2, 3, 4].map(number => (
-        <div key={number} className="portfolio-hero-block">
-          <img src={base + "/portfolio/hero-" + number + ".jpg"} width={1200} height={200} alt="" />
+      <div className="portfolio-intro">
+        <div className="portfolio-hero-copy">
+          <h1>Portfolio</h1>
+          <p>Explore my projects across design, development and digital experiences.</p>
         </div>
-      ))}</div></div>
-      <PortfolioList projects={projects} categories={categories} /></div>
+        <div className="portfolio-hero-blocks" aria-hidden="true">
+          {[1, 2, 3, 4].map(number => (
+            <div key={number} className="portfolio-hero-block">
+              <img src={base + "/portfolio/hero-" + number + ".jpg"} width={1200} height={200} alt="" />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="portfolio-content">
+        <PortfolioList projects={projects} categories={categories} />
+      </div>
       <Footer plain />
     </main>
   );

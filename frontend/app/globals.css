@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./pointer-focus.css";
+@import "./viewport.css";
 
 /* next-themes controls the HTML class, including when using the system theme. */
 @custom-variant dark (&:where(.dark, .dark *));

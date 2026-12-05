@@ -273,6 +273,7 @@
 .articleToc a:hover,.articleToc a:focus-visible { text-decoration:underline; }
 .articleToc li[data-level="h3"] { padding-left:12px; }
 .articleProse { min-width:0; grid-column:2; }
+.articleProse :global(figure) { margin-inline:0; }
 .articleProse :global(.blog-code),.articleProse :global(.blog-diagram),.articleProse :global(.blog-diagram-dialog),.articleProse :global(figure),.articleProse :global(img),.articleProse :global(pre),.articleProse :global(code) { border-radius:0 !important; }
 .articleProse :global([id]) { scroll-margin-top:calc(var(--landing-header-height,72px) + 24px); }
 .relatedSection { margin-top:clamp(72px,10vw,144px); }

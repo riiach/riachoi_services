@@ -6,7 +6,7 @@ if (process.env.GITHUB_ACTIONS !== 'true') throw new Error('CI-only preview prep
 const root = fileURLToPath(new URL('../', import.meta.url));
 const app = path.join(root, 'app');
 const originalGlobals = await fs.readFile(path.join(app, 'globals.css'), 'utf8');
-const keep = new Set(['page.js', 'home-glass.module.css', 'glass-logo.js', 'glass-burst.js', 'blog', 'about', 'work', 'portfolio', 'pointer-focus.css']);
+const keep = new Set(['page.js', 'home-glass.module.css', 'glass-logo.js', 'glass-burst.js', 'blog', 'about', 'work', 'portfolio', 'pointer-focus.css', 'viewport.css']);
 for (const entry of await fs.readdir(app)) {
   if (!keep.has(entry)) await fs.rm(path.join(app, entry), { recursive: true, force: true });
 }
@@ -18,6 +18,7 @@ await fs.writeFile(path.join(app, 'preview.css'), [
   '@import "tailwindcss/theme.css" layer(theme);',
   '@import "tailwindcss/utilities.css" layer(utilities);',
   '@import "./pointer-focus.css";',
+  '@import "./viewport.css";',
   '@theme inline { --color-background:#fff; --color-foreground:#111; --color-accent:#444; --color-primary:#fff; --color-secondary:#eee; --font-doto:var(--font-doto); }',
   '*,*::before,*::after{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#111} body{font-family:var(--font-inter),Inter,sans-serif}',
   '.blog-content{min-width:0;overflow-wrap:anywhere}.blog-content p{margin:1.25rem 0;line-height:1.8}.blog-content :is(h1,h2,h3,h4,h5,h6){margin:2rem 0 1rem;line-height:1.25;font-weight:650}.blog-content img{max-width:100%;height:auto}.blog-content pre{overflow:auto;max-width:100%}.blog-content a{color:inherit;overflow-wrap:anywhere}.blog-content ul{list-style:disc;padding-left:24px}.blog-content ol{list-style:decimal;padding-left:24px}',

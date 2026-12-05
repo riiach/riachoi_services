@@ -3,6 +3,14 @@ const assert = require("node:assert/strict");
 const base = process.env.PAGES_URL;
 const commit = process.env.GITHUB_SHA;
 
+async function assertPageWidth(page) {
+  const width = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.scrollingElement.scrollWidth,
+  }));
+  assert.ok(width.document <= width.viewport + 1, `${page.url()} overflows: ${JSON.stringify(width)}`);
+}
+
 async function verify(type, name, viewport, blockCss) {
   const browser = await type.launch({headless:true});
   try {
@@ -14,6 +22,7 @@ async function verify(type, name, viewport, blockCss) {
     await page.goto(base, {waitUntil:"domcontentloaded",timeout:45000});
     await page.waitForSelector("header[data-covered]",{state:"attached"});
     assert.equal(await page.locator('meta[name="pages-commit"]').getAttribute("content"),commit,"Wrong HTML version");
+    await assertPageWidth(page);
     const result = await page.locator("header[data-covered]").evaluate(header => {
       const nav = header.querySelector("nav");
       const icon = header.querySelector("svg");
@@ -79,6 +88,7 @@ async function verify(type, name, viewport, blockCss) {
     assert.equal(await principles.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length),viewport.width<768?1:2);
     assert.equal(await page.locator("main").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)");
     assert.equal(await page.locator("footer#footer").count(),1);
+    await assertPageWidth(page);
     console.log(name,"about page and shared navigation verified");
     await page.goto(base.replace(/\/$/,"") + "/blog/", {waitUntil:"domcontentloaded",timeout:45000});
     assert.equal(await page.locator('meta[name="pages-commit"]').getAttribute("content"),commit,"Wrong blog version");
@@ -92,10 +102,12 @@ async function verify(type, name, viewport, blockCss) {
     const blogHeader = page.locator("header[data-covered]");
     assert.equal(await blogHeader.getAttribute("data-covered"),"false");
     assert.equal(await blogHeader.evaluate(h=>getComputedStyle(h).position),"fixed");
+    await assertPageWidth(page);
     await page.goto(new URL(firstLink,page.url()).href,{waitUntil:"domcontentloaded",timeout:45000});
     assert.equal(await page.locator('meta[name="pages-commit"]').getAttribute("content"),commit,"Wrong article version");
     assert.ok(await page.locator("article h1").count()>0,"Article content is missing");
     assert.equal(await page.locator("article #subscribe").count(),0,"Article subscribe card should be removed");
+    await assertPageWidth(page);
     const tocLinks = page.getByRole("navigation", {name:"Article headings"}).getByRole("link");
     if (await tocLinks.count()) {
       await page.waitForSelector('nav[aria-label="Article headings"][data-ready="true"]');
@@ -134,6 +146,15 @@ async function verify(type, name, viewport, blockCss) {
       await page.waitForFunction(() => !document.querySelector('nav[aria-label="Article headings"] [aria-current="location"]'));
     }
     console.log(name,"blog index and article verified");
+    if (!blockCss) {
+      for (const path of ["about/systems-and-technical-documents/", "work/", "portfolio/"]) {
+        const url = base.replace(/\/$/, "") + "/" + path;
+        const response = await page.goto(url, {waitUntil:"domcontentloaded", timeout:45000});
+        assert.ok(response?.ok(), `Could not load ${url}`);
+        await assertPageWidth(page);
+      }
+      console.log(name,"technical documents, Work and Portfolio fit the viewport");
+    }
     await context.close();
   } finally { await browser.close(); }
 }

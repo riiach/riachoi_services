@@ -1,0 +1,4 @@
+/* Keep horizontal overflow inside the widgets that own it. */
+html {
+  overflow-x: clip;
+}
