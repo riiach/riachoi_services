@@ -23,10 +23,12 @@ export default function Header( { posts }) {
     const [contactOpen, setContactOpen] = useState(false);
     const menuButtonRef = useRef(null);
     const headerRef = useRef(null);
-    const pathname = usePathname();
+    const rawPathname = usePathname();
+    const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
+    const pathname = rawPathname == null ? null : ((base && (rawPathname === base || rawPathname.startsWith(base + "/")) ? rawPathname.slice(base.length) : rawPathname).replace(/\/+$/, "") || "/");
     const isHome = pathname === "/";
     const isArticle = /^\/blog\/[^/]+\/?$/.test(pathname);
-    const isStudio = pathname.startsWith("/studio") || pathname.startsWith("/structure");
+    const isStudio = (pathname || "").startsWith("/studio") || pathname.startsWith("/structure");
 
     useEffect(() => {
         if (!isOpen) return;
@@ -46,7 +48,7 @@ export default function Header( { posts }) {
 
 
     // The home route renders its own minimal header beneath the showreel.
-    if (isHome || (pathname === "/work" || pathname.startsWith("/work/")) || (pathname === "/portfolio" || pathname.startsWith("/portfolio/")) || pathname === "/about" || pathname.startsWith("/about/") || pathname === "/blog" || pathname.startsWith("/blog/")) return null;
+    if (!pathname || isHome || (pathname === "/work" || pathname.startsWith("/work/")) || (pathname === "/portfolio" || pathname.startsWith("/portfolio/")) || pathname === "/about" || pathname.startsWith("/about/") || pathname === "/blog" || pathname.startsWith("/blog/")) return null;
 
     return (
         <header ref={headerRef} className={`fixed z-40 ${isHome ? "left-4 top-6 w-[calc(100%-2rem)] md:left-[var(--home-gutter)] md:top-5 md:w-[var(--page-nav-width)]" : "left-[var(--page-gutter)] top-4 w-[calc(100%-var(--page-gutter)-var(--page-gutter))] md:w-[var(--page-nav-width)]"} ${isStudio ? "hidden" : ""}`}>
