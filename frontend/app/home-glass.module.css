@@ -1070,6 +1070,22 @@
   background:none; border:0; padding:0; color:inherit;
 }
 .guestbookMark span { display:block; }
+.guestbookStickerArt { display:block; width:88px; height:48px; object-fit:contain; }
+.guestbookStickerIcon { width:24px; height:20px; object-fit:contain; }
+.guestbookStickerPicker {
+  position:absolute; left:50%; bottom:68px; z-index:4; transform:translateX(-50%);
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px;
+  width:min(254px,calc(100% - 24px)); box-sizing:border-box; padding:8px;
+  border:1px solid #fff; border-radius:16px; background:rgba(247,247,249,.97);
+  box-shadow:0 5px 18px rgba(32,24,48,.14);
+}
+.guestbookStickerPicker button {
+  display:grid; place-items:center; min-width:0; min-height:38px; border:0;
+  padding:4px; border-radius:8px; background:transparent; cursor:pointer;
+}
+.guestbookStickerPicker button:is(:hover,[aria-pressed=true]) { background:#ebe0ff; }
+.guestbookStickerPicker img { display:block; width:100%; height:28px; object-fit:contain; }
+
 .guestbookMark[data-kind=sticker] span { color:#8152de; font-size:56px; line-height:1; text-shadow:0 3px 5px #dfcef9; }
 .guestbookMark[data-kind=tape] span { width:76px; height:23px; background:#febacb; opacity:.8; transform:rotate(-12deg); }
 .guestbookMark[data-kind=note] span {

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Expand, Minimize2, Move, Pencil, StickyNote, Sticker, RectangleHorizontal } from "lucide-react";
+import { Expand, Minimize2, Move, Pencil, StickyNote, RectangleHorizontal } from "lucide-react";
 import styles from "./home-glass.module.css";
 import GlassLogo from "./glass-logo";
 import GlassBurst from "./glass-burst";
@@ -441,7 +441,11 @@ function GlassCta({href, children, className=""}) {
 
 // Only the Thoughtful → Process → Specialized boundaries consume a gesture.
 // The earlier hero transition and later FAQ retain their normal scroll behavior.
-const tools = [["pencil", Pencil], ["sticker", Sticker], ["tape", RectangleHorizontal], ["note", StickyNote]];
+const tools = [["pencil", Pencil], ["sticker", null], ["tape", RectangleHorizontal], ["note", StickyNote]];
+const tapeStickers = Array.from({length:16}, (_, index) => ({
+  id: index + 1,
+  src: base + "/stickers/tape-" + String(index + 1).padStart(2,"0") + ".svg",
+}));
 const storageKey = "studio-guestbook-v1";
 
 function Guestbook() {
@@ -450,11 +454,14 @@ function Guestbook() {
   const [loaded, setLoaded] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [tool, setTool] = useState(null);
+  const [stickerPickerOpen, setStickerPickerOpen] = useState(false);
+  const [stickerId, setStickerId] = useState(1);
   const [selected, setSelected] = useState(null);
   const [draft, setDraft] = useState(null);
   const [fresh, setFresh] = useState(new Set());
   const [editing, setEditing] = useState(false);
   const dialog = useRef(null);
+  const stickerTool = useRef(null);
   const stroke = useRef(null);
   const pan = useRef(null);
   const viewport = useRef(null);
@@ -569,6 +576,13 @@ function Guestbook() {
     setEditing(false);
   }
 
+  function chooseTool(value) {
+    const openPicker = value === "sticker" && !stickerPickerOpen;
+    setStickerPickerOpen(openPicker);
+    setTool(openPicker || value !== tool ? value : null);
+    select(null);
+  }
+
   function add(entry) {
     const id = crypto.randomUUID();
     setEntries(current => [...current, {...entry, id}]);
@@ -595,7 +609,11 @@ function Guestbook() {
     }
     const [x,y] = position(event);
     if (tool !== "pencil") {
-      add({type:tool,x,y,text:""});
+      if (stickerPickerOpen) {
+        setStickerPickerOpen(false);
+        return;
+      }
+      add(tool === "sticker" ? {type:tool,x,y,stickerId} : {type:tool,x,y,text:""});
       return;
     }
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -641,13 +659,17 @@ function Guestbook() {
             </g>)}
           {draft && renderStroke(draft)}
         </svg>
-        {entries.filter(entry => entry.type !== "pencil").map(entry =>
-          <button type="button" key={entry.id} className={styles.guestbookMark} data-kind={entry.type}
+        {entries.filter(entry => entry.type !== "pencil").map(entry => {
+          const sticker = entry.type === "sticker" ? tapeStickers.find(item => item.id === entry.stickerId) : null;
+          return <button type="button" key={entry.id} className={styles.guestbookMark} data-kind={entry.type}
             data-fresh={fresh.has(entry.id)} style={{left:entry.x + "%",top:entry.y + "%"}}
             aria-label={entry.type === "note" ? entry.text || "Guestbook note" : "Show " + entry.type + " author"}
             onClick={() => select(entry.id)}>
-            <span>{entry.type === "sticker" ? "✦" : entry.text}</span>
-          </button>)}
+            {sticker
+              ? <img className={styles.guestbookStickerArt} src={sticker.src} alt="" draggable={false} />
+              : <span>{entry.type === "sticker" ? "✦" : entry.text}</span>}
+          </button>;
+        })}
         <div className={styles.guestbookContacts} aria-label="Contact links">
           <a href="https://github.com/riiach" target="_blank" rel="noreferrer">GitHub <span>riiach</span></a>
           <a href="mailto:riiachoii@gmail.com">Email <span>riiachoii@gmail.com</span></a>
@@ -672,10 +694,24 @@ function Guestbook() {
         aria-label={expanded ? "Close expanded guestbook" : "Expand guestbook"}
         onClick={() => expanded ? closeCanvas() : openCanvas()}>{expanded ? <Minimize2 size={19} strokeWidth={1.8} /> : <Expand size={19} strokeWidth={1.8} />}</button>
       </div>
+      {stickerPickerOpen && <div className={styles.guestbookStickerPicker} role="group" aria-label="Tape stickers">
+        {tapeStickers.map(sticker => <button key={sticker.id} type="button" aria-label={"Tape " + sticker.id}
+          aria-pressed={stickerId === sticker.id} onClick={() => {
+            setStickerId(sticker.id);
+            setStickerPickerOpen(false);
+            stickerTool.current?.focus({preventScroll:true});
+          }}>
+          <img src={sticker.src} alt="" draggable={false} />
+        </button>)}
+      </div>}
       <div className={styles.guestbookToolbar} role="group" aria-label="Guestbook tools">
-        {expanded && <button type="button" aria-label="Pan canvas" title="Pan canvas" aria-pressed={!tool} onClick={() => { setTool(null); select(null); }}><Move size={19} strokeWidth={1.8} /></button>}
+        {expanded && <button type="button" aria-label="Pan canvas" title="Pan canvas" aria-pressed={!tool} onClick={() => chooseTool(null)}><Move size={19} strokeWidth={1.8} /></button>}
         {tools.map(([value,Icon]) => <button key={value} type="button" title={value} aria-label={value}
-          aria-pressed={tool === value} onClick={() => { setTool(tool === value ? null : value); select(null); }}><Icon size={19} strokeWidth={1.8} /></button>)}
+          ref={value === "sticker" ? stickerTool : null} aria-pressed={tool === value} aria-expanded={value === "sticker" ? stickerPickerOpen : undefined}
+          onClick={() => chooseTool(value)}>
+          {Icon ? <Icon size={19} strokeWidth={1.8} /> : <img className={styles.guestbookStickerIcon}
+            src={tapeStickers[0].src} alt="" draggable={false} />}
+        </button>)}
       </div>
     </div>;
   }
@@ -684,7 +720,7 @@ function Guestbook() {
     {expanded ? <div ref={placeholder} className={styles.guestbookPlaceholder} aria-hidden="true" /> : board()}
     <dialog ref={dialog} className={styles.guestbookDialog} aria-label="Expanded guestbook"
       onCancel={event => { event.preventDefault(); closeCanvas(); }}
-      onClose={() => { stopMorph(); closing.current = false; setExpanded(false); setTool(null); select(null); requestAnimationFrame(() => expand.current?.focus()); }}>
+      onClose={() => { stopMorph(); closing.current = false; setExpanded(false); chooseTool(null); requestAnimationFrame(() => expand.current?.focus()); }}>
       {expanded && board()}
     </dialog>
   </>;
