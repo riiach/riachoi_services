@@ -25,7 +25,7 @@ function categoriesFor(post) {
   return [...new Set((post.categories || []).filter(Boolean).map(item => item.parent?.title || item.title).filter(Boolean))];
 }
 
-export default function BlogContent({ post, related = [] }) {
+export default function BlogContent({ post, related = [], hideNavigation = false, portfolio = false }) {
   const tags = (post.keyword || "").split(",").map(tag => tag.trim()).filter(Boolean);
   const headings = useMemo(() => getArticleHeadings(post.content), [post.content]);
   const [activeHeading, setActiveHeading] = useState(null);
@@ -37,7 +37,7 @@ export default function BlogContent({ post, related = [] }) {
 
   useEffect(() => {
     const content = prose.current;
-    if (!content || !headings.length) {
+    if (hideNavigation || !content || !headings.length) {
       setActiveHeading(null);
       return;
     }
@@ -80,7 +80,7 @@ export default function BlogContent({ post, related = [] }) {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [headings]);
+  }, [headings, hideNavigation]);
 
   function navigateHeading(event, id) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -126,17 +126,17 @@ export default function BlogContent({ post, related = [] }) {
       </header>
       {banner && <div className={styles.articleBanner}><img src={banner} alt={post.title} /></div>}
       <div className={styles.articleActions}>
-        <ShareWide title={post.title} slug={process.env.NEXT_PUBLIC_PAGES_BASE_PATH ? undefined : post.slug} compact className={styles.articleShare} />
+        <ShareWide title={post.title} slug={portfolio || process.env.NEXT_PUBLIC_PAGES_BASE_PATH ? undefined : post.slug} compact className={styles.articleShare} />
       </div>
-      <div className={styles.editorialBody}>
-        <aside className={styles.articleSidebar}>
+      <div className={styles.editorialBody} style={hideNavigation ? {gridTemplateColumns:"minmax(0,var(--reading-width))",justifyContent:"center"} : undefined}>
+        {!hideNavigation && <aside className={styles.articleSidebar}>
           {headings.length > 0 && <nav aria-label="Article headings" data-ready={tocReady ? "true" : "false"} className={styles.articleToc}>
             <ul>{headings.map(heading => <li key={heading.id} data-level={heading.level}>
               <a href={"#" + encodeURIComponent(heading.id)} aria-current={activeHeading === heading.id ? "location" : undefined} onClick={event => navigateHeading(event, heading.id)}>{heading.title}</a>
             </li>)}</ul>
           </nav>}
-        </aside>
-        <div ref={prose} className={styles.articleProse + " blog-content"}>
+        </aside>}
+        <div ref={prose} style={hideNavigation ? {gridColumn:1} : undefined} className={styles.articleProse + " blog-content"}>
           <PortableContent value={post.content} />
         </div>
       </div>
