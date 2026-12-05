@@ -57,14 +57,14 @@ export default function PortfolioList({ projects, categories }) {
 
   return (
     <section aria-label="Portfolio projects">
-      <div className={styles.toolbar}>
-        <nav className={styles.categories} aria-label="Portfolio categories">
+      <div className={`${styles.toolbar} portfolio-toolbar`}>
+        <nav className={`${styles.categories} portfolio-category-nav`} aria-label="Portfolio categories">
           {[{ _id: "all", title: "All" }, ...roots].map(category => (
             <button key={category._id} type="button" aria-pressed={active === category._id}
               onClick={() => changeCategory(category._id)}>{category.title}</button>
           ))}
         </nav>
-        <div ref={controls} className={styles.controls}>
+        <div ref={controls} className={`${styles.controls} portfolio-controls`}>
           <button type="button" className={styles.controlButton}
             aria-expanded={menu === "filter"} aria-controls="portfolio-filter-panel"
             onClick={() => setMenu(current => current === "filter" ? null : "filter")}>
