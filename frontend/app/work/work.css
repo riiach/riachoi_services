@@ -450,7 +450,7 @@
 .work-editorial-header nav a { padding:10px 14px; font-size:13px; }
 .work-editorial-header nav a[aria-current=page] { background:#eee; }
 .work-editorial-header .work-editorial-contact { justify-self:end; padding:11px 16px; background:#111; color:#fff; font-size:13px; }
-.work-editorial .work-gallery { max-width:none; padding:0 clamp(22px,5vw,74px); }
+.work-editorial .work-gallery { width:100%; max-width:none; padding:0; }
 .work-editorial .work-gallery-heading { padding:clamp(100px,16vw,240px) 16px 24px; border-inline:0; }
 .work-gallery-tile { aspect-ratio:auto; min-height:clamp(300px,34vw,520px); display:flex; flex-direction:column; }
 .work-gallery-image { height:calc(100% - 56px)!important; }
