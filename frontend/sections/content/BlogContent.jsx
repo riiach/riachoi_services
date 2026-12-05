@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Link2 } from "lucide-react";
+import ShareWide from "../../components/card/ShareWide";
 import PortableContent from "../../components/PortableContent";
 import { getArticleHeadings } from "../../lib/util/article-headings";
 import { urlFor } from "../../sanity/image";
@@ -26,7 +26,6 @@ function categoriesFor(post) {
 }
 
 export default function BlogContent({ post, related = [] }) {
-  const [shareStatus, setShareStatus] = useState("");
   const tags = (post.keyword || "").split(",").map(tag => tag.trim()).filter(Boolean);
   const headings = useMemo(() => getArticleHeadings(post.content), [post.content]);
   const [activeHeading, setActiveHeading] = useState(null);
@@ -111,28 +110,6 @@ export default function BlogContent({ post, related = [] }) {
     }, 1000);
   }
 
-  async function share() {
-    const url = new URL(window.location.href);
-    url.hash = "";
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: post.title, url: url.href });
-        setShareStatus("");
-      } else {
-        await navigator.clipboard.writeText(url.href);
-        setShareStatus("Link copied");
-      }
-    } catch (error) {
-      if (error?.name === "AbortError") return;
-      try {
-        await navigator.clipboard.writeText(url.href);
-        setShareStatus("Link copied");
-      } catch {
-        setShareStatus("Copy the URL from your browser.");
-      }
-    }
-  }
-
   return (
     <article className={styles.editorialArticle}>
       <header className={styles.editorialHeader}>
@@ -149,8 +126,7 @@ export default function BlogContent({ post, related = [] }) {
       </header>
       {banner && <div className={styles.articleBanner}><img src={banner} alt={post.title} /></div>}
       <div className={styles.articleActions}>
-        <span role="status">{shareStatus}</span>
-        <button type="button" onClick={share} aria-label="Share article" title="Share article"><Link2 size={20} aria-hidden="true" /></button>
+        <ShareWide title={post.title} slug={process.env.NEXT_PUBLIC_PAGES_BASE_PATH ? undefined : post.slug} compact className={styles.articleShare} />
       </div>
       <div className={styles.editorialBody}>
         <aside className={styles.articleSidebar}>
