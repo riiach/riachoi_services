@@ -433,8 +433,8 @@ export function CertificationGlassShapes() {
       image.src = assets[i % assets.length].sprite.toDataURL("image/png");
     });
   }, []);
-  const positions = [[10,0,0],[30,0,0],[50,0,0],[70,0,0],[90,0,0],[20,1,0],[40,1,0],[60,1,0],[80,1,0]];
+  const positions = [[12,0,-12,1],[31,0,8,1.04],[50,0,-17,.98],[69,0,12,1.06],[88,0,-8,1],[22,.69,18,.98],[41,.73,-23,1.03],[60,.68,15,1],[79,.73,-14,.96],[32,1.39,-18,.95],[51,1.43,24,1],[70,1.4,-9,.97],[43,2.08,17,.94],[61,2.1,-22,.94],[52,2.76,12,.91]];
   return <div ref={host} aria-hidden="true" style={{position:"absolute",inset:0,pointerEvents:"none"}}>
-    {positions.map(([x,row,angle],i)=><img key={i} alt="" draggable={false} style={{position:"absolute",left:x+"%",bottom:row?"calc(var(--cert-shape) * .68)":"0px",width:"var(--cert-shape)",height:"var(--cert-shape)",maxWidth:"none",transform:"translateX(-50%) rotate("+angle+"deg)",visibility:"visible"}} />)}
+    {positions.map(([x,row,angle,scale],i)=><img key={i} alt="" draggable={false} style={{position:"absolute",left:x+"%",bottom:`calc(var(--cert-shape) * ${row})`,width:`calc(var(--cert-shape) * ${scale})`,height:`calc(var(--cert-shape) * ${scale})`,maxWidth:"none",transform:"translateX(-50%) rotate("+angle+"deg)",visibility:"visible"}} />)}
   </div>;
 }
