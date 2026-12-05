@@ -15,6 +15,7 @@ export default function BlogIndex({ posts, categories }) {
   const [tags, setTags] = useState([]);
   const [order, setOrder] = useState("newest");
   const [menu, setMenu] = useState(null);
+  const [query, setQuery] = useState("");
   const controls = useRef(null);
   const roots = categories.filter(category => !category.parent && category._type !== "subCategory");
   const scoped = categoryPosts(posts, active);
@@ -23,7 +24,11 @@ export default function BlogIndex({ posts, categories }) {
     (active === "all" || category.parent?._id === active)
   );
   const tagOptions = availableTags(scoped);
-  const visible = sortPosts(filterPosts(scoped, subcategories, tags), order);
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const visible = sortPosts(filterPosts(scoped, subcategories, tags).filter(post => {
+    const searchable = [post.title, post.summary, ...(post.categories || []).filter(Boolean).map(c => c.title)].filter(Boolean).join(" ").toLowerCase();
+    return terms.every(term => searchable.includes(term));
+  }), order);
   const count = subcategories.length + tags.length;
   const sortOptions = [
     ["oldest", "Sort by oldest"],
@@ -70,7 +75,11 @@ export default function BlogIndex({ posts, categories }) {
               onClick={() => changeCategory(category._id)}>{category.title}</button>
           ))}
         </nav>
-        <div ref={controls} className={styles.controls}>
+        <div ref={controls} className={`${styles.controls} ${styles.blogControls}`}>
+          <label className={styles.searchBar}>
+            <input type="search" aria-label="Search blog posts" value={query} onChange={event => setQuery(event.target.value)} />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+          </label>
           <button type="button" className={styles.controlButton}
             aria-expanded={menu === "filter"} aria-controls="blog-filter-panel"
             onClick={() => setMenu(current => current === "filter" ? null : "filter")}>
