@@ -20,7 +20,7 @@ const credentials = [
  [2025,"IBM Full-Stack JavaScript Developer","Coursera"],
  [2025,"AWS Cloud Practitioner Certification","Coursera"],
  [2026,"3 Portfolio Projects with Laravel + Blade, Vue JS, React JS","Udemy"],
- ["2026.09","Sparta Java Backend Bootcamp (7th Cohort)","Sparta Coding Club"],
+ [2026,"Sparta Java Backend Bootcamp (7th Cohort)","Sparta Coding Club"],
 ];
 
 export default function Certification() {
