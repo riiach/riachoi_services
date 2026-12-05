@@ -1094,7 +1094,7 @@ export default function Home() {
       <div className={styles.slideGroup}>
       <section ref={openingSlide} className={styles.introSection} aria-label="Studio introduction">
         <div ref={burstHost} className={styles.burstHost} data-mobile-hero>
-          <GlassBurst host={burstHost} layer={burstLayer} tray={burstTray} barrier={introReveal} glowTarget={contact} launch={launchBurst} base={base} />
+          <GlassBurst host={burstHost} layer={burstLayer} tray={burstTray} barrier={introReveal} glowTarget={contact} launch={launchBurst} />
           <StudioShowreel onSmallest={launchBurst} />
           <div ref={burstTray} className={styles.burstTray} aria-hidden="true" />
           <canvas ref={burstLayer} className={styles.burstLayer} aria-hidden="true" />
