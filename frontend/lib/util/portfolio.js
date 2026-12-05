@@ -51,6 +51,7 @@ export function groupPortfolioProjects(projects) {
 }
 
 export function getProjectHref(project) {
+  if (/^26\s*seoul$/i.test((project?.title || "").trim())) return "/portfolio/example-project";
   const link = typeof project?.link === "string" ? project.link.trim() : "";
   if (link.startsWith("/") && !link.startsWith("//") && !link.includes("\\")) return link;
   try {
