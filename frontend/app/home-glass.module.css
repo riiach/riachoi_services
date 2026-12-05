@@ -1052,8 +1052,12 @@
 }
 .guestbookSurface[data-tool] { cursor:crosshair; touch-action:none; }
 .guestbookDrawing { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-.guestbookDrawing polyline { fill:none; stroke:#201b29; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.guestbookDrawing polyline { fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.guestbookPencilBase { stroke-width:1.7px; opacity:.38; }
+.guestbookPencilGrain { stroke-width:2px; opacity:.84; stroke-dasharray:1.3px .65px .55px .7px 2.2px .55px; }
+.guestbookHighlighter { stroke-width:12px; opacity:.38; }
 .guestbookDrawing g { pointer-events:stroke; cursor:pointer; }
+.guestbookSurface:is([data-tool=pencil],[data-tool=highlighter]) .guestbookDrawing g { pointer-events:none; }
 .guestbookExpand,.guestbookToolbar button {
   color:#25202c; background:white; border:1px solid #e4e0e8;
   border-radius:11px; cursor:pointer; width:42px; height:42px; font-size:21px;
@@ -1093,10 +1097,20 @@
 
 .guestbookMark[data-kind=sticker] span { color:#8152de; font-size:56px; line-height:1; text-shadow:0 3px 5px #dfcef9; }
 .guestbookMark[data-kind=tape] span { width:76px; height:23px; background:#febacb; opacity:.8; transform:rotate(-12deg); }
-.guestbookMark[data-kind=note] span {
+.guestbookMark[data-kind=note]:not([data-designed-note]) span {
   width:96px; min-height:84px; padding:9px; background:#fff0a8; color:#272017;
   box-shadow:0 3px 8px #24201a26; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere;
 }
+.guestbookNoteArt { display:block; width:112px; height:98px; object-fit:contain; }
+.guestbookNoteText {
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  box-sizing:border-box; max-width:86px; max-height:70px; overflow:hidden;
+  padding:3px 5px; border-radius:4px; background:rgba(255,255,255,.88);
+  color:#272017; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere;
+  font-size:11px; line-height:1.2;
+}
+.guestbookInkPicker { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; }
+.guestbookInkSwatch { width:22px; height:22px; border:1px solid #24202b24; border-radius:50%; }
 @media(prefers-reduced-motion:no-preference) {
   .guestbookMark[data-fresh=true] { animation:stamp .38s cubic-bezier(.24,.76,.34,1); }
   @keyframes stamp {
