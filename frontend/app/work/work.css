@@ -459,8 +459,8 @@
 .work-gallery-bottom { display:grid; gap:8px; }
 .work-gallery-bottom p { font-size:13px; line-height:1.45; }
 .work-gallery-description { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
-.work-gallery-action { position:absolute; inset:auto 0 0; height:56px; display:flex; align-items:center; gap:12px; padding:0 20px; border-top:1px solid #d9d9d9; color:#111; background:#fff; font-size:10px; letter-spacing:.06em; font-weight:600; }
-.work-gallery-action span { font-size:23px; font-weight:400; }
+.work-gallery-action { position:absolute; inset:auto 0 0; height:56px; display:flex; align-items:center; gap:12px; padding:0 20px; border-top:1px solid #d9d9d9; color:#111; background:#fff; font-size:12px; letter-spacing:.06em; font-weight:600; }
+.work-gallery-action span { margin-left:auto; font-size:20px; font-weight:400; }
 .work-editorial-footer { background:#eee; border-top:1px solid #d9d9d9; margin-top:0; }
 .work-editorial-footer-main { display:grid; grid-template-columns:2fr 1fr; min-height:220px; }
 .work-editorial-footer-main>div,.work-editorial-footer-main>nav { padding:32px clamp(22px,5vw,74px); }
