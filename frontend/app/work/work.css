@@ -525,3 +525,7 @@
 .work-editorial .work-piece__action{margin-top:0;padding-top:22px;}
 
 .work-editorial .work-piece__art{aspect-ratio:4/3;}
+
+.work-editorial .work-detail{padding-top:calc(var(--landing-header-height,72px) + 16px);}
+.work-editorial .work-detail .work-back{margin-bottom:12px;}
+.work-editorial .work-project-hero{margin-top:0;}
