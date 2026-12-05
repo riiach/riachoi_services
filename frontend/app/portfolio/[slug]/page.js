@@ -27,7 +27,7 @@ export default async function PortfolioProject({params}) {
   if (!project) notFound();
   const images = getPortfolioImages(project, image => urlFor(image).width(1600).url());
   const post = {...project, publishedAt:project.projectDate, keyword:getProjectTags(project).join(", "), featuredImageUrl:project.featuredImageUrl || images[0]?.src, content:project.content || []};
-  return <main className={styles.shell}><LandingHeader activePage="/portfolio" /><section className={styles.article}><Link href="/portfolio" className={styles.back}>← Portfolio</Link><BlogContent post={post} hideNavigation portfolio />
+  return <main className={styles.shell}><LandingHeader activePage="/portfolio" /><section className={styles.article}><Link href="/portfolio" className={styles.back}>← Portfolio</Link><BlogContent post={post} portfolio />
   {(project.liveSite || project.githubRepo || project.documentation?.length > 0) && <nav aria-label="Project links">
     <ul>
       {project.liveSite && <li><a href={project.liveSite}>Live site</a></li>}
