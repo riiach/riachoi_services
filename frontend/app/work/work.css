@@ -478,3 +478,9 @@
 .work-promo-banner { box-sizing:border-box; width:100%; height:44vh; min-height:180px; border:1px solid #d9d9d9; border-radius:0; background:#fff; overflow:hidden; }
 .work-promo-banner img { display:block; width:100%; height:100%; object-fit:cover; }
 @media(max-width:640px) { .work-promo-banner { height:38vh; min-height:160px; } }
+
+/* Show the original thumbnail until the card is hovered or keyboard-focused. */
+.work-gallery-tile .work-gallery-overlay { opacity:0; background:transparent; transition:opacity 220ms ease,background 220ms ease; }
+.work-gallery-tile:is(:hover,:focus-visible) .work-gallery-overlay { opacity:1; color:#fff; background:linear-gradient(180deg,rgba(0,0,0,.65),rgba(0,0,0,.12) 45%,rgba(0,0,0,.65)); }
+@media(hover:none){.work-gallery-tile:not(:focus-visible) .work-gallery-overlay{opacity:0;background:transparent}}
+@media(prefers-reduced-motion:reduce){.work-gallery-tile .work-gallery-overlay{transition:none}}
