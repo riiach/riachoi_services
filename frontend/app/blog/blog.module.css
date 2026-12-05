@@ -316,3 +316,6 @@
 .searchBar input:focus-visible { outline:none; }
 .searchBar svg { width:17px; height:17px; flex:none; }
 @media(max-width:767px) { .blogControls { width:100%; } .searchBar { flex:0 1 110px; width:110px; } }
+
+/* Keep the copy-link chain horizontal without rotating the button. */
+.articleShare button:last-of-type svg { transform:rotate(45deg); }
