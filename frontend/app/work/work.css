@@ -523,3 +523,5 @@
 .work-editorial .work-piece__meta div{gap:7px;text-align:left;justify-items:start;}
 .work-editorial .work-piece__meta dd{margin:0;text-align:left;}
 .work-editorial .work-piece__action{margin-top:0;padding-top:22px;}
+
+.work-editorial .work-piece__art{aspect-ratio:4/3;}
