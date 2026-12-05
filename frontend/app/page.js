@@ -236,7 +236,7 @@ function StudioShowreel({ onSmallest }) {
       const endH = endW/ratio;
       el.style.setProperty("--reel-width", (w+(endW-w)*ease)+"px");
       el.style.setProperty("--reel-height", (h+(endH-h)*ease)+"px");
-      el.style.setProperty("--reel-radius", (ease*(mobile.matches?18:36))+"px");
+      el.style.setProperty("--reel-radius", "0px");
       if (!burstSent && onSmallest.current && (progress === 1 || motion.matches)) {
         const frameBounds = player.getBoundingClientRect();
         const originBounds = el.getBoundingClientRect();
