@@ -14,7 +14,9 @@ export default async function WorkPage() {
     <main aria-label="Work" className="min-h-dvh">
       <WorkExplorer projects={projects} />
       <section className="work-promo-section" aria-label="External portfolio banner">
-        <div className="work-promo-banner" aria-hidden="true" />
+        <div className="work-promo-banner" aria-hidden="true">
+          <div className="work-promo-image" />
+        </div>
       </section>
     </main>
   );
