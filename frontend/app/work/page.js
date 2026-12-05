@@ -1,5 +1,4 @@
 import "./work.css";
-import Footer from "../../components/layout/Footer";
 import WorkExplorer from "../../components/work/WorkExplorer";
 import { getWorkProjects } from "../../sanity/data";
 
@@ -19,7 +18,6 @@ export default async function WorkPage() {
           <div className="work-promo-image" />
         </div>
       </section>
-      <Footer plain />
     </main>
   );
 }
