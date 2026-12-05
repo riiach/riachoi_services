@@ -19,17 +19,24 @@ export default async function About() {
   return (
     <main className={styles.shell}>
       <LandingHeader activePage="/about" />
+      <section className={styles.hero} aria-labelledby="about-hero-heading">
+        <div className={styles.heroCopy}>
+          <h1 id="about-hero-heading">Solutions that work for your business.</h1>
+          <p>Discover how I deliver solutions tailored to your business and its unique needs.</p>
+        </div>
+        <div className={styles.heroImage} aria-hidden="true" />
+      </section>
       <section className={styles.approach} aria-labelledby="approach-heading">
         <div className={styles.eyebrow}><span>(01)</span><span>MY APPROACH</span></div>
         <div className={styles.headingGroup}>
-          <h1 id="approach-heading">How I work.</h1>
+          <h2 id="approach-heading">How I work.</h2>
           <p>Discover what I value throughout the process.</p>
         </div>
         <ol className={styles.principles}>
           {principles.map(({ title, description }, index) => (
             <li key={title} className={styles.principle}>
               <span className={styles.number} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-              <div className={styles.copy}><h2>{title}</h2><p>{description}</p></div>
+              <div className={styles.copy}><h3>{title}</h3><p>{description}</p></div>
             </li>
           ))}
         </ol>
