@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Expand, Minimize2, Move, Pencil, Highlighter, RectangleHorizontal } from "lucide-react";
+import { Expand, Minimize2, Move, Pencil, Highlighter } from "lucide-react";
 import styles from "./home-glass.module.css";
 import GlassLogo from "./glass-logo";
 import GlassBurst from "./glass-burst";
@@ -441,7 +441,7 @@ function GlassCta({href, children, className=""}) {
 
 // Only the Thoughtful → Process → Specialized boundaries consume a gesture.
 // The earlier hero transition and later FAQ retain their normal scroll behavior.
-const tools = [["pencil", Pencil], ["highlighter", Highlighter], ["sticker", null], ["tape", RectangleHorizontal], ["note", null]];
+const tools = [["pencil", Pencil], ["highlighter", Highlighter], ["sticker", null], ["tape", null], ["note", null]];
 const inkPalettes = {
   pencil: [
     ["Black","#28252c"], ["Soft red","#dd7479"], ["Soft blue","#648fc7"],
@@ -452,12 +452,18 @@ const inkPalettes = {
     ["Mint","#67d997"], ["Lavender","#ac91f2"],
   ],
 };
-const noteStyles = Array.from({length:30}, (_, index) => {
+const legacyNoteStyles = Array.from({length:30}, (_, index) => {
   const id = index + 1;
   const extension = id === 2 ? ".png" : ".svg";
   return {id, src:base + "/stickers/note-" + String(id).padStart(2,"0") + extension};
 });
-const pickerTools = new Set(["pencil", "highlighter", "sticker", "note"]);
+const postits = Array.from({length:9}, (_, index) => {
+  const number = index + 1;
+  return {id:"postit-" + number,label:"Note design " + number,
+    src:base + "/stickers/postit-" + String(number).padStart(2,"0") + ".png"};
+});
+const notesById = new Map([...legacyNoteStyles,...postits].map(note => [note.id,note]));
+const pickerTools = new Set(["pencil", "highlighter", "sticker", "tape", "note"]);
 const isDrawing = type => type === "pencil" || type === "highlighter";
 function makeStickerGroup(prefix, label, count) {
   return Array.from({length:count}, (_, index) => {
@@ -469,11 +475,14 @@ function makeStickerGroup(prefix, label, count) {
     };
   });
 }
-const stickerGroups = {
-  shapes: makeStickerGroup("outline", "Geometric sticker", 25),
-  tape: makeStickerGroup("tape", "Tape", 16),
+const geometricStickers = makeStickerGroup("outline", "Geometric sticker", 25);
+const tapeStickers = makeStickerGroup("tape", "Tape", 16);
+const stickersById = new Map([...geometricStickers,...tapeStickers].map(sticker => [sticker.id,sticker]));
+const artworkPickers = {
+  sticker: { label:"Stickers", choices:geometricStickers.slice(0,16) },
+  tape: { label:"Tape designs", choices:tapeStickers },
+  note: { label:"Note designs", choices:postits },
 };
-const stickersById = new Map(Object.values(stickerGroups).flat().map(sticker => [sticker.id, sticker]));
 const storageKey = "studio-guestbook-v1";
 
 function Guestbook() {
@@ -483,10 +492,10 @@ function Guestbook() {
   const [expanded, setExpanded] = useState(false);
   const [tool, setTool] = useState(null);
   const [picker, setPicker] = useState(null);
-  const [noteId, setNoteId] = useState(1);
+  const [artwork, setArtwork] = useState({
+    sticker:geometricStickers[0].id, tape:tapeStickers[0].id, note:postits[0].id,
+  });
   const [ink, setInk] = useState({pencil:0,highlighter:0});
-  const [stickerGroup, setStickerGroup] = useState("shapes");
-  const [stickerId, setStickerId] = useState(stickerGroups.shapes[0].id);
   const [selected, setSelected] = useState(null);
   const [draft, setDraft] = useState(null);
   const [fresh, setFresh] = useState(new Set());
@@ -649,9 +658,8 @@ function Guestbook() {
       return;
     }
     if (!isDrawing(tool)) {
-      if (tool === "sticker") add({type:tool,x,y,stickerId});
-      else if (tool === "note") add({type:tool,x,y,noteId,text:""});
-      else add({type:tool,x,y,text:""});
+      if (tool === "note") add({type:tool,x,y,noteId:artwork.note,text:""});
+      else add({type:tool,x,y,stickerId:artwork[tool]});
       return;
     }
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -693,6 +701,7 @@ function Guestbook() {
 
   function board() {
     const active = entries.find(entry => entry.id === selected);
+    const artworkPicker = artworkPickers[picker];
     return <div ref={boardRef} className={styles.guestbookBoard} data-expanded={expanded}>
       <div ref={viewport} className={styles.guestbookViewport}>
       <div className={styles.guestbookSurface} data-tool={tool} onPointerDown={start} onPointerMove={move}
@@ -707,8 +716,8 @@ function Guestbook() {
           {draft && renderStroke(draft)}
         </svg>
         {entries.filter(entry => !isDrawing(entry.type)).map(entry => {
-          const sticker = entry.type === "sticker" ? stickersById.get(entry.stickerId) : null;
-          const note = entry.type === "note" ? noteStyles[entry.noteId - 1] : null;
+          const sticker = entry.type === "sticker" || entry.type === "tape" ? stickersById.get(entry.stickerId) : null;
+          const note = entry.type === "note" ? notesById.get(entry.noteId) : null;
           return <button type="button" key={entry.id} className={styles.guestbookMark} data-kind={entry.type}
             data-designed-note={note ? true : undefined}
             data-fresh={fresh.has(entry.id)} style={{left:entry.x + "%",top:entry.y + "%"}}
@@ -723,8 +732,8 @@ function Guestbook() {
           </button>;
         })}
         <div className={styles.guestbookContacts} aria-label="Contact links">
-          <a href="https://github.com/riiach" target="_blank" rel="noreferrer">GitHub <span>riiach</span></a>
-          <a href="mailto:riiachoii@gmail.com">Email <span>riiachoii@gmail.com</span></a>
+          <a href="https://github.com/riiach" target="_blank" rel="noreferrer" aria-label="GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1C4.13 1 1 4.21 1 8.18c0 3.14 1.96 5.81 4.69 6.79c.37.09.31-.17.31-.36v-1.25c-2.12.26-2.21-1.19-2.35-1.43c-.29-.5-.97-.63-.76-.87c.48-.26.98.06 1.55.93c.41.63 1.22.52 1.63.42c.09-.38.28-.71.54-.98c-2.2-.4-3.12-1.78-3.12-3.42c0-.8.25-1.53.76-2.12c-.32-.97.03-1.8.08-1.93c.91-.08 1.85.67 1.93.73c.52-.14 1.11-.22 1.77-.22s1.25.08 1.78.22c.18-.14 1.05-.78 1.9-.71c.05.12.39.94.09 1.9c.51.59.76 1.33.76 2.13c0 1.64-.92 3.02-3.13 3.42a2 2 0 0 1 .44.67c.1.25.15.52.15.79v1.81c.01.14 0 .29.23.29c2.77-.96 4.76-3.65 4.76-6.81c0-3.97-3.13-7.19-7-7.19Z"/></svg> <span>riiach</span></a>
+          <a href="mailto:riiachoii@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 8.608v8.142a3.25 3.25 0 0 1-3.066 3.245L18.75 20H5.25a3.25 3.25 0 0 1-3.245-3.066L2 16.75V8.608l9.652 5.056a.75.75 0 0 0 .696 0L22 8.608ZM5.25 4h13.5a3.25 3.25 0 0 1 3.234 2.924L12 12.154l-9.984-5.23a3.25 3.25 0 0 1 3.048-2.919L5.25 4h13.5h-13.5Z"/></svg> <span>riiachoii@gmail.com</span></a>
           <a href="https://contra.com/ria_choi_wzmyovc8" target="_blank" rel="noreferrer"><ContraLogo /> <span>Ria Choi</span></a>
         </div>
         {active && <form className={styles.guestbookBubble} style={{left:Math.min(79,Math.max(21,active.x))+"%",top:Math.max(active.type === "note" ? 33 : 18,active.y)+"%"}}
@@ -746,26 +755,14 @@ function Guestbook() {
         aria-label={expanded ? "Close expanded guestbook" : "Expand guestbook"}
         onClick={() => expanded ? closeCanvas() : openCanvas()}>{expanded ? <Minimize2 size={19} strokeWidth={1.8} /> : <Expand size={19} strokeWidth={1.8} />}</button>
       </div>
-      {picker === "sticker" && <div className={styles.guestbookStickerPicker} role="group" aria-label="Stickers">
-        <div className={styles.guestbookStickerGroups} role="group" aria-label="Sticker sets">
-          <button type="button" aria-pressed={stickerGroup === "shapes"} onClick={() => setStickerGroup("shapes")}>Shapes</button>
-          <button type="button" aria-pressed={stickerGroup === "tape"} onClick={() => setStickerGroup("tape")}>Tape</button>
-        </div>
+      {artworkPicker && <div className={styles.guestbookStickerPicker} role="group" aria-label={artworkPicker.label}>
         <div className={styles.guestbookStickerGrid}>
-        {stickerGroups[stickerGroup].map(sticker => <button key={sticker.id} type="button" aria-label={sticker.label}
-          aria-pressed={stickerId === sticker.id} onClick={() => {
-            setStickerId(sticker.id);
-            finishPicking();
-          }}>
-          <img src={sticker.src} alt="" draggable={false} />
-        </button>)}
-        </div>
-      </div>}
-      {picker === "note" && <div className={styles.guestbookStickerPicker} role="group" aria-label="Note designs">
-        <div className={styles.guestbookStickerGrid}>
-          {noteStyles.map(note => <button key={note.id} type="button" aria-label={"Note design " + note.id}
-            aria-pressed={noteId === note.id} onClick={() => { setNoteId(note.id); finishPicking(); }}>
-            <img src={note.src} alt="" draggable={false} />
+          {artworkPicker.choices.map(item => <button key={item.id} type="button" aria-label={item.label}
+            aria-pressed={artwork[picker] === item.id} onClick={() => {
+              setArtwork(current => ({...current,[picker]:item.id}));
+              finishPicking();
+            }}>
+            <img src={item.src} alt="" draggable={false} />
           </button>)}
         </div>
       </div>}
@@ -787,7 +784,7 @@ function Guestbook() {
           aria-expanded={pickerTools.has(value) ? picker === value : undefined}
           onClick={() => chooseTool(value)}>
           {Icon ? <Icon size={19} strokeWidth={1.8} /> : <img className={styles.guestbookStickerIcon}
-            src={value === "note" ? noteStyles[0].src : stickerGroups.shapes[0].src} alt="" draggable={false} />}
+            src={artworkPickers[value].choices[0].src} alt="" draggable={false} />}
         </button>)}
       </div>
     </div>;

@@ -1083,7 +1083,6 @@
   border:1px solid #fff; border-radius:16px; background:rgba(247,247,249,.97);
   box-shadow:0 5px 18px rgba(32,24,48,.14);
 }
-.guestbookStickerGroups { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
 .guestbookStickerGrid {
   display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px;
   max-height:min(176px,32dvh); overflow:auto; overscroll-behavior:contain;
