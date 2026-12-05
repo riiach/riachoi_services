@@ -51,7 +51,7 @@ export default function LandingHeader({ home = false, activePage = '' }) {
       window.removeEventListener("resize",schedule);
     };
   }, [home]);
-  const route = path => base ? (["/about","/blog","/work"].includes(path) ? base + path + "/" : "https://riachoi-services.vercel.app" + path) : path;
+  const route = path => base ? (["/about","/blog","/work","/portfolio"].includes(path) ? base + path + "/" : "https://riachoi-services.vercel.app" + path) : path;
   return (
     <header ref={ref} className={styles.landingHeader} data-covered={home ? "true" : "false"}>
       <a className={styles.landingBrand} href={home ? "#home" : (base || "") + "/"}>Ria Choi</a>
