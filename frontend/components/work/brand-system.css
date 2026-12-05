@@ -5,7 +5,7 @@
 .brand-system__header { height: 78px; flex: 0 0 78px; display: flex; align-items: center; gap: 24px; padding: 12px 130px 12px 28px; border-bottom: 1px solid #e8e8e8; }
 .brand-system__logo { width: min(113.333px, 21.333vw); height: 32px; position: relative; flex-shrink: 0; }
 .brand-system__logo img { object-position: left center; }
-.brand-system__wordmark { font-family: var(--font-goudy), Georgia, serif; font-size: 29px; line-height: 1; overflow-wrap: anywhere; }
+.brand-system__wordmark { font-family: var(--font-inter), Inter, sans-serif; font-size: 29px; line-height: 1; overflow-wrap: anywhere; }
 .brand-system__header-label { font-size: 12px; color: #737373; white-space: nowrap; }
 .brand-system__body { display: grid; grid-template-columns: clamp(185px, 21%, 248px) minmax(0, 1fr); flex: 1; min-height: 0; }
 .brand-system__sidebar { border-right: 1px solid #e8e8e8; padding: 32px 14px; overflow-y: auto; background: #fafafa; }
@@ -19,8 +19,8 @@
 .brand-system__content { min-height: 0; min-width: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .brand-system__section { padding: clamp(32px, 5vw, 64px) clamp(24px, 5vw, 64px); border-bottom: 1px solid #e8e8e8; overflow-wrap: anywhere; }
 .brand-system__overview { min-height: 230px; }
-.brand-system__eyebrow { color: #777; font-family: var(--font-doto), monospace; font-size: 14px; font-weight: 600; letter-spacing: .025em; margin: 0 0 16px; }
-.brand-system__section h2, .brand-system__section h3 { font-family: var(--font-goudy), Georgia, serif; font-weight: 400; letter-spacing: -.045em; line-height: 1.08; margin: 0; }
+.brand-system__eyebrow { color: #777; font-family: var(--font-inter), Inter, sans-serif; font-size: 14px; font-weight: 600; letter-spacing: .025em; margin: 0 0 16px; }
+.brand-system__section h2, .brand-system__section h3 { font-family: var(--font-inter), Inter, sans-serif; font-weight: 500; letter-spacing: -.045em; line-height: 1.08; margin: 0; }
 .brand-system__section h2 { font-size: clamp(36px, 4vw, 60px); }
 .brand-system__section h3 { font-size: clamp(28px, 3vw, 42px); }
 .brand-system__description { color: #555; max-width: 690px; line-height: 1.65; font-size: 15px; white-space: pre-wrap; margin: 18px 0 0; }
@@ -106,4 +106,8 @@
   body.brand-system-printing .brand-system__section > .brand-system__stack { display: block; }
   body.brand-system-printing .brand-system__description { orphans: 3; widows: 3; }
   body.brand-system-printing .brand-system { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand-system__sidebar button { transition: background-color 240ms ease, color 240ms ease; }
 }
