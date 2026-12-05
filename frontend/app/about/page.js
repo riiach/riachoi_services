@@ -31,7 +31,7 @@ export default async function About() {
       image: brand?.image?.url || verde?.thumbnails?.[0]?.url },
     { title: "Systems & Technical Documents", description: "Discover how I document systems and evaluate engineering choices to find the right solution.",
       href: "/about/systems-and-technical-documents" },
-    { title: "Get to Know Me", description: "Learn about my computer science studies and the journey that shaped my approach to programming.", href: posts.length > 0 ? "#about-stories" : "#approach-heading" },
+    { title: "Get to Know Me", description: "Explore the certifications I’ve earned, what I’ve learned along the way, and the awards I’ve received.", href: "/certification" },
   ];
   return (
     <main className={styles.shell}>
