@@ -1,4 +1,7 @@
 import { getPortfolioCategories, getPortfolioProjects } from "../../sanity/data";
+import LandingHeader from "../../components/layout/LandingHeader";
+import Footer from "../../components/layout/Footer";
+import "./portfolio.css";
 import Category from "../../components/Category";
 import PortfolioList from "../../components/portfolio/PortfolioList";
 import { CategoryProvider } from "../../context/category";
@@ -9,12 +12,14 @@ export const metadata = { title: "Portfolio | Ria Choi", description: "Projects 
 export default async function Portfolio() {
   const [projects, categories] = await Promise.all([getPortfolioProjects(), getPortfolioCategories()]);
   return (
-    <main aria-label="Portfolio" className="min-h-dvh px-4 pt-24 pb-4 xl:px-10 2xl:px-48">
-      <h1 className="sr-only">Portfolio</h1>
+    <main aria-label="Portfolio" className="portfolio-editorial">
+      <LandingHeader activePage="/portfolio" />
+      <div className="portfolio-content"><div className="portfolio-intro"><h1>Portfolio</h1><p>Explore my projects across design, development and digital experiences.</p></div>
       <CategoryProvider>
         <Category categories={categories} headingAs="h2" />
         <PortfolioList projects={projects} />
-      </CategoryProvider>
+      </CategoryProvider></div>
+      <Footer plain />
     </main>
   );
 }
