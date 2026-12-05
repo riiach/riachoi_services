@@ -106,18 +106,26 @@ export default function BrandSystemPreview({ system, projectTitle }) {
   const sections = enabledBrandSections(system);
   const navigation = [{ key: "overview", title: "Overview" }, ...sections];
   const scrollRef = useRef(null);
+  const pendingScroll = useRef(null);
+  const cancelJump = () => { pendingScroll.current = null; };
   const [active, setActive] = useState("overview");
   const jump = (key) => {
     const container = scrollRef.current;
     const target = container?.querySelector('[data-brand-section="' + key + '"]');
     if (!container || !target) return;
-    const top = target.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
-    container.scrollTo({ top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const top = Math.max(0, Math.min(container.scrollHeight - container.clientHeight, target.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop));
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    pendingScroll.current = !reduced && Math.abs(container.scrollTop - top) > 2 ? top : null;
     setActive(key);
+    container.scrollTo({ top, behavior: reduced ? "instant" : "smooth" });
   };
   const onScroll = () => {
     const container = scrollRef.current;
     if (!container) return;
+    if (pendingScroll.current !== null) {
+      if (Math.abs(container.scrollTop - pendingScroll.current) <= 2) pendingScroll.current = null;
+      return;
+    }
     const nodes = Array.from(container.querySelectorAll("[data-brand-section]"));
     const edge = container.getBoundingClientRect().top + 75;
     const current = nodes.filter((node) => node.getBoundingClientRect().top <= edge).at(-1);
@@ -137,7 +145,7 @@ export default function BrandSystemPreview({ system, projectTitle }) {
         </button>)}</nav>
       </aside>
       <div className="brand-system__mobile-nav"><label htmlFor="brand-section-select">Section</label><select id="brand-section-select" value={active} onChange={(e) => jump(e.target.value)}>{navigation.map(({ key, title }) => <option key={key} value={key}>{title}</option>)}</select></div>
-      <main ref={scrollRef} className="brand-system__content" onScroll={onScroll} aria-label="Brand guidelines content" tabIndex={0}>
+      <main ref={scrollRef} className="brand-system__content" onScroll={onScroll} onWheel={cancelJump} onTouchStart={cancelJump} onPointerDown={cancelJump} onKeyDown={cancelJump} aria-label="Brand guidelines content" tabIndex={0}>
         <section data-brand-section="overview" className="brand-system__section brand-system__overview">
           <p className="brand-system__eyebrow">BRAND SYSTEM / OVERVIEW</p>
           <h2>{system?.heading || projectTitle + " Brand System"}</h2>
