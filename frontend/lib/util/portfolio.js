@@ -50,13 +50,24 @@ export function groupPortfolioProjects(projects) {
   return ongoing.length ? [{ year: "Ongoing", months: [{ key: "ongoing", label: "", projects: ongoing }] }, ...groups] : groups;
 }
 
+export function getProjectRoute(project) {
+  const title = (project?.title || "").normalize("NFKC").toLowerCase().trim();
+  return title.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || project?.slug || project?._id || "";
+}
+
 export function getProjectHref(project) {
-  if (/26[^a-z0-9]*seoul/i.test([project?.title,project?.slug].filter(Boolean).join(" "))) return "/portfolio/example-project";
-  const link = typeof project?.link === "string" ? project.link.trim() : "";
-  if (link.startsWith("/") && !link.startsWith("//") && !link.includes("\\")) return link;
-  try {
-    const url = new URL(link);
-    if (["http:", "https:"].includes(url.protocol)) return url.href;
-  } catch { /* An older project may have no destination link. */ }
-  return project?.slug ? `/portfolio/${project.slug}` : "/portfolio";
+  const route = project?.detailRoute || getProjectRoute(project);
+  return route ? "/portfolio/" + encodeURIComponent(route) : "/portfolio";
+}
+
+export function assignPortfolioRoutes(projects) {
+  const used = new Set(["example-project"]);
+  return [...projects].sort((a,b) => String(a._id).localeCompare(String(b._id))).map(project => {
+    const base = getProjectRoute(project);
+    let detailRoute = base;
+    let suffix = 2;
+    while (used.has(detailRoute)) detailRoute = base + "-" + suffix++;
+    used.add(detailRoute);
+    return {...project, detailRoute};
+  });
 }
