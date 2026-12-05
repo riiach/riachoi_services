@@ -24,11 +24,12 @@ export default function BlogIndex({ posts, categories }) {
     (active === "all" || category.parent?._id === active)
   );
   const tagOptions = availableTags(scoped);
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const visible = sortPosts(filterPosts(scoped, subcategories, tags).filter(post => {
-    const searchable = [post.title, post.summary, ...(post.categories || []).filter(Boolean).map(c => c.title)].filter(Boolean).join(" ").toLowerCase();
-    return terms.every(term => searchable.includes(term));
-  }), order);
+  const normalizedKeyword = query.toLowerCase().trim();
+  const visible = sortPosts(filterPosts(scoped, subcategories, tags).filter(post => !normalizedKeyword ||
+    post.title?.toLowerCase().includes(normalizedKeyword) ||
+    post.keyword?.toLowerCase().includes(normalizedKeyword) ||
+    post.categories?.some(category => category?.title?.toLowerCase().includes(normalizedKeyword))
+  ), order);
   const count = subcategories.length + tags.length;
   const sortOptions = [
     ["oldest", "Sort by oldest"],
