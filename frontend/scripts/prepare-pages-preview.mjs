@@ -6,7 +6,7 @@ if (process.env.GITHUB_ACTIONS !== 'true') throw new Error('CI-only preview prep
 const root = fileURLToPath(new URL('../', import.meta.url));
 const app = path.join(root, 'app');
 const originalGlobals = await fs.readFile(path.join(app, 'globals.css'), 'utf8');
-const keep = new Set(['page.js', 'home-glass.module.css', 'glass-logo.js', 'glass-burst.js', 'blog', 'pointer-focus.css']);
+const keep = new Set(['page.js', 'home-glass.module.css', 'glass-logo.js', 'glass-burst.js', 'blog', 'about', 'pointer-focus.css']);
 for (const entry of await fs.readdir(app)) {
   if (!keep.has(entry)) await fs.rm(path.join(app, entry), { recursive: true, force: true });
 }

@@ -51,12 +51,12 @@ export default function LandingHeader({ home = false, activePage = '' }) {
       window.removeEventListener("resize",schedule);
     };
   }, [home]);
-  const route = path => base ? (path === "/blog" ? base + "/blog/" : "https://riachoi-services.vercel.app" + path) : path;
+  const route = path => base ? (["/about","/blog"].includes(path) ? base + path + "/" : "https://riachoi-services.vercel.app" + path) : path;
   return (
     <header ref={ref} className={styles.landingHeader} data-covered={home ? "true" : "false"}>
       <a className={styles.landingBrand} href={home ? "#home" : (base || "") + "/"}>Ria Choi</a>
       <nav className={styles.landingNav} aria-label="Main navigation">
-        {[["About","/about"],["Blog","/blog"],["Portfolio","/portfolio"],["Work","/work"]].map(([label,path])=>(
+        {[["About","/about"],["Work","/work"],["Portfolio","/portfolio"],["Blog","/blog"]].map(([label,path])=>(
           <a key={path} href={route(path)} aria-current={activePage === path ? "page" : undefined}>{label}</a>
         ))}
       </nav>

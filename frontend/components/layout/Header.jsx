@@ -12,31 +12,10 @@ import SearchOverlay from "./SearchOverlay";
 import ContactOverlay from "./ContactOverlay";
 
 const navigationItems = [
-    {
-        label: "Home",
-        href: "/",
-    },
-    {
-        label: "About",
-        href: "/about",
-    },/*
-    {
-        label: "Pricing",
-        koreanLabel: "견적",
-        href: "/pricing",
-    },*/
-    {
-        label: "Portfolio",
-        href: "/portfolio",
-    },
-    {
-        label: "Work",
-        href: "/work",
-    },
-    {
-        label: "Blog",
-        href: "/blog",
-    },
+    { label: "About", href: "/about" },
+    { label: "Work", href: "/work" },
+    { label: "Portfolio", href: "/portfolio" },
+    { label: "Blog", href: "/blog" },
 ];
 
 export default function Header( { posts }) {
@@ -67,7 +46,7 @@ export default function Header( { posts }) {
 
 
     // The home route renders its own minimal header beneath the showreel.
-    if (isHome || pathname === "/blog" || pathname.startsWith("/blog/")) return null;
+    if (isHome || pathname === "/about" || pathname.startsWith("/about/") || pathname === "/blog" || pathname.startsWith("/blog/")) return null;
 
     return (
         <header ref={headerRef} className={`fixed z-40 ${isHome ? "left-4 top-6 w-[calc(100%-2rem)] md:left-[var(--home-gutter)] md:top-5 md:w-[var(--page-nav-width)]" : "left-[var(--page-gutter)] top-4 w-[calc(100%-var(--page-gutter)-var(--page-gutter))] md:w-[var(--page-nav-width)]"} ${isStudio ? "hidden" : ""}`}>

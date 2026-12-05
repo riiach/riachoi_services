@@ -8,7 +8,7 @@ import styles from "./Footer.module.css";
 
 const Footer = ({ plain = false, art = null } = {}) => {
   const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
-  const hrefFor = href => plain && base && href !== "/" && href !== "/#contact" && href !== "/blog" ? "https://riachoi-services.vercel.app" + href : href;
+  const hrefFor = href => plain && base && href !== "/" && href !== "/#contact" && href !== "/blog" && href !== "/about" ? "https://riachoi-services.vercel.app" + href : href;
   const cls = (original, simple) => plain ? simple : original;
 
   // Match the root canvas to the footer near the bottom on iPhone.
@@ -78,7 +78,8 @@ const Footer = ({ plain = false, art = null } = {}) => {
           <ul className={cls("grid grid-cols-2 gap-x-6 gap-y-3", styles.siteMapList)}>
             {[
               { href: "/", label: "Home" },
-              { href: "/about", label: "About me" },
+              { href: "/about", label: "About" },
+              { href: "/work", label: "Work" },
               { href: "/portfolio", label: "Portfolio" },
               { href: "/blog", label: "Blog" },
               { href: "/#contact", label: "Contact" },
