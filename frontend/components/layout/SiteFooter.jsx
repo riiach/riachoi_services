@@ -10,7 +10,7 @@ export default function SiteFooter() {
     const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
     const pathname = rawPathname == null ? null : ((base && (rawPathname === base || rawPathname.startsWith(base + "/")) ? rawPathname.slice(base.length) : rawPathname).replace(/\/+$/, "") || "/");
   // Home has its own hero footer; Studio uses the CMS layout.
-  if (!pathname || (pathname === "/work" || (pathname || "").startsWith("/work/")) || pathname === "/" || (pathname === "/portfolio" || pathname.startsWith("/portfolio/")) || pathname === "/about" || pathname.startsWith("/about/") || pathname === "/blog" || pathname.startsWith("/blog/") || pathname.startsWith("/studio") || pathname.startsWith("/structure")) return null;
+  if (!pathname || (pathname === "/work" || (pathname || "").startsWith("/work/")) || pathname === "/" || (pathname === "/portfolio" || pathname.startsWith("/portfolio/")) || pathname === "/certification" || pathname === "/about" || pathname.startsWith("/about/") || pathname === "/blog" || pathname.startsWith("/blog/") || pathname.startsWith("/studio") || pathname.startsWith("/structure")) return null;
   return (
     <section aria-label="Site footer" className="relative isolate mt-16 grid w-full overflow-hidden">
       <Image
