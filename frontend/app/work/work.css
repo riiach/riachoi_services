@@ -478,7 +478,10 @@
 .work-promo-banner {
   --work-promo-height:max(44vh,180px);
   --work-promo-image-width:calc((var(--work-promo-height) - 2px) * 1200 / 673);
+  --work-promo-blend:clamp(0px,calc((100cqw - var(--work-promo-image-width)) / 4),32px);
+  container-type:inline-size;
   box-sizing:border-box; display:flex; width:100%; height:var(--work-promo-height);
+  position:relative; z-index:1;
   border:1px solid #d9d9d9; background:#090909; overflow:hidden;
 }
 .work-promo-image,.work-promo-banner::before,.work-promo-banner::after {
@@ -494,8 +497,14 @@
   content:""; flex:1; transform:scaleX(-1);
   background-size:max(500%,var(--work-promo-image-width)) 100%;
 }
-.work-promo-banner::before { background-position:left center; }
-.work-promo-banner::after { background-position:right center; }
+.work-promo-banner::before {
+  margin-right:calc(-1 * var(--work-promo-blend)); background-position:left center;
+  mask-image:linear-gradient(to right,transparent,#000 var(--work-promo-blend));
+}
+.work-promo-banner::after {
+  margin-left:calc(-1 * var(--work-promo-blend)); background-position:right center;
+  mask-image:linear-gradient(to left,transparent,#000 var(--work-promo-blend));
+}
 @media(max-width:640px) { .work-promo-banner { --work-promo-height:max(38vh,160px); } }
 
 /* Show the original thumbnail until the card is hovered or keyboard-focused. */
