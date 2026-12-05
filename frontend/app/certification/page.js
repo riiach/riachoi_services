@@ -4,7 +4,7 @@ import Link from "next/link";
 import "./certification.css";
 import LandingHeader from "../../components/layout/LandingHeader";
 import Footer from "../../components/layout/Footer";
-import { CertificationGlassShapes } from "../glass-burst";
+import { FooterGlassPile } from "../glass-burst";
 
 // Chronological order (oldest first); entries within a year retain their source order.
 const credentials = [
@@ -56,7 +56,7 @@ export default function Certification() {
    <LandingHeader activePage="/about" />
    <section className="cert-content">
      <div className="cert-heading"><h1>Certification</h1><Link href="/about">← Back</Link></div>
-     <div className="cert-glass" aria-hidden="true"><CertificationGlassShapes /></div>
+     <div className="cert-glass" aria-hidden="true"><FooterGlassPile /></div>
      <div className="cert-labels"><span>Name</span><span>Issuer</span><span>Year</span></div>
      <div ref={list}>
        {credentials.map(([year,name,issuer],i) => <article className="cert-row" key={name}>
