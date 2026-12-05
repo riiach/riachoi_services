@@ -17,9 +17,9 @@
 /* Full-bleed split hero: visual occupies the entire right half. */
 @media(min-width:768px){
 .portfolio-content{padding-top:0}
-.portfolio-intro{width:100vw;margin-inline:calc((100% - 100vw)/2);grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;min-height:clamp(210px,32.5vh,380px);align-items:stretch}
-.portfolio-hero-copy{padding:calc(var(--landing-header-height,72px) + 12px) clamp(20px,4vw,64px) 12px;box-sizing:border-box}
+.portfolio-intro{width:100vw;margin-inline:calc((100% - 100vw)/2);grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;min-height:clamp(420px,65vh,760px);align-items:stretch}
+.portfolio-hero-copy{padding:calc(var(--landing-header-height,72px) + 48px) clamp(20px,4vw,64px) 48px;box-sizing:border-box}
 .portfolio-hero-blocks{width:100%;height:100%;aspect-ratio:auto;align-self:stretch}
 }
 
-@media(max-width:767px){.portfolio-hero-blocks{aspect-ratio:2/1}}
+
