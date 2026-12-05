@@ -28,10 +28,10 @@ export default async function About() {
   const articles = [
     { title: "The VERDE Brand System", description: "Explore how I develop and deliver a cohesive brand system.",
       href: brand ? `/work/${verde.slug}#brand-system` : undefined,
-      image: brand?.image?.url || verde?.thumbnails?.[0]?.url, linkLabel: "View brand system" },
+      image: brand?.image?.url || verde?.thumbnails?.[0]?.url },
     { title: "Systems & Technical Documents", description: "Discover how I document systems and evaluate engineering choices to find the right solution.",
-      href: "/about/systems-and-technical-documents", linkLabel: "Read more" },
-    { title: "Get to Know Me", description: "Learn about my computer science studies and the journey that shaped my approach to programming." },
+      href: "/about/systems-and-technical-documents" },
+    { title: "Get to Know Me", description: "Learn about my computer science studies and the journey that shaped my approach to programming.", href: posts.length > 0 ? "#about-stories" : "#approach-heading" },
   ];
   return (
     <main className={styles.shell}>
@@ -60,7 +60,7 @@ export default async function About() {
           ))}
         </ol>
       </section>
-      {posts.length > 0 && <section className={styles.stories} aria-label="More about me">
+      {posts.length > 0 && <section id="about-stories" className={styles.stories} aria-label="More about me">
         {posts.map(post => <BlogContent key={post._id || post.slug} post={post} showExtras={false} />)}
       </section>}
       <section className={styles.articles} aria-labelledby="articles-heading">
@@ -83,7 +83,7 @@ export default async function About() {
           </article>
           <div className={styles.articleStack}>
             {articles.map(article => <article className={styles.smallArticle} key={article.title}>
-              <div className={styles.articleCopy}><h3>{article.title}</h3><p>{article.description}</p>{article.href && <Link className={styles.readMore} href={article.href}>{article.linkLabel}</Link>}</div>
+              <div className={styles.articleCopy}><h3>{article.href ? <Link className={styles.articleTitleLink} href={article.href}>{article.title}</Link> : article.title}</h3><p>{article.description}</p></div>
               <div className={styles.articlePlaceholder}>{article.image && <img src={article.image} alt="" />}</div>
             </article>)}
           </div>
