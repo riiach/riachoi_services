@@ -29,3 +29,7 @@
 .cert-panel[data-open=false]{visibility:hidden;transition:grid-template-rows .48s cubic-bezier(.22,.61,.36,1),opacity .32s ease,visibility 0s .48s;}
 .cert-panel[data-open=true]{visibility:visible;}
 @media(max-width:600px){.cert-glass{--cert-shape:14vw;}.cert-heading h1{font-size:36px;}}
+
+/* Larger, compact glass pile resting immediately above the list. */
+.cert-glass{--cert-shape:min(23vw,290px);height:calc(var(--cert-shape) * 3.8);margin:24px 0 0;}
+@media(max-width:600px){.cert-glass{--cert-shape:23vw;height:calc(var(--cert-shape) * 3.8);margin:20px 0 0;}}
