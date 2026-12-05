@@ -1106,7 +1106,7 @@ export default function Home() {
         <div className={styles.introText}>
           <h1>Thoughtful Digital Solutions.</h1>
           <p>As a computer science student, I build professional websites from initial design to secure implementation, delivering engineering solutions tailored to your business.</p>
-          <GlassCta href="#process">See how I work</GlassCta>
+          <GlassCta href={base ? base + "/portfolio/" : "/portfolio"}>See how I work</GlassCta>
         </div>
         </div>
         </div>
