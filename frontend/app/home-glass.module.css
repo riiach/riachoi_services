@@ -1204,3 +1204,6 @@
     to { opacity:1; transform:none; }
   }
 }
+
+/* Square corners for the introductory See How I Work CTA only. */
+.introText .glassCta { border-radius:0; }
