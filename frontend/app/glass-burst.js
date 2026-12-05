@@ -422,3 +422,19 @@ export function FooterGlassPile() {
   }, []);
   return <canvas ref={ref} aria-hidden="true" style={{display:"block",width:"100%",height:"100%"}} />;
 }
+
+
+// Static individual glass sprites for the certification list. No physics or shared canvas.
+export function CertificationGlassShapes() {
+  const host = useRef(null);
+  useEffect(() => {
+    const assets = getGlassAssets();
+    host.current?.querySelectorAll("img").forEach((image, i) => {
+      image.src = assets[i % assets.length].sprite.toDataURL("image/png");
+    });
+  }, []);
+  const positions = [[8,0,-18],[24,0,14],[39,0,-12],[54,0,8],[69,0,-15],[84,0,12],[94,0,-9],[18,1,22],[48,1,-18],[77,1,17]];
+  return <div ref={host} aria-hidden="true" style={{position:"absolute",inset:0,pointerEvents:"none"}}>
+    {positions.map(([x,row,angle],i)=><img key={i} alt="" draggable={false} style={{position:"absolute",left:x+"%",bottom:row?"calc(var(--cert-shape) * .48)":"calc(var(--cert-shape) * -.27)",width:"var(--cert-shape)",height:"var(--cert-shape)",maxWidth:"none",transform:"translateX(-50%) rotate("+angle+"deg)",visibility:"visible"}} />)}
+  </div>;
+}
