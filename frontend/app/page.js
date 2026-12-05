@@ -1119,7 +1119,7 @@ export default function Home() {
             <h2 id="process-heading">My professional<br />process.</h2>
             <div className={styles.processIntroduction}>
               <p>From understanding your business to building a secure website, I work with you at every step.</p>
-              <GlassCta href="#work" className={styles.processLink+" "+styles.underlineCta}>About</GlassCta>
+              <GlassCta href={base ? base + "/about/" : "/about"} className={styles.processLink+" "+styles.underlineCta}>About</GlassCta>
             </div>
           </div>
           <div className={styles.processBody}>
@@ -1142,7 +1142,7 @@ export default function Home() {
       <div className={styles.specialties}>
       <div className={styles.specialtiesHeader}>
         <h2 id="specialties-heading" className={styles.specialtiesTitle}>What I’m specialized in.</h2>
-        <GlassCta href={base ? "https://riachoi-services.vercel.app/portfolio" : "/portfolio"} className={styles.underlineCta}>See my work</GlassCta>
+        <GlassCta href={base ? base + "/work/" : "/work"} className={styles.underlineCta}>See my work</GlassCta>
       </div>
       <div className={styles.viewport}>
       <div ref={track} className={styles.cards} role="region" aria-label="Services" tabIndex={0}>
