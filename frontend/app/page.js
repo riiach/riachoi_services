@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Expand, Minimize2, Move, Pencil, Highlighter } from "lucide-react";
+import { Expand, Minimize2, Move, Pencil, Highlighter, Sticker, X } from "lucide-react";
 import styles from "./home-glass.module.css";
 import GlassLogo from "./glass-logo";
 import GlassBurst from "./glass-burst";
@@ -441,7 +441,7 @@ function GlassCta({href, children, className=""}) {
 
 // Only the Thoughtful → Process → Specialized boundaries consume a gesture.
 // The earlier hero transition and later FAQ retain their normal scroll behavior.
-const tools = [["pencil", Pencil], ["highlighter", Highlighter], ["sticker", null], ["tape", null], ["note", null]];
+const tools = [["pencil", Pencil], ["highlighter", Highlighter], ["sticker", Sticker], ["tape", null], ["note", null]];
 const inkPalettes = {
   pencil: [
     ["Black","#28252c"], ["Soft red","#dd7479"], ["Soft blue","#648fc7"],
@@ -484,6 +484,20 @@ const artworkPickers = {
   note: { label:"Note designs", choices:postits },
 };
 const storageKey = "studio-guestbook-v1";
+const canvasSize = {width:4480, height:2640};
+const initialCamera = {x:0,y:0,zoom:1};
+const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
+
+function restoreCanvasEntry(entry) {
+  if (entry.space === "world") return entry;
+  return {
+    ...entry, space:"world",
+    x:entry.x * canvasSize.width / 100,
+    y:entry.y * canvasSize.height / 100,
+    ...(isDrawing(entry.type) && {points:entry.points.map(([x,y]) =>
+      [x * canvasSize.width / 100,y * canvasSize.height / 100])}),
+  };
+}
 
 function Guestbook() {
   const [entries, setEntries] = useState([]);
@@ -502,8 +516,10 @@ function Guestbook() {
   const [editing, setEditing] = useState(false);
   const dialog = useRef(null);
   const toolButtons = useRef({});
-  const stroke = useRef(null);
-  const pan = useRef(null);
+  const gesture = useRef(null);
+  const pointers = useRef(new Map());
+  const camera = useRef(initialCamera);
+  const [view, setView] = useState(initialCamera);
   const viewport = useRef(null);
   const revealed = useRef(false);
   const expand = useRef(null);
@@ -516,7 +532,8 @@ function Guestbook() {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey));
-      if (Array.isArray(saved?.entries)) setEntries(saved.entries);
+      if (Array.isArray(saved?.entries)) setEntries(saved.entries.filter(entry => entry && Number.isFinite(entry.x) && Number.isFinite(entry.y) &&
+        (!isDrawing(entry.type) || Array.isArray(entry.points))).map(restoreCanvasEntry));
       if (typeof saved?.name === "string") setName(saved.name);
     } catch {}
     setLoaded(true);
@@ -527,18 +544,44 @@ function Guestbook() {
     try { localStorage.setItem(storageKey, JSON.stringify({entries, name})); } catch {}
   }, [entries, name, loaded]);
 
-  function centerViewport() {
-    const view = viewport.current;
-    if (!view) return;
-    view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2;
-    view.scrollTop = (view.scrollHeight - view.clientHeight) / 2;
+  function updateCamera(next) {
+    const frame = viewport.current;
+    const limitX = Math.max(0,(canvasSize.width * next.zoom - (frame?.clientWidth || 0)) / 2);
+    const limitY = Math.max(0,(canvasSize.height * next.zoom - (frame?.clientHeight || 0)) / 2);
+    camera.current = {...next,x:clamp(next.x,-limitX,limitX),y:clamp(next.y,-limitY,limitY)};
+    setView(camera.current);
   }
+
+  function zoomAt(nextZoom, anchor, destination = anchor) {
+    const box = viewport.current.getBoundingClientRect();
+    const center = {x:box.left + box.width / 2,y:box.top + box.height / 2};
+    const previous = camera.current;
+    const zoom = clamp(nextZoom,.5,3);
+    const ratio = zoom / previous.zoom;
+    updateCamera({
+      zoom,
+      x:destination.x - center.x - (anchor.x - center.x - previous.x) * ratio,
+      y:destination.y - center.y - (anchor.y - center.y - previous.y) * ratio,
+    });
+  }
+
+  useEffect(() => {
+    const frame = viewport.current;
+    if (!expanded || tool || !frame) return;
+    const wheel = event => {
+      if (event.target.closest("form")) return;
+      event.preventDefault();
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? frame.clientHeight : 1);
+      zoomAt(camera.current.zoom * Math.exp(-delta * .0015),{x:event.clientX,y:event.clientY});
+    };
+    frame.addEventListener("wheel",wheel,{passive:false});
+    return () => frame.removeEventListener("wheel",wheel);
+  }, [expanded, tool]);
 
   function stopMorph() {
     const current = morph.current;
     morph.current = null;
     if (current) {
-      current.observer.disconnect();
       current.animation.onfinish = null;
       current.animation.cancel();
     }
@@ -552,12 +595,9 @@ function Guestbook() {
       transform: "translate(" + (rect.left + rect.width / 2 - base.left - base.width / 2) + "px," +
         (rect.top + rect.height / 2 - base.top - base.height / 2) + "px)",
     });
-    const observer = new ResizeObserver(centerViewport);
-    observer.observe(modal);
     const animation = modal.animate([frame(from), frame(to)], { duration, easing, fill: "both" });
-    morph.current = { animation, observer };
+    morph.current = { animation };
     animation.onfinish = () => {
-      observer.disconnect();
       if (morph.current?.animation !== animation) return;
       morph.current = null;
       animation.onfinish = null;
@@ -570,6 +610,7 @@ function Guestbook() {
     if (expanded || !boardRef.current) return;
     origin.current = boardRef.current.getBoundingClientRect();
     closing.current = false;
+    updateCamera(initialCamera);
     setExpanded(true);
   }
 
@@ -577,13 +618,11 @@ function Guestbook() {
     if (!expanded) return;
     const modal = dialog.current;
     if (!modal.open) modal.showModal();
-    centerViewport();
-    if (origin.current && modal.animate && typeof ResizeObserver !== "undefined" &&
+    if (origin.current && modal.animate &&
         !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       modal.dataset.morph = "opening";
       animateFrame(modal, origin.current, modal.getBoundingClientRect(), 540, "cubic-bezier(.22,1,.36,1)", () => {
         delete modal.dataset.morph;
-        requestAnimationFrame(centerViewport);
       });
     }
     return () => {
@@ -595,12 +634,13 @@ function Guestbook() {
   function closeCanvas() {
     const modal = dialog.current;
     if (!modal?.open || closing.current) return;
-    if (!placeholder.current || !modal.animate || typeof ResizeObserver === "undefined" ||
+    if (!placeholder.current || !modal.animate ||
         window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       modal.close();
       return;
     }
     closing.current = true;
+    updateCamera(initialCamera);
     const start = modal.getBoundingClientRect();
     const target = placeholder.current.getBoundingClientRect();
     stopMorph();
@@ -630,60 +670,128 @@ function Guestbook() {
 
   function add(entry) {
     const id = crypto.randomUUID();
-    setEntries(current => [...current, {...entry, id}]);
+    setEntries(current => [...current, {...entry, id, space:"world"}]);
     setFresh(current => new Set(current).add(id));
     select(entry.type === "note" || !revealed.current ? id : null);
     revealed.current = true;
   }
 
-  function position(event) {
-    const box = event.currentTarget.getBoundingClientRect();
-    const clamp = value => Math.min(100, Math.max(0, value));
-    return [clamp((event.clientX - box.left) * 100 / box.width), clamp((event.clientY - box.top) * 100 / box.height)];
+  function position(surface, pointer) {
+    const box = surface.getBoundingClientRect();
+    return [
+      clamp((pointer.x - box.left) * canvasSize.width / box.width,0,canvasSize.width),
+      clamp((pointer.y - box.top) * canvasSize.height / box.height,0,canvasSize.height),
+    ];
+  }
+
+  function tapeEntry(startPoint, endPoint) {
+    const [x,y] = startPoint;
+    const dx = endPoint[0] - x;
+    const dy = endPoint[1] - y;
+    const distance = Math.hypot(dx,dy);
+    if (distance < 5) return {type:"tape",x,y,stickerId:artwork.tape,width:88,angle:0};
+    const width = Math.min(560,distance);
+    return {type:"tape",x:x + dx * width / (2 * distance),y:y + dy * width / (2 * distance),
+      stickerId:artwork.tape,width,angle:Math.atan2(dy,dx) * 180 / Math.PI};
   }
 
   function start(event) {
-    if (!loaded || event.button !== 0 || event.target.closest("button, form, a")) return;
-    select(null);
-    if (!tool) {
-      if (!expanded) return;
-      const view = viewport.current;
-      pan.current = {x:event.clientX, y:event.clientY, left:view.scrollLeft, top:view.scrollTop};
-      event.currentTarget.setPointerCapture(event.pointerId);
+    if (!loaded || event.button !== 0 || event.target.closest("form,a")) return;
+    const surface = event.currentTarget;
+    const point = {x:event.clientX,y:event.clientY};
+    if (gesture.current) {
+      if (expanded && !tool && event.pointerType === "touch" && pointers.current.size === 1) {
+        pointers.current.set(event.pointerId,point);
+        surface.setPointerCapture(event.pointerId);
+      }
       return;
     }
-    const [x,y] = position(event);
+    const onMark = Boolean(event.target.closest("button,[role=button]"));
+    if (onMark && event.pointerType !== "touch") return;
+    if (!tool && !expanded) return;
     if (picker) {
       setPicker(null);
       return;
     }
-    if (!isDrawing(tool)) {
-      if (tool === "note") add({type:tool,x,y,noteId:artwork.note,text:""});
-      else add({type:tool,x,y,stickerId:artwork[tool]});
-      return;
+    const startPoint = position(surface,point);
+    const touch = event.pointerType === "touch";
+    const mode = onMark || !tool ? "pan" : isDrawing(tool) ? "draw" : tool === "tape" ? "tape" : "stamp";
+    gesture.current = {id:event.pointerId,mode,startPoint,point,moved:false,touch,onMark};
+    pointers.current.set(event.pointerId,point);
+    if (!onMark) {
+      select(null);
+      surface.setPointerCapture(event.pointerId);
     }
-    event.currentTarget.setPointerCapture(event.pointerId);
-    stroke.current = {type:tool, ink:ink[tool], x, y, points:[[x,y],[x + .05,y]]};
-    setDraft(stroke.current);
+    if (mode === "draw") {
+      const [x,y] = startPoint;
+      const entry = {type:tool,ink:ink[tool],x,y,points:[[x,y],[x + .5,y]]};
+      gesture.current.entry = entry;
+      setDraft(entry);
+    }
   }
 
   function move(event) {
-    if (pan.current) {
-      const view = viewport.current;
-      view.scrollLeft = pan.current.left + pan.current.x - event.clientX;
-      view.scrollTop = pan.current.top + pan.current.y - event.clientY;
+    const current = gesture.current;
+    const previous = pointers.current.get(event.pointerId);
+    if (!current || !previous) return;
+    const point = {x:event.clientX,y:event.clientY};
+    const other = [...pointers.current].find(([id]) => id !== event.pointerId)?.[1];
+    pointers.current.set(event.pointerId,point);
+
+    if (other) {
+      const before = Math.hypot(previous.x-other.x,previous.y-other.y);
+      const after = Math.hypot(point.x-other.x,point.y-other.y);
+      if (before > 1) {
+        current.moved = true;
+        zoomAt(camera.current.zoom * after / before,
+          {x:(previous.x+other.x)/2,y:(previous.y+other.y)/2},
+          {x:(point.x+other.x)/2,y:(point.y+other.y)/2});
+      }
       return;
     }
-    if (!stroke.current) return;
-    stroke.current.points.push(position(event));
-    setDraft({...stroke.current});
+    if (!current.moved && Math.hypot(point.x-current.point.x,point.y-current.point.y) >= 7) {
+      current.moved = true;
+      if (current.onMark) event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    const end = position(event.currentTarget,point);
+    if (current.mode === "draw") {
+      current.entry.points.push(end);
+      setDraft({...current.entry});
+    } else if (current.mode === "tape" && current.moved) {
+      setDraft(tapeEntry(current.startPoint,end));
+    } else if (current.moved && (current.mode === "pan" || (current.mode === "stamp" && current.touch))) {
+      const anchor = current.panPoint || current.point;
+      updateCamera({...camera.current,x:camera.current.x + point.x-anchor.x,y:camera.current.y + point.y-anchor.y});
+      current.panPoint = point;
+    }
   }
 
   function finish(event) {
-    if (stroke.current && event.type === "pointerup") add(stroke.current);
-    stroke.current = null;
-    pan.current = null;
+    const current = gesture.current;
+    if (!current || !pointers.current.delete(event.pointerId)) return;
+    if (pointers.current.size) {
+      const [id,point] = pointers.current.entries().next().value;
+      Object.assign(current,{id,point,panPoint:point,moved:true});
+      return;
+    }
+    gesture.current = null;
     setDraft(null);
+    if (event.type !== "pointerup") return;
+    if (current.mode === "draw") add(current.entry);
+    else if (current.mode === "tape") {
+      add(tapeEntry(current.startPoint,position(event.currentTarget,{x:event.clientX,y:event.clientY})));
+    } else if (current.mode === "stamp" && !current.moved) {
+      const [x,y] = current.startPoint;
+      if (tool === "note") add({type:tool,x,y,noteId:artwork.note,text:""});
+      else add({type:tool,x,y,stickerId:artwork[tool]});
+    }
+  }
+
+  function renderTape(entry) {
+    const asset = stickersById.get(entry.stickerId);
+    return <span className={styles.guestbookTapeStrip} aria-hidden="true" style={{
+      width:entry.width, transform:"rotate(" + entry.angle + "deg)",backgroundImage:`url("${asset.src}")`,
+    }} />;
   }
 
   function renderStroke(entry) {
@@ -702,29 +810,41 @@ function Guestbook() {
   function board() {
     const active = entries.find(entry => entry.id === selected);
     const artworkPicker = artworkPickers[picker];
+    const frame = viewport.current;
+    const visible = {
+      left:canvasSize.width / 2 - (view.x + (frame?.clientWidth || 320) / 2) / view.zoom,
+      top:canvasSize.height / 2 - (view.y + (frame?.clientHeight || 240) / 2) / view.zoom,
+      width:(frame?.clientWidth || 320) / view.zoom,
+      height:(frame?.clientHeight || 240) / view.zoom,
+    };
+    const bubbleInset = Math.min(visible.width / 2,110 / view.zoom);
     return <div ref={boardRef} className={styles.guestbookBoard} data-expanded={expanded}>
       <div ref={viewport} className={styles.guestbookViewport}>
-      <div className={styles.guestbookSurface} data-tool={tool} onPointerDown={start} onPointerMove={move}
+      <div className={styles.guestbookSurface} data-tool={tool} style={{
+        width:canvasSize.width,height:canvasSize.height,
+        transform:`translate(calc(-50% + ${view.x}px),calc(-50% + ${view.y}px)) scale(${view.zoom})`,
+      }} onPointerDown={start} onPointerMove={move}
         onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} aria-label="Guestbook canvas">
-        <svg className={styles.guestbookDrawing} viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Canvas drawings">
+        <svg className={styles.guestbookDrawing} viewBox={`0 0 ${canvasSize.width} ${canvasSize.height}`} preserveAspectRatio="none" aria-label="Canvas drawings">
           {entries.filter(entry => isDrawing(entry.type)).map(entry =>
             <g key={entry.id} role="button" tabIndex={0} aria-label="Show drawing author"
-              onPointerDown={event => event.stopPropagation()} onClick={() => select(entry.id)}
+              onClick={() => select(entry.id)}
               onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(entry.id); } }}>
               {renderStroke(entry)}
             </g>)}
-          {draft && renderStroke(draft)}
+          {draft && isDrawing(draft.type) && renderStroke(draft)}
         </svg>
+        {draft?.type === "tape" && <div className={styles.guestbookTapeDraft} style={{left:draft.x,top:draft.y}}>{renderTape(draft)}</div>}
         {entries.filter(entry => !isDrawing(entry.type)).map(entry => {
           const sticker = entry.type === "sticker" || entry.type === "tape" ? stickersById.get(entry.stickerId) : null;
           const note = entry.type === "note" ? notesById.get(entry.noteId) : null;
           return <button type="button" key={entry.id} className={styles.guestbookMark} data-kind={entry.type}
-            data-designed-note={note ? true : undefined}
-            data-fresh={fresh.has(entry.id)} style={{left:entry.x + "%",top:entry.y + "%"}}
+            data-designed-note={note ? true : undefined} data-tape-strip={entry.width ? true : undefined}
+            data-fresh={fresh.has(entry.id)} style={{left:entry.x,top:entry.y}}
             aria-label={entry.type === "note" ? entry.text || "Guestbook note" : "Show " + entry.type + " author"}
             onClick={() => select(entry.id)}>
-            {sticker
-              ? <img className={styles.guestbookStickerArt} src={sticker.src} alt="" draggable={false} />
+            {entry.type === "tape" && entry.width && sticker ? renderTape(entry)
+              : sticker ? <img className={styles.guestbookStickerArt} src={sticker.src} alt="" draggable={false} />
               : note ? <>
                 <img className={styles.guestbookNoteArt} src={note.src} alt="" draggable={false} />
                 {entry.text && <span className={styles.guestbookNoteText}>{entry.text}</span>}
@@ -736,8 +856,17 @@ function Guestbook() {
           <a href="mailto:riiachoii@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 8.608v8.142a3.25 3.25 0 0 1-3.066 3.245L18.75 20H5.25a3.25 3.25 0 0 1-3.245-3.066L2 16.75V8.608l9.652 5.056a.75.75 0 0 0 .696 0L22 8.608ZM5.25 4h13.5a3.25 3.25 0 0 1 3.234 2.924L12 12.154l-9.984-5.23a3.25 3.25 0 0 1 3.048-2.919L5.25 4h13.5h-13.5Z"/></svg> <span>riiachoii@gmail.com</span></a>
           <a href="https://contra.com/ria_choi_wzmyovc8" target="_blank" rel="noreferrer"><ContraLogo /> <span>Ria Choi</span></a>
         </div>
-        {active && <form className={styles.guestbookBubble} style={{left:Math.min(79,Math.max(21,active.x))+"%",top:Math.max(active.type === "note" ? 33 : 18,active.y)+"%"}}
+        {active && <form className={styles.guestbookBubble} style={{
+          left:clamp(active.x,visible.left+bubbleInset,visible.left+visible.width-bubbleInset),
+          top:clamp(active.y,visible.top+Math.min(visible.height,(active.type === "note" ? 125 : 70) / view.zoom),visible.top+visible.height),
+        }}
           onSubmit={event => { event.preventDefault(); setEditing(false); }}>
+          <button type="button" className={styles.guestbookDelete} aria-label={"Delete " + active.type}
+            onClick={() => {
+              setEntries(current => current.filter(entry => entry.id !== active.id));
+              setFresh(current => { const next = new Set(current); next.delete(active.id); return next; });
+              select(null);
+            }}><X size={14} /></button>
           {editing ? <input aria-label="Display name" maxLength={24} defaultValue={name} autoFocus
             onBlur={event => { setName(event.target.value.trim() || "User1"); setEditing(false); }}
             onKeyDown={event => { if (event.key === "Enter") event.currentTarget.blur(); }} />
@@ -778,7 +907,7 @@ function Guestbook() {
         </div>
       </div>}
       <div className={styles.guestbookToolbar} role="group" aria-label="Guestbook tools">
-        {expanded && <button type="button" aria-label="Pan canvas" title="Pan canvas" aria-pressed={!tool} onClick={() => chooseTool(null)}><Move size={19} strokeWidth={1.8} /></button>}
+        {expanded && <button type="button" aria-label="Pan canvas" title="Pan or zoom the canvas" aria-pressed={!tool} onClick={() => chooseTool(null)}><Move size={19} strokeWidth={1.8} /></button>}
         {tools.map(([value,Icon]) => <button key={value} type="button" title={value} aria-label={value}
           ref={node => { toolButtons.current[value] = node; }} aria-pressed={tool === value}
           aria-expanded={pickerTools.has(value) ? picker === value : undefined}
@@ -794,7 +923,8 @@ function Guestbook() {
     {expanded ? <div ref={placeholder} className={styles.guestbookPlaceholder} aria-hidden="true" /> : board()}
     <dialog ref={dialog} className={styles.guestbookDialog} aria-label="Expanded guestbook"
       onCancel={event => { event.preventDefault(); closeCanvas(); }}
-      onClose={() => { stopMorph(); closing.current = false; setExpanded(false); chooseTool(null); requestAnimationFrame(() => expand.current?.focus()); }}>
+      onClose={() => { stopMorph(); closing.current = false; gesture.current = null; pointers.current.clear();
+        setDraft(null); setExpanded(false); updateCamera(initialCamera); chooseTool(null); requestAnimationFrame(() => expand.current?.focus()); }}>
       {expanded && board()}
     </dialog>
   </>;

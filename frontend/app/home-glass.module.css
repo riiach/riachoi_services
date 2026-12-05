@@ -1095,7 +1095,7 @@
 .guestbookStickerPicker img { display:block; width:100%; height:28px; object-fit:contain; }
 
 .guestbookMark[data-kind=sticker] span { color:#8152de; font-size:56px; line-height:1; text-shadow:0 3px 5px #dfcef9; }
-.guestbookMark[data-kind=tape] span { width:76px; height:23px; background:#febacb; opacity:.8; transform:rotate(-12deg); }
+.guestbookMark[data-kind=tape]:not([data-tape-strip]) span { width:76px; height:23px; background:#febacb; opacity:.8; transform:rotate(-12deg); }
 .guestbookMark[data-kind=note]:not([data-designed-note]) span {
   width:96px; min-height:84px; padding:9px; background:#fff0a8; color:#272017;
   box-shadow:0 3px 8px #24201a26; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere;
@@ -1126,6 +1126,17 @@
 .guestbookAuthor button { color:white; background:none; border:0; cursor:pointer; }
 .guestbookBubble input,.guestbookBubble textarea { display:block; width:100%; color:#161616; border-radius:5px; padding:4px; }
 .guestbookBubble textarea { min-height:44px; margin-block:4px; }
+.guestbookDelete {
+  position:absolute; top:-13px; right:-13px; width:28px; height:28px;
+  display:grid; place-items:center; padding:0; border:1px solid #e4e0e8;
+  border-radius:50%; background:white; color:#25202c; cursor:pointer;
+  box-shadow:0 2px 8px rgba(32,24,48,.18);
+}
+.guestbookTapeDraft { position:absolute; transform:translate(-50%,-50%); pointer-events:none; }
+.guestbookTapeStrip {
+  display:block; height:28px; background-repeat:repeat-x; background-size:88px 100%;
+  transform-origin:center;
+}
 .guestbookDialog { position:fixed; inset:0; margin:auto; box-sizing:border-box; width:min(calc(100% - 24px),1120px); height:calc(100dvh - 32px); max-width:none; max-height:none; padding:0; border:0; border-radius:26px; overflow:visible; background:transparent; }
 .guestbookDialog::backdrop { background:#15131acc; }
 .guestbookDialog .guestbookBoard { width:100%; height:100%; }
@@ -1142,11 +1153,10 @@
 }
 
 .guestbookViewport { position:absolute; inset:0; overflow:hidden; border-radius:inherit; }
-.guestbookBoard[data-expanded=true] .guestbookViewport { overflow:auto; scrollbar-width:none; }
-.guestbookBoard[data-expanded=true] .guestbookSurface {
-  position:relative; inset:auto; width:400%; height:400%; border-radius:0;
-  touch-action:none; cursor:grab;
+.guestbookSurface {
+  inset:auto; top:50%; left:50%; border-radius:0; transform-origin:center;
 }
+.guestbookBoard[data-expanded=true] .guestbookSurface { touch-action:none; cursor:grab; }
 .guestbookBoard[data-expanded=true] .guestbookSurface:active { cursor:grabbing; }
 .guestbookBoard[data-expanded=true] .guestbookSurface[data-tool] { cursor:crosshair; }
 .guestbookContacts {
