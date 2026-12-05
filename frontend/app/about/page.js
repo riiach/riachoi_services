@@ -1,7 +1,9 @@
-import { getAboutPosts } from "../../sanity/data";
+import { getAboutPosts, getPosts } from "../../sanity/data";
 import BlogContent from "../../sections/content/BlogContent";
 import LandingHeader from "../../components/layout/LandingHeader";
 import Footer from "../../components/layout/Footer";
+import Link from "next/link";
+import { urlFor } from "../../sanity/image";
 import styles from "./about.module.css";
 
 export const revalidate = false;
@@ -15,7 +17,14 @@ const principles = [
 ];
 
 export default async function About() {
-  const posts = await getAboutPosts();
+  const [posts, blogPosts] = await Promise.all([getAboutPosts(), getPosts()]);
+  const featured = blogPosts.find(post => /semantic\s+caching/i.test(post.title || "") && /context\s+caching/i.test(post.title || ""));
+  const thumbnail = featured?.featuredImageUrl || (featured?.featuredImage?.asset?._ref ? urlFor(featured.featuredImage).width(1200).height(720).fit("crop").auto("format").url() : null);
+  const articles = [
+    { title: "The VERDE Brand System", description: "Explore how I develop and deliver a cohesive brand system." },
+    { title: "Systems & Technical Documentation", description: "Discover how I document systems and evaluate engineering choices to find the right solution." },
+    { title: "Get to Know Me", description: "Learn about my computer science studies and the journey that shaped my approach to programming." },
+  ];
   return (
     <main className={styles.shell}>
       <LandingHeader activePage="/about" />
@@ -44,6 +53,32 @@ export default async function About() {
       {posts.length > 0 && <section className={styles.stories} aria-label="More about me">
         {posts.map(post => <BlogContent key={post._id || post.slug} post={post} showExtras={false} />)}
       </section>}
+      <section className={styles.articles} aria-labelledby="articles-heading">
+        <div className={styles.eyebrow}><span>(02)</span><span>ARTICLES</span></div>
+        <div className={styles.articleHeading}>
+          <h2 id="articles-heading">Explore more.</h2>
+          <p>Read a few articles to discover how I work.</p>
+          <Link href="/blog" className={styles.viewMore}>View more</Link>
+        </div>
+        <div className={styles.articleGrid}>
+          <article className={styles.featuredArticle}>
+            <div className={styles.featuredMedia}>{thumbnail && <img src={thumbnail} alt={featured?.featuredImage?.alt || ""} />}</div>
+            <div className={styles.articleCopy}>
+              <span className={styles.articleMeta}>Featured article</span>
+              {featured?.publishedAt && <time className={styles.articleMeta} dateTime={featured.publishedAt}>{new Date(featured.publishedAt).toLocaleDateString("en-US", {year:"numeric",month:"short",day:"numeric",timeZone:"UTC"})}</time>}
+              <h3>{featured?.title || "Semantic Caching VS Context Caching"}</h3>
+              {featured?.summary && <p>{featured.summary}</p>}
+              {featured?.slug && <Link className={styles.readMore} href={`/blog/${featured.slug}`}>Read more</Link>}
+            </div>
+          </article>
+          <div className={styles.articleStack}>
+            {articles.map(article => <article className={styles.smallArticle} key={article.title}>
+              <div className={styles.articleCopy}><h3>{article.title}</h3><p>{article.description}</p></div>
+              <div className={styles.articlePlaceholder} aria-hidden="true" />
+            </article>)}
+          </div>
+        </div>
+      </section>
       <Footer plain />
     </main>
   );
