@@ -26,6 +26,13 @@ export default async function PortfolioProject({params}) {
   const project = await loadProject((await params).slug);
   if (!project) notFound();
   const images = getPortfolioImages(project, image => urlFor(image).width(1600).url());
-  const post = {...project, publishedAt:project.projectDate, keyword:getProjectTags(project).join(", "), featuredImageUrl:images[0]?.src, content:project.content || []};
-  return <main className={styles.shell}><LandingHeader activePage="/portfolio" /><section className={styles.article}><Link href="/portfolio" className={styles.back}>← Portfolio</Link><BlogContent post={post} hideNavigation portfolio /></section><Footer plain /></main>;
+  const post = {...project, publishedAt:project.projectDate, keyword:getProjectTags(project).join(", "), featuredImageUrl:project.featuredImageUrl || images[0]?.src, content:project.content || []};
+  return <main className={styles.shell}><LandingHeader activePage="/portfolio" /><section className={styles.article}><Link href="/portfolio" className={styles.back}>← Portfolio</Link><BlogContent post={post} hideNavigation portfolio />
+  {(project.liveSite || project.githubRepo || project.documentation?.length > 0) && <nav aria-label="Project links">
+    <ul>
+      {project.liveSite && <li><a href={project.liveSite}>Live site</a></li>}
+      {project.githubRepo && <li><a href={project.githubRepo}>GitHub repository</a></li>}
+      {project.documentation?.map(item => <li key={item.label + item.url}><a href={item.url}>{item.label}</a></li>)}
+    </ul>
+  </nav>}</section><Footer plain /></main>;
 }

@@ -1,4 +1,4 @@
-import { getAboutPosts, getPosts } from "../../sanity/data";
+import { getAboutPosts, getPosts, getWorkProjects } from "../../sanity/data";
 import BlogContent from "../../sections/content/BlogContent";
 import LandingHeader from "../../components/layout/LandingHeader";
 import Footer from "../../components/layout/Footer";
@@ -19,11 +19,16 @@ const principles = [
 ];
 
 export default async function About() {
-  const [posts, blogPosts] = await Promise.all([getAboutPosts(), getPosts()]);
-  const featured = blogPosts.find(post => /semantic\s+caching/i.test(post.title || "") && /context\s+caching/i.test(post.title || ""));
+  const [posts, blogPosts, projects] = await Promise.all([getAboutPosts(), getPosts(), getWorkProjects()]);
+  const featured = blogPosts.find(post => /semantic\s+caching/i.test(post.title || "") && /context\s+caching/i.test(post.title || ""))
+    || blogPosts.find(post => post.slug === "context-caching-vs-semantic-memory");
+  const verde = projects.find(project => project.slug === "verde");
+  const brand = verde?.entries.find(entry => /brand\s*system/i.test(entry.workType || ""));
   const thumbnail = featured?.featuredImageUrl || (featured?.featuredImage?.asset?._ref ? urlFor(featured.featuredImage).width(1200).height(720).fit("crop").auto("format").url() : null);
   const articles = [
-    { title: "The VERDE Brand System", description: "Explore how I develop and deliver a cohesive brand system." },
+    { title: "The VERDE Brand System", description: "Explore how I develop and deliver a cohesive brand system.",
+      href: brand ? `/work/${verde.slug}#brand-system` : undefined,
+      image: brand?.image?.url || verde?.thumbnails?.[0]?.url },
     { title: "Systems & Technical Documentation", description: "Discover how I document systems and evaluate engineering choices to find the right solution." },
     { title: "Get to Know Me", description: "Learn about my computer science studies and the journey that shaped my approach to programming." },
   ];
@@ -77,8 +82,8 @@ export default async function About() {
           </article>
           <div className={styles.articleStack}>
             {articles.map(article => <article className={styles.smallArticle} key={article.title}>
-              <div className={styles.articleCopy}><h3>{article.title}</h3><p>{article.description}</p></div>
-              <div className={styles.articlePlaceholder} aria-hidden="true" />
+              <div className={styles.articleCopy}><h3>{article.title}</h3><p>{article.description}</p>{article.href && <Link className={styles.readMore} href={article.href}>View brand system</Link>}</div>
+              <div className={styles.articlePlaceholder}>{article.image && <img src={article.image} alt="" />}</div>
             </article>)}
           </div>
         </div>

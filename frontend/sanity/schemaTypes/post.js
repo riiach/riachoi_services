@@ -1,3 +1,4 @@
+import { editorialField, editorialGroups } from "./editorial";
 import ContentEditorInput, { HighlightDecorator, TextColorAnnotation, HighlightAnnotation } from "../components/ContentEditorInput";
 
 const imageSizeField = {
@@ -20,6 +21,7 @@ export default {
   name: "post",
   title: "Post",
   type: "document",
+  groups: editorialGroups,
   fields: [
     {
       name: "title",
@@ -406,5 +408,5 @@ export default {
         },
       ],
     },
-  ],
+  ].map(editorialField),
 };

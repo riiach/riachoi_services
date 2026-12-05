@@ -1,3 +1,4 @@
+import { editorialField, editorialGroups, webLink } from "./editorial";
 import post from "./post";
 
 const publishedOnly = '!(_id in path("drafts.**"))';
@@ -6,6 +7,7 @@ const portfolio = {
   name: "portfolio",
   title: "Portfolio",
   type: "document",
+  groups: [...editorialGroups, { name: "links", title: "Links" }],
   fields: [
     {
       name: "thumbnails",
@@ -19,13 +21,13 @@ const portfolio = {
           title: "사진 URL",
           type: "object",
           fields: [
-            { name: "url", title: "사진 URL", type: "url", description: "이미지 파일의 직접 링크를 입력하세요.", validation: (Rule) => Rule.required().uri({ scheme: ["http", "https"] }) },
+            { name: "url", title: "사진 URL", type: "url", description: "이미지 파일의 직접 링크를 입력하세요.", validation: (Rule) => Rule.uri({ scheme: ["http", "https"] }) },
             { name: "alt", title: "Alt text", type: "string" },
           ],
           preview: { select: { url: "url", alt: "alt" }, prepare: ({ url, alt }) => ({ title: alt || "사진 URL", subtitle: url }) },
         },
       ],
-      validation: (Rule) => Rule.required().min(1).max(4),
+      validation: (Rule) => Rule.max(4),
     },
     { name: "title", title: "Title", type: "string", validation: (Rule) => Rule.required() },
     {
@@ -93,11 +95,17 @@ const portfolio = {
     { name: "isBootCamp", title: "Boot Camp", type: "boolean", options: { layout: "checkbox" }, initialValue: false, description: "부트캠프 프로젝트라면 체크하세요." },
     { name: "projectDate", title: "시작 날짜", type: "date", description: "Ongoing 여부와 관계없이 이 날짜를 기준으로 연도와 월별로 구분합니다.", validation: (Rule) => Rule.required() },
     { name: "isOngoing", title: "Ongoing", type: "boolean", options: { layout: "checkbox" }, initialValue: false, description: "진행 중인 프로젝트라면 체크하세요. 상태는 따로 저장되며 시작 날짜에 따른 분류는 유지됩니다.", },
-    // Preserve previously published project URLs and bodies without showing the article editor.
-    { name: "slug", title: "Legacy project URL", type: "slug", options: { source: "title", maxLength: 96 }, hidden: true },
-    { name: "summary", title: "Summary", type: "text", hidden: true },
-    { ...post.fields.find((field) => field.name === "content"), hidden: true },
-  ],
+    ...post.fields.filter(field => !["title", "categories"].includes(field.name)).map(field =>
+      field.name === "slug" ? { ...field, validation: Rule => Rule.custom((value, {document}) => value?.current || document?.link ? true : "Generate a slug or enter a card link.") } : field),
+    { ...webLink("liveSite", "Live site"), group: "links" },
+    { ...webLink("githubRepo", "GitHub repository"), group: "links" },
+    { name: "documentation", title: "Documentation", type: "array", group: "links",
+      of: [{ type: "object", fields: [
+        { name: "label", title: "Name", type: "string", validation: Rule => Rule.required() },
+        { ...webLink("url", "URL"), validation: Rule => Rule.required().uri({ scheme: ["http", "https"] }) },
+      ] }],
+    },
+  ].map(field => field.group ? field : editorialField(field)),
   orderings: [{ title: "Newest projects", name: "projectDateDesc", by: [{ field: "projectDate", direction: "desc" }] }],
   preview: {
     select: { title: "title", subtitle: "projectDate", media: "thumbnails.0" },

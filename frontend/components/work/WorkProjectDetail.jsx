@@ -11,7 +11,7 @@ import { isBrandSystem } from "../../lib/brandSystem";
 function WorkWindow({ entry, project, onClose }) {
   const brand = isBrandSystem(entry.workType);
   const website = !brand && isWebsiteWork(entry);
-  const url = website ? websitePreviewUrl(entry.websiteUrl) : null;
+  const url = websitePreviewUrl(entry.websiteUrl);
   const dialogRef = useRef(null);
   const [maximized, setMaximized] = useState(false);
   const closeRef = useRef(null);
@@ -93,7 +93,7 @@ function WorkWindow({ entry, project, onClose }) {
             {url ? <a href={url} target="_blank" rel="noopener noreferrer" title="Open website in a new tab">{url}</a> : <span>Website preview</span>}
           </div>
           {url ? <iframe className="work-website__frame" src={url} title={project.title + " website preview"} referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads" /> : <div className="work-website__empty">Website preview is not available yet.</div>}
-        </div> : <div aria-label="Empty interactive workspace" />}</div>
+        </div> : url ? <a href={url} target="_blank" rel="noopener noreferrer">Open workspace</a> : <div aria-label="Empty interactive workspace" />}</div>
       </div>
     </div>
   );
@@ -114,7 +114,8 @@ function WorkPiece({ entry, index, onOpen }) {
     <button className="work-piece" type="button" onClick={() => onOpen(entry)} aria-label={"Open " + title + " workspace"}>
       <div className="work-piece__copy">
         <h2>{title}</h2>
-        <p>{entry.description || "Explore this piece of work in its interactive workspace."}</p>
+        {entry.introduction && <p>{entry.introduction}</p>}
+        {entry.description && <p>{entry.description}</p>}
         {details.length > 0 && (
           <dl className="work-piece__meta">
             {details.map((detail) => (
@@ -137,10 +138,13 @@ export default function WorkProjectDetail({ project }) {
   const categoryFor = entry => isBrandSystem(entry.workType) ? "Brand System" : isWebsiteWork(entry) ? "Website" : entry.workType || "Work";
   const categories = [...new Set(entries.map(categoryFor))];
   const [selected, setSelected] = useState(null);
+  useEffect(() => {
+    if (window.location.hash === "#brand-system") setSelected("Brand System");
+  }, []);
   const current = categories.includes(selected) ? selected : categories[0];
   const descriptions = { Website: "Explore a responsive digital experience designed to communicate the brand clearly and make every interaction intuitive.", "Brand System": "Discover a cohesive visual identity, from typography and color to reusable components and consistent brand guidelines." };
   const onClose = () => setActive(null);
-  const workMonth = entries.map(entry => entry.workMonth).filter(Boolean).sort().at(-1);
+  const workMonth = project.projectDate || entries.map(entry => entry.workMonth).filter(Boolean).sort().at(-1);
 
   return (
     <section className={"work-shell work-detail work-detail--" + workFolderColor(project, 0)}>
@@ -149,9 +153,10 @@ export default function WorkProjectDetail({ project }) {
         <div className="work-project-hero__copy">
           {workMonth && <time className="work-project-hero__date" dateTime={workMonth}>{workMonth}</time>}
           <h1 className="work-heading">{project.title}</h1>
-          <p className="work-project-hero__description">{project.title} is a brand with a focus on creating meaningful experiences and connecting with its audience through thoughtful design.</p>
+          {project.companyIntro && <p className="work-project-hero__description">{project.companyIntro}</p>}
+          {project.workDescription && <p>{project.workDescription}</p>}
         </div>
-        <div className="work-project-hero__image" aria-hidden="true" />
+        <div className="work-project-hero__image">{project.workImage?.url && <img src={project.workImage.url} alt={project.workImage.alt || ""} style={{width:"100%",height:"100%",objectFit:"cover"}} />}</div>
       </header>
       {entries.length ? (
         <div className="work-detail-browser">
