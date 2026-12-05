@@ -570,3 +570,12 @@
 @media(max-width:767px){.work-detail-browser{display:block;}.work-detail-nav{display:none;}.work-detail-entry[data-selected="false"]{display:block;}}
 
 .work-editorial .work-gallery-action,.work-editorial .work-gallery-action:is(:hover,:focus-visible,:visited){text-decoration:none;}
+
+/* Animate category expansion without unmounting the description. */
+.work-detail-nav__description{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows 380ms cubic-bezier(.22,1,.36,1),opacity 220ms ease,visibility 380ms;}
+.work-detail-nav__description[data-expanded="true"]{grid-template-rows:1fr;opacity:1;visibility:visible;}
+.work-detail-nav__description>div{min-height:0;overflow:hidden;}
+.work-detail-nav__item button{transition:font-size 380ms cubic-bezier(.22,1,.36,1);line-height:1.25;}
+.work-detail-entry[data-selected="true"]{animation:work-category-enter 380ms cubic-bezier(.22,1,.36,1) both;}
+@keyframes work-category-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.work-detail-nav__description,.work-detail-nav__item button{transition:none}.work-detail-entry[data-selected="true"]{animation:none}}
