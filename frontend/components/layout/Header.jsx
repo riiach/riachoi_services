@@ -52,7 +52,7 @@ export default function Header( { posts }) {
 
 
     // The home route renders its own minimal header beneath the showreel.
-    if (!mounted || !pathname || isStudio || isHome || (pathname === "/work" || pathname.startsWith("/work/")) || (pathname === "/portfolio" || pathname.startsWith("/portfolio/")) || pathname === "/about" || pathname.startsWith("/about/") || pathname === "/blog" || pathname.startsWith("/blog/")) return null;
+    if (!mounted || !pathname || isStudio || isHome || (pathname === "/work" || pathname.startsWith("/work/")) || (pathname === "/portfolio" || pathname.startsWith("/portfolio/")) || pathname === "/certification" || pathname === "/about" || pathname.startsWith("/about/") || pathname === "/blog" || pathname.startsWith("/blog/")) return null;
 
     return (
         <header ref={headerRef} className={`fixed z-40 ${isHome ? "left-4 top-6 w-[calc(100%-2rem)] md:left-[var(--home-gutter)] md:top-5 md:w-[var(--page-nav-width)]" : "left-[var(--page-gutter)] top-4 w-[calc(100%-var(--page-gutter)-var(--page-gutter))] md:w-[var(--page-nav-width)]"} ${isStudio ? "hidden" : ""}`}>
