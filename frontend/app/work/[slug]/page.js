@@ -1,4 +1,5 @@
 import "../work.css";
+import Footer from "../../../components/layout/Footer";
 import { notFound } from "next/navigation";
 import WorkProjectDetail from "../../../components/work/WorkProjectDetail";
 import { getWorkProject } from "../../../sanity/data";
@@ -20,8 +21,9 @@ export default async function WorkDetailPage({ params }) {
   if (!project) notFound();
 
   return (
-    <main aria-label={project.title + " work"} className="min-h-dvh">
+    <main aria-label={project.title + " work"} className="min-h-dvh work-detail-page">
       <WorkProjectDetail project={project} />
+      <Footer plain />
     </main>
   );
 }
