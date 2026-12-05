@@ -1236,3 +1236,6 @@ textarea.guestbookNoteText {
 .specialties .caption h3{font-size:clamp(15px,1.35vw,20px);font-weight:400;line-height:1.3;margin:0 0 5px;color:#171717;}
 .specialties .caption p{font-size:clamp(12px,1vw,14px);line-height:1.5;color:#777;margin:0;}
 @media(min-width:768px){.specialties .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1vw,16px);width:min(100%,1080px,calc( (100dvh - 220px) * 2.25 ));margin-inline:auto;padding:0;}}
+
+/* Subtle rounding on the guestbook canvas, including expanded view. */
+.guestbookBoard,.guestbookPlaceholder,.guestbookDialog{border-radius:6px;}
