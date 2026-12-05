@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPortfolioProject, getPortfolioProjects } from "../../../sanity/data";
+import { getPortfolioProject, getPortfolioProjectById, getPortfolioProjects } from "../../../sanity/data";
 import { getPortfolioImages } from "../../../lib/util/portfolio-images";
 import { getProjectTags } from "../../../lib/util/portfolio";
 import { urlFor } from "../../../sanity/image";
@@ -13,10 +13,13 @@ import { portfolioExample } from "../example";
 export const revalidate = 60;
 export async function generateStaticParams() {
   const projects = process.env.NEXT_PUBLIC_PAGES_BASE_PATH ? await getPortfolioProjects() : [];
-  return [...new Set([portfolioExample.slug, ...projects.map(p => p.slug).filter(Boolean)])].map(slug => ({slug}));
+  return [...new Set([portfolioExample.slug, ...projects.flatMap(p => [p.detailRoute, p.slug]).filter(Boolean)])].map(slug => ({slug}));
 }
 async function loadProject(slug) {
-  return slug === portfolioExample.slug ? portfolioExample : getPortfolioProject(slug);
+  if (slug === portfolioExample.slug) return portfolioExample;
+  const projects = await getPortfolioProjects();
+  const match = projects.find(p => p.detailRoute === slug);
+  return match ? getPortfolioProjectById(match._id) : getPortfolioProject(slug);
 }
 export async function generateMetadata({params}) {
   const project = await loadProject((await params).slug);
