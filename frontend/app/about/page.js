@@ -70,7 +70,6 @@ export default async function About() {
         <div className={styles.articleHeading}>
           <h2 id="articles-heading">Explore more.</h2>
           <p>Read a few articles to discover how I work.</p>
-          <Link href="/blog" className={styles.viewMore}>View more</Link>
         </div>
         <div className={styles.articleGrid}>
           <article className={styles.featuredArticle}>
