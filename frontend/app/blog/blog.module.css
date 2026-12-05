@@ -308,3 +308,11 @@
 .projectLinks a svg { flex-shrink:0; }
 .projectLinks a:hover { opacity:.65; }
 .projectLinks a:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+
+.blogControls { max-width:100%; }
+.searchBar { display:flex; align-items:center; gap:8px; width:clamp(100px,18vw,240px); min-width:0; border-bottom:1px solid #aaa; padding:5px 0; }
+.searchBar:focus-within { border-color:#111; }
+.searchBar input { width:100%; min-width:0; border:0; background:transparent; color:#111; font:inherit; font-size:16px; outline:none; }
+.searchBar input:focus-visible { outline:none; }
+.searchBar svg { width:17px; height:17px; flex:none; }
+@media(max-width:767px) { .blogControls { width:100%; } .searchBar { flex:1; width:auto; } }
