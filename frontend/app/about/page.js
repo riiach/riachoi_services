@@ -2,10 +2,11 @@ import { getAboutPosts, getPosts } from "../../sanity/data";
 import BlogContent from "../../sections/content/BlogContent";
 import LandingHeader from "../../components/layout/LandingHeader";
 import Footer from "../../components/layout/Footer";
-import AboutVideo from "./about-video";
 import Link from "next/link";
 import { urlFor } from "../../sanity/image";
 import styles from "./about.module.css";
+
+const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
 
 export const revalidate = false;
 export const metadata = { title: "About | Ria Choi", description: "How I work: thoughtful design, accessible engineering, documentation and sustainable technical decisions." };
@@ -34,7 +35,9 @@ export default async function About() {
           <h1 id="about-hero-heading">Solutions that work for your business.</h1>
           <p>Discover how I deliver solutions tailored to your business and its unique needs.</p>
         </div>
-        <div className={styles.heroImage} aria-hidden="true" />
+        <div className={styles.heroImage} aria-hidden="true">
+          <img src={base + "/about/floral-motion.png"} alt="" />
+        </div>
       </section>
       <section className={styles.approach} aria-labelledby="approach-heading">
         <div className={styles.eyebrow}><span>(01)</span><span>MY APPROACH</span></div>
@@ -81,7 +84,15 @@ export default async function About() {
         </div>
       </section>
       <section className={styles.videoSection} aria-label="Studio video">
-        <AboutVideo />
+        <iframe
+          className={styles.videoFrame}
+          src="https://www.youtube.com/embed/0E10jbwzk44?playsinline=1"
+          title="Studio introduction on YouTube"
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allow="encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+        />
       </section>
       <Footer plain />
     </main>
