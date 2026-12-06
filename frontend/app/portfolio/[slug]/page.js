@@ -1,3 +1,4 @@
+import { pageMetadata } from "../../../lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPortfolioProject, getPortfolioProjectById, getPortfolioProjects } from "../../../sanity/data";
@@ -22,8 +23,14 @@ async function loadProject(slug) {
   return match ? getPortfolioProjectById(match._id) : getPortfolioProject(slug);
 }
 export async function generateMetadata({params}) {
-  const project = await loadProject((await params).slug);
-  return project ? {title: project.title + " | Ria Choi", description: project.summary || ""} : {title:"Project not found"};
+  const { slug } = await params;
+  const project = await loadProject(slug);
+  if (!project) return { title: "Project not found" };
+  const listed = (await getPortfolioProjects()).find(item => item._id === project._id);
+  const canonicalSlug = listed?.detailRoute || project.slug || slug;
+  const image = getPortfolioImages(project, asset => urlFor(asset).width(1200).url())[0]?.src;
+  return pageMetadata("/portfolio/" + encodeURIComponent(canonicalSlug),
+    project.title + " | Ria Choi", project.summary || "A project by Ria Choi.", project.featuredImageUrl || image);
 }
 export default async function PortfolioProject({params}) {
   const project = await loadProject((await params).slug);

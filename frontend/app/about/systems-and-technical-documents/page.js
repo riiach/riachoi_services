@@ -1,3 +1,4 @@
+import { pageMetadata } from "../../../lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import LandingHeader from "../../../components/layout/LandingHeader";
@@ -7,7 +8,7 @@ import { client } from "../../../sanity/client";
 import styles from "../../blog/blog.module.css";
 
 export const revalidate = 60;
-export const metadata = { title: "Systems & Technical Documents | Ria Choi" };
+export const metadata = pageMetadata("/about/systems-and-technical-documents", "Systems & Technical Documents | Ria Choi", "Explore the architecture decisions, delivery documentation, and technical planning behind Ria Choi’s work.");
 
 export default async function SystemsDocumentationPage() {
   const article = await client.fetch(

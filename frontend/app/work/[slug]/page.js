@@ -1,3 +1,5 @@
+import { pageMetadata } from "../../../lib/seo";
+import { workFolderImages } from "../../../lib/work";
 import "../work.css";
 import { notFound } from "next/navigation";
 import WorkProjectDetail from "../../../components/work/WorkProjectDetail";
@@ -10,7 +12,8 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const project = await getWorkProject(slug);
   return project
-    ? { title: project.title + " | Work | Ria Choi", description: "Explore " + project.title + " project work." }
+    ? pageMetadata("/work/" + encodeURIComponent(project.slug || slug), project.title + " | Work | Ria Choi",
+      project.companyIntro || project.workDescription || "Explore " + project.title + " project work.", workFolderImages(project)[0]?.url)
     : { title: "Project not found | Work" };
 }
 

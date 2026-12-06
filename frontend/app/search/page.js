@@ -4,6 +4,7 @@ import SidePanel from "../../sections/blog/SidePanel";
 
 export const metadata = {
     title: "Search result | Ria Choi",
+    robots: { index: false, follow: true },
     description: "Search by tags and keywords",
 };
 

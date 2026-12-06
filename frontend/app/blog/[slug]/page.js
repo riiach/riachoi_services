@@ -1,3 +1,4 @@
+import { pageMetadata } from "../../../lib/seo";
 export const revalidate = false;
 
 // Production generates new articles on demand; Pages exports every published slug.
@@ -32,20 +33,8 @@ export async function generateMetadata({ params }) {
   const image = preview
     ? post.featuredImageUrl || (post.featuredImage?.asset?._ref ? urlFor(post.featuredImage).width(1200).height(630).url() : null)
     : `/api/embedded/${encodeURIComponent(slug)}?format=og`;
-  return {
-    title: post.seoTitle || post.title,
-    description: post.seoDescription || post.summary || "",
-    openGraph: {
-      type: "article",
-      title: post.seoTitle || post.title,
-      description: post.seoDescription || post.summary || "",
-      images: image ? [{ url: image, width: 1200, height: 630, alt: post.title }] : [],
-    },
-    twitter: {
-      card: "summary_large_image",
-      images: image ? [image] : [],
-    },
-  };
+  return pageMetadata("/blog/" + encodeURIComponent(post.slug || slug),
+    post.seoTitle || post.title, post.seoDescription || post.summary || "", image || undefined, "article");
 }
 
 export default async function BlogPostPage({ params }) {

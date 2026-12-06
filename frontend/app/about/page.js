@@ -1,3 +1,4 @@
+import { pageMetadata } from "../../lib/seo";
 import { getAboutPosts, getPosts, getWorkProjects } from "../../sanity/data";
 import BlogContent from "../../sections/content/BlogContent";
 import LandingHeader from "../../components/layout/LandingHeader";
@@ -10,7 +11,7 @@ import styles from "./about.module.css";
 const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
 
 export const revalidate = false;
-export const metadata = { title: "About | Ria Choi", description: "How I work: thoughtful design, accessible engineering, documentation and sustainable technical decisions." };
+export const metadata = pageMetadata("/about", "About Ria Choi Studio | Design & Development", "See how Ria Choi plans, designs, develops, and hands over responsive websites, from the first brief through launch.");
 
 const principles = [
   { title: "Design with purpose.", description: "Good design goes beyond aesthetics. I research how people interact with a website, how a brand can stay memorable, and how thoughtful user experiences can turn more visitors into customers and improve conversion rates." },

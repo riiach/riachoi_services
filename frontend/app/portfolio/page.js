@@ -1,3 +1,4 @@
+import { pageMetadata } from "../../lib/seo";
 import { getPortfolioCategories, getPortfolioProjects } from "../../sanity/data";
 import LandingHeader from "../../components/layout/LandingHeader";
 import Footer from "../../components/layout/Footer";
@@ -7,7 +8,7 @@ import PortfolioList from "../../components/portfolio/PortfolioList";
 const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
 
 export const revalidate = 60;
-export const metadata = { title: "Portfolio | Ria Choi", description: "Projects by Ria Choi" };
+export const metadata = pageMetadata("/portfolio", "Web Development Portfolio | Ria Choi", "Explore Ria Choi’s frontend, full-stack, and backend projects, with case studies and implementation details.");
 
 export default async function Portfolio() {
   const [projects, categories] = await Promise.all([getPortfolioProjects(), getPortfolioCategories()]);
