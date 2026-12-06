@@ -349,7 +349,7 @@ export default function GlassBurst({ host, layer, tray, barrier, glowTarget, lau
 
 // A separate decorative, naturally settled pile at the bottom of the footer.
 // Keep hero physics untouched; simulate only once the footer approaches view.
-export function FooterGlassPile() {
+export function FooterGlassPile({ sizeScale = 1 } = {}) {
   const ref = useRef(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -371,7 +371,7 @@ export function FooterGlassPile() {
       canvas.width=Math.round(width*dpr);
       canvas.height=Math.round(height*dpr);
       ctx.setTransform(dpr,0,0,dpr,0,0);
-      const size=2*Math.min(112,Math.max(42,width*.13));
+      const size=2*Math.min(112,Math.max(42,width*.13))*sizeScale;
       const columns=Math.max(2,Math.floor((width-12)/(size+3)));
       const assets = getGlassAssets();
       const bodies = Array.from({ length: BLOCK_COUNT }, (_, i) => {
@@ -419,7 +419,7 @@ export function FooterGlassPile() {
       visibility.disconnect(); resize.disconnect();
       if(engine) { Composite.clear(engine.world,false); Engine.clear(engine); }
     };
-  }, []);
+  }, [sizeScale]);
   return <canvas ref={ref} aria-hidden="true" style={{display:"block",width:"100%",height:"100%"}} />;
 }
 

@@ -56,7 +56,7 @@ export default function Certification() {
    <LandingHeader activePage="/about" />
    <section className="cert-content">
      <div className="cert-heading"><h1>Certification</h1><Link href="/about">← Back</Link></div>
-     <div className="cert-glass" aria-hidden="true"><FooterGlassPile /></div>
+     <div className="cert-glass" aria-hidden="true"><FooterGlassPile sizeScale={0.5} /></div>
      <div className="cert-labels"><span>Name</span><span>Issuer</span><span>Year</span></div>
      <div ref={list}>
        {credentials.map(([year,name,issuer],i) => <article className="cert-row" key={name}>
