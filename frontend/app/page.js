@@ -6,6 +6,8 @@ import GlassLogo from "./glass-logo";
 import GlassBurst from "./glass-burst";
 import Footer from "../components/layout/Footer";
 import LandingHeader, { ContraLogo } from "../components/layout/LandingHeader";
+import { useGuestbook } from "../hooks/useGuestbook";
+import { canvasSize, isDrawing } from "../lib/guestbook.mjs";
 
 const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH || "";
 const cards = [
@@ -464,7 +466,6 @@ const postits = Array.from({length:9}, (_, index) => {
 });
 const notesById = new Map([...legacyNoteStyles,...postits].map(note => [note.id,note]));
 const pickerTools = new Set(["pencil", "highlighter", "sticker", "tape", "note"]);
-const isDrawing = type => type === "pencil" || type === "highlighter";
 function makeStickerGroup(prefix, label, count) {
   return Array.from({length:count}, (_, index) => {
     const number = index + 1;
@@ -483,27 +484,11 @@ const artworkPickers = {
   tape: { label:"Tape designs", choices:tapeStickers },
   note: { label:"Note designs", choices:postits },
 };
-const storageKey = "studio-guestbook-v1";
-const canvasSize = {width:4480, height:2640};
 const initialCamera = {x:0,y:0,zoom:1};
 const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
 
-function restoreCanvasEntry(entry) {
-  if (entry.space === "world") return entry;
-  return {
-    ...entry, space:"world",
-    x:entry.x * canvasSize.width / 100,
-    y:entry.y * canvasSize.height / 100,
-    ...(isDrawing(entry.type) && {points:entry.points.map(([x,y]) =>
-      [x * canvasSize.width / 100,y * canvasSize.height / 100])}),
-  };
-}
-
 function Guestbook() {
-  const [entries, setEntries] = useState([]);
-  const [name, setName] = useState("User1");
-  const [ownerId, setOwnerId] = useState(null);
-  const [loaded, setLoaded] = useState(false);
+  const {entries, name, ownerId, loaded, syncMessage, updateEntries} = useGuestbook();
   const [expanded, setExpanded] = useState(false);
   const [tool, setTool] = useState(null);
   const [picker, setPicker] = useState(null);
@@ -530,32 +515,6 @@ function Guestbook() {
   const origin = useRef(null);
   const morph = useRef(null);
   const closing = useRef(false);
-
-  useEffect(() => {
-    let saved;
-    try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
-    const visitorId = typeof saved?.ownerId === "string" && saved.ownerId ? saved.ownerId : crypto.randomUUID();
-    const visitorName = typeof saved?.name === "string" && saved.name.trim() ? saved.name : "User1";
-    setOwnerId(visitorId);
-    setName(visitorName);
-    if (Array.isArray(saved?.entries)) {
-      setEntries(saved.entries.filter(entry => entry && Number.isFinite(entry.x) && Number.isFinite(entry.y) &&
-        (!isDrawing(entry.type) || Array.isArray(entry.points))).map(entry => {
-          const restored = restoreCanvasEntry(entry);
-          return {
-            ...restored,
-            ownerId:entry.ownerId ?? visitorId,
-            authorName:entry.authorName ?? (entry.ownerId && entry.ownerId !== visitorId ? "Guest" : visitorName),
-          };
-        }));
-    }
-    setLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!loaded) return;
-    try { localStorage.setItem(storageKey, JSON.stringify({entries, name, ownerId})); } catch {}
-  }, [entries, name, ownerId, loaded]);
 
   function updateCamera(next) {
     const frame = viewport.current;
@@ -684,7 +643,7 @@ function Guestbook() {
 
   function add(entry) {
     const id = crypto.randomUUID();
-    setEntries(current => [...current, {...entry, id, space:"world", ownerId, authorName:name}]);
+    updateEntries(current => [...current, {...entry, id, space:"world", ownerId, authorName:name}]);
     setFresh(current => new Set(current).add(id));
     select(entry.type === "note" || !revealed.current ? id : null);
     if (entry.type === "note") setEditingNote(true);
@@ -909,7 +868,7 @@ function Guestbook() {
                   onBlur={() => setEditingNote(false)}
                   onChange={event => {
                     const text = event.target.value;
-                    setEntries(current => current.map(item => item.id === entry.id && item.ownerId === ownerId ? {...item,text} : item));
+                    updateEntries(current => current.map(item => item.id === entry.id && item.ownerId === ownerId ? {...item,text} : item));
                   }} /> : entry.text && <span className={styles.guestbookNoteText}>{entry.text}</span>}
               </> : <span>{entry.type === "sticker" ? "✦" : entry.text}</span>}
           </Mark>;
@@ -929,8 +888,8 @@ function Guestbook() {
             {ownsActive && editing ? <input aria-label="Display name" maxLength={24} defaultValue={name} autoFocus
               onBlur={event => {
                 const next = event.target.value.trim() || "User1";
-                setName(next);
-                setEntries(current => current.map(entry => entry.ownerId === ownerId ? {...entry,authorName:next} : entry));
+                updateEntries(current => current.map(entry => entry.ownerId === ownerId && entry.authorName !== next ?
+                  {...entry,authorName:next} : entry),next);
                 setEditing(false);
               }} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); event.currentTarget.blur(); } }} />
               : ownsActive ? <button type="button" className={styles.guestbookAuthorName} aria-label="Edit display name"
@@ -939,7 +898,7 @@ function Guestbook() {
               onClick={() => setEditingNote(true)}><Pencil size={14} /></button>}
             {ownsActive && <button type="button" aria-label={"Delete " + active.type}
               onClick={() => {
-                setEntries(current => current.filter(entry => entry.id !== active.id || entry.ownerId !== ownerId));
+                updateEntries(current => current.filter(entry => entry.id !== active.id || entry.ownerId !== ownerId));
                 setFresh(current => { const next = new Set(current); next.delete(active.id); return next; });
                 select(null);
               }}><X size={15} /></button>}
@@ -952,6 +911,7 @@ function Guestbook() {
         aria-label={expanded ? "Close expanded guestbook" : "Expand guestbook"}
         onClick={() => expanded ? closeCanvas() : openCanvas()}>{expanded ? <Minimize2 size={19} strokeWidth={1.8} /> : <Expand size={19} strokeWidth={1.8} />}</button>
       </div>
+      {syncMessage && <p className={styles.guestbookSyncStatus} role="status">{syncMessage}</p>}
       {artworkPicker && <div className={styles.guestbookStickerPicker} role="group" aria-label={artworkPicker.label}>
         <div className={styles.guestbookStickerGrid}>
           {artworkPicker.choices.map(item => <button key={item.id} type="button" aria-label={item.label}
