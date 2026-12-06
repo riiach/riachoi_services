@@ -17,6 +17,7 @@ export default function BlogIndex({ posts, categories }) {
   const [menu, setMenu] = useState(null);
   const [query, setQuery] = useState("");
   const controls = useRef(null);
+  const searchInput = useRef(null);
   const roots = categories.filter(category => !category.parent && category._type !== "subCategory");
   const scoped = categoryPosts(posts, active);
   const children = categories.filter(category =>
@@ -77,10 +78,16 @@ export default function BlogIndex({ posts, categories }) {
           ))}
         </nav>
         <div ref={controls} className={`${styles.controls} ${styles.blogControls}`}>
-          <label className={styles.searchBar}>
-            <input type="search" aria-label="Search blog posts" value={query} onChange={event => setQuery(event.target.value)} />
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-          </label>
+          <form role="search" aria-label="Blog search" className={styles.searchBar} onSubmit={event => {
+            event.preventDefault();
+            searchInput.current?.blur();
+            setMenu(null);
+          }}>
+            <input ref={searchInput} type="search" enterKeyHint="search" aria-label="Search blog posts" value={query} onChange={event => setQuery(event.target.value)} />
+            <button type="submit" aria-label="Search blog posts">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+            </button>
+          </form>
           <button type="button" className={styles.controlButton}
             aria-expanded={menu === "filter"} aria-controls="blog-filter-panel"
             onClick={() => setMenu(current => current === "filter" ? null : "filter")}>

@@ -314,6 +314,7 @@
 .searchBar:focus-within { border-color:#111; }
 .searchBar input { width:100%; min-width:0; border:0; background:transparent; color:#111; font:inherit; font-size:16px; outline:none; }
 .searchBar input:focus-visible { outline:none; }
+.searchBar button { display:grid; place-items:center; flex:none; padding:0; border:0; background:transparent; color:inherit; cursor:pointer; }
 .searchBar svg { width:17px; height:17px; flex:none; }
 @media(max-width:767px) { .blogControls { width:100%; } .searchBar { flex:0 1 110px; width:110px; } }
 

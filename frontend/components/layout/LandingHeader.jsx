@@ -67,9 +67,9 @@ export default function LandingHeader({ home = false, activePage = '' }) {
         <a href="https://www.fiverr.com/users/riiach/portfolio" target="_blank" rel="noopener noreferrer" aria-label="Fiverr portfolio" title="Fiverr">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 9h2V7a5 5 0 0 1 5-5h3v4h-3a1 1 0 0 0-1 1v2h6v9h2v4h-8v-4h2v-5h-2v9H5v-4h2v-5H5z"/><circle cx="19.5" cy="6" r="2" fill="currentColor"/></svg>
         </a>
-        <span className={styles.platformPending} aria-label="Upwork profile not linked" title="Upwork — profile URL not configured">
+        <a href="https://www.upwork.com/freelancers/~0135929eb4ab81a712?mp_source=share" target="_blank" rel="noopener noreferrer" aria-label="Upwork" title="Upwork">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6v6c0 4 6 4 6 0V6c1 4 3 9 7 9a5 5 0 1 0-4.9-6.1L9 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
-        </span>
+        </a>
       </div>
     </header>
   );

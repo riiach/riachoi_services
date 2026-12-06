@@ -81,6 +81,7 @@ function ProcessDiagram({ step }) {
 }
 
 const faqItems = [
+  { question: "How can I contact you?", answer: <>Click the Contra, Upwork, or Fiverr icon at the top of the page to message me on that platform, or email me at <a href="mailto:riiachoii@gmail.com">riiachoii@gmail.com</a>.</> },
   { question: "What do you need to get started?", answer: "If you contact me directly, I will send you a simple project brief template by email to make it easy to share your requirements. If you found me through a platform such as Contra or Fiverr, please refer to the booking instructions on that platform." },
   { question: "Will my website work on all devices?", answer: "I design responsive layouts for desktop, tablet, and mobile, and review the website across different screen sizes before delivery." },
   { question: "How long will my project take?", answer: "A standard landing page typically takes about one week. Projects with more pages or complex features may require additional time. Excluding the initial planning, documentation, and design phases, development generally takes 2–3 working days per page." },

@@ -590,7 +590,6 @@
 .landingPlatforms > * { box-sizing:border-box; display:grid; place-items:center; width:32px; height:32px; border:1px solid #111; border-radius:50%; color:#fff; background:#111; }
 .landingPlatforms svg { width:15px; height:15px; }
 .landingHeader .landingPlatforms > a { color:#fff; }
-.landingPlatforms .platformPending { opacity:1; }
 .landingHeader a { transition:opacity 200ms ease; }
 .landingHeader a:hover { opacity:.55; }
 .landingHeader a:focus-visible { outline:2px solid #777; outline-offset:4px; }
