@@ -53,10 +53,6 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  const origin = request.headers.get('origin');
-  if (origin && origin !== new URL(request.url).origin && origin !== pagesOrigin) {
-    return json(request, {error: 'Unexpected origin.'}, 403);
-  }
   const ownerHash = visitorHash(request);
   if (!ownerHash) return json(request, {error: 'Missing visitor identity.'}, 401);
   if (Number(request.headers.get('content-length')) > maxRequestSize) {
